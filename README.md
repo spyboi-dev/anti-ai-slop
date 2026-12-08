@@ -1,6 +1,6 @@
 # Anti AI Slop
 
-Removes AI-slop patterns from writing, code, UI, and copy.
+Removes AI-slop patterns from writing, code, UI, and marketing copy.
 
 ## Install
 

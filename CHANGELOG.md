@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.5 (2026-12-09)
+
+- README and repo description say "marketing copy" instead of the
+  bare field name "copy", which readers could not parse.
+
 ## 1.2.4 (2026-12-09)
 
 - README rewritten after a full pattern scan: 129 to 85 words.
