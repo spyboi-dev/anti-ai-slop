@@ -1,0 +1,63 @@
+# Changelog
+
+## 1.2.1 (2026-12-09)
+
+- Positioning: README states the four-field coverage, the artifact
+  checker, and the fidelity gate as the differentiators, with
+  `npx skills add` as the primary install route.
+
+## 1.2.0 (2026-12-09)
+
+- Pattern coverage expanded across all fields: writing +28, code
+  +14, UI +11, copy +8, universal +5. New pattern classes include
+  machine artifacts, copula avoidance, diff-anchored writing,
+  paragraph reshuffling, code blockers, and UI state blindness.
+- Core gains fidelity, evidence-boundary, brief-separation,
+  idempotence, and false-positive patterns, plus a fact gate in the
+  workflow: names, numbers, attribution, hedges, and placeholders
+  verified on the exact final text, growth capped at 1.25x input.
+- check_slop.py: machine-artifact detection (citation markup,
+  tracking parameters, placeholders, invisible and confusable
+  characters), copula/signpost/chatbot/treadmill/hedged-opener
+  phrase sets, mid-2026 dialect watch list, paragraph statistics,
+  degenerate-repetition ratio, fragmented-header detection,
+  decorative-rule count, short-sample note, and --ignore-code /
+  --ignore-quotes masking for exempt spans.
+- Evals grow from 3 to 7 cases (fidelity preservation, machine
+  artifacts, code blockers, UI state blindness). Iteration 2:
+  34/34 assertions pass. README and SKILL.md score 0 banned hits
+  under the new checker.
+
+## 1.1.2 (2026-12-09)
+
+- check_slop.py now reports structure: heading list and count, bullet
+  count and ratio. The old README scored 0 banned hits while carrying
+  6 headings and 11 bullets; structure is evidence the pattern pass
+  judges, now visible in checker output.
+
+## 1.1.1 (2026-12-09)
+
+- README rewritten under the skill's own rules: 69 words, install and
+  license only. The previous README listed the skill's internals as
+  features and failed the implication and length tests.
+- eval.md: self-application check added. The skill's own public text
+  must pass its checker and score gate.
+
+## 1.1.0 (2026-12-09)
+
+- Restructured with Anthropic's skill-creator: pushy trigger
+  description, report template, scripts/, evals/.
+- Added scripts/check_slop.py: deterministic checker for banned
+  vocabulary/phrases/openers, em dash density, filler adverbs,
+  sentence rhythm, repeated trigrams.
+- Added evals/evals.json (3 test cases with assertions) and
+  evals/trigger_queries.json (14 should-trigger, 10 should-not).
+- Iteration 1 evals: with-skill 14/14 assertions, baseline 13/14.
+  Checker now matches verb forms (leverages, unlocks) and reports a
+  watch list (robust, comprehensive, landscape, navigate, journey).
+
+## 1.0.0 (2026-12-09)
+
+- Initial release.
+- Fields: writing, code, UI, copy. Universal patterns and eight common
+  sense tests in the core; five-dimension scoring gate (35/50).

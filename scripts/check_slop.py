@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""Deterministic slop checker for text artifacts.
+
+Reports banned vocabulary, banned phrases, banned openers, em dash
+density, exclamation density, and sentence-rhythm statistics. Output is
+evidence for the anti-ai-slop skill's cluster judgment, not a verdict.
+
+Usage: check_slop.py <file> [--json] [--ignore-code] [--ignore-quotes]
+Exit code: 0 clean-ish, 1 hits found, 2 usage error.
+"""
+
+import json
+import re
+import sys
+
+BANNED_WORDS = [
+    "delve", "tapestry", "testament", "vibrant", "pivotal", "crucial",
+    "intricate", "meticulous", "bolster", "garner", "underscore",
+    "interplay", "multifaceted", "foster", "leverage", "utilize",
+    "commence", "facilitate", "encompass", "paramount", "groundbreaking",
+    "cutting-edge", "game-changing", "transformative", "revolutionize",
+    "seamless", "endeavor", "aforementioned", "harnessing",
+    "spearheading", "showcasing", "highlighting", "emphasizing",
+    "enhancing", "unprecedented", "remarkable", "stunning", "profound",
+    "synergy", "elevate", "empower", "streamline", "supercharge",
+    "unlock", "realm", "beacon", "ever-evolving", "myriad",
+    "cornerstone", "reimagine", "catalyst", "invaluable", "bustling",
+    "nestled", "unpack", "actionable", "impactful", "learnings",
+    "bandwidth", "value-add", "embark",
+]
+
+BANNED_PHRASES = [
+    "it's worth noting", "it is worth noting", "it's important to note",
+    "at the end of the day", "when it comes to", "at its core",
+    "in today's world", "in the age of", "in the world of",
+    "the reality is", "the truth is", "in terms of", "with regard to",
+    "in order to", "going forward", "let's dive in", "deep dive",
+    "paradigm shift", "pain points", "moving forward", "rest assured",
+    "this is huge", "this changes everything", "thought leader",
+    "blazing fast", "lightning fast", "next-generation",
+    "best-in-class", "world-class", "production-grade",
+    "battle-tested", "drop-in replacement", "out of the box",
+    "state-of-the-art", "net-net",
+]
+
+BANNED_OPENERS = [
+    "in today's", "in the world of", "in the realm of", "in an era",
+    "in a world where", "have you ever wondered", "picture this",
+    "imagine a world", "when it comes to", "as we navigate",
+    "in the ever-evolving", "in today's fast-paced",
+]
+
+FILLER_ADVERBS = [
+    "just", "literally", "honestly", "simply", "actually", "truly",
+    "fundamentally", "importantly", "crucially", "inherently",
+    "inevitably", "really", "very",
+]
+
+
+WATCH_WORDS = ["robust", "comprehensive", "landscape", "navigate", "journey"]
+
+# Mid-2026 model dialect (Wikipedia era list): flag in clusters only.
+DIALECT_WORDS = [
+    "practical", "prioritize", "quietly", "steady", "dependable",
+    "clearer", "echoed", "universally", "holistic", "nuanced",
+    "elucidate", "poised",
+]
+
+COPULA_PHRASES = [
+    "serves as", "stands as", "boasts", "features a", "offers a",
+    "plays a key role", "plays a crucial role", "marks a shift",
+    "represents a shift", "is a testament", "align with",
+]
+
+SIGNPOST_PHRASES = [
+    "in this article", "in this section", "let me walk you through",
+    "here's what you need to know", "here is what you need to know",
+    "we will explore", "let's explore", "in this guide",
+    "this section covers", "as mentioned earlier",
+]
+
+CHATBOT_PHRASES = [
+    "i hope this helps", "as an ai", "as of my last",
+    "let me know if", "would you like me to", "shall i continue",
+    "great question", "you're absolutely right", "of course!",
+    "certainly!", "happy to help",
+]
+
+TREADMILL_PHRASES = [
+    "in other words", "put simply", "that is to say", "essentially,",
+    "in summary", "to sum up", "overall,", "in conclusion",
+]
+
+HEDGED_OPENERS = [
+    "there are several ways", "there are a few things",
+    "there are many ways", "generally speaking", "in general,",
+    "it is generally", "when it comes to deciding",
+]
+
+ARTIFACT_PATTERNS = [
+    (r"citeturn\d", "chat citation token"),
+    (r"oaicite", "chat citation token"),
+    (r"oai_citation", "chat citation token"),
+    (r"contentReference\[", "chat citation token"),
+    (r"\[cite:\s*\d", "chat citation token"),
+    (r"grok_card|grok_render", "chat citation token"),
+    (r"ppl-ai-file-upload|attached_file", "chat citation token"),
+    (r"utm_source=(chatgpt|openai|copilot|perplexity)", "AI tracking param"),
+    (r"referrer=(grok|chatgpt)\.com", "AI tracking param"),
+    (r"\[(Your|Insert|INSERT|Name|Company|TODO)[^\]]*\]", "unfilled placeholder"),
+    (r"\{\{[a-z_]+\}\}", "template placeholder"),
+    (r"202\d-XX-XX|XX/XX", "dated blank"),
+    (r"\[span_\d+\]", "chat span token"),
+]
+
+INVISIBLE_CHARS = {
+    "\u200b": "zero-width space", "\u200c": "zero-width non-joiner",
+    "\u200d": "zero-width joiner", "\u00ad": "soft hyphen",
+    "\ufeff": "byte-order mark", "\u2060": "word joiner",
+}
+
+
+def find_hits(text, items, word_boundary=True, inflect=False):
+    hits = []
+    low = text.lower()
+    for item in items:
+        if word_boundary:
+            pat = r"\b" + re.escape(item)
+            if inflect:
+                # catch verb/noun forms: leverages, unlocked, empowering
+                pat += r"(?:s|es|d|ed|ing|er|ers)?\b"
+            else:
+                pat += r"\b"
+        else:
+            pat = r"\b" + re.escape(item) + r"\b"
+        for m in re.finditer(pat, low):
+            line = low.count("\n", 0, m.start()) + 1
+            hits.append({"item": m.group(0), "line": line})
+    return hits
+
+
+def rhythm(text):
+    sentences = [s.strip() for s in re.split(r"[.!?]+\s+", text) if s.strip()]
+    lengths = [len(s.split()) for s in sentences]
+    if len(lengths) < 3:
+        return {"sentences": len(lengths), "note": "too few sentences"}
+    mean = sum(lengths) / len(lengths)
+    var = sum((x - mean) ** 2 for x in lengths) / len(lengths)
+    sd = var ** 0.5
+    cov = sd / mean if mean else 0
+    return {
+        "sentences": len(lengths),
+        "mean_words": round(mean, 1),
+        "stdev": round(sd, 1),
+        "cov": round(cov, 2),
+        "metronomic": cov < 0.35,
+    }
+
+
+def trigrams(text):
+    words = re.findall(r"[a-z']+", text.lower())
+    if len(words) < 30:
+        return {"repeated": []}
+    seen = {}
+    for i in range(len(words) - 2):
+        tri = " ".join(words[i:i + 3])
+        seen[tri] = seen.get(tri, 0) + 1
+    repeated = [t for t, c in seen.items() if c >= 3]
+    return {"repeated": repeated[:10]}
+
+
+def artifacts(text):
+    hits = []
+    for pat, label in ARTIFACT_PATTERNS:
+        for m in re.finditer(pat, text):
+            line = text.count("\n", 0, m.start()) + 1
+            hits.append({"item": m.group(0)[:40], "kind": label, "line": line})
+    for ch, label in INVISIBLE_CHARS.items():
+        n = text.count(ch)
+        if n:
+            hits.append({"item": label, "kind": "invisible char", "line": 0, "count": n})
+    nbsp = text.count("\u00a0")
+    if nbsp > 3:
+        hits.append({"item": f"non-breaking spaces x{nbsp}", "kind": "non-standard space", "line": 0})
+    # mixed-script confusables: Cyrillic/Greek letters inside Latin words
+    for m in re.finditer(r"[A-Za-z]*[\u0400-\u04FF\u0370-\u03FF][A-Za-z]+", text):
+        line = text.count("\n", 0, m.start()) + 1
+        hits.append({"item": m.group(0)[:40], "kind": "mixed-script confusable", "line": line})
+    return hits
+
+
+def paragraphs(text):
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    paras = [p for p in paras if not p.startswith("#")]
+    if len(paras) < 3:
+        return {"paragraphs": len(paras), "note": "too few paragraphs"}
+    lengths = [len(p.split()) for p in paras]
+    mean = sum(lengths) / len(lengths)
+    var = sum((x - mean) ** 2 for x in lengths) / len(lengths)
+    cov = (var ** 0.5) / mean if mean else 0
+    openers = [re.findall(r"[A-Za-z']+", p.lower())[:1] for p in paras]
+    flat = [o[0] for o in openers if o]
+    repeats = sum(1 for a, b in zip(flat, flat[1:]) if a == b)
+    whether_ends = sum(1 for p in paras if re.search(r"\bwhether\b[^.]*[.!?]\s*$", p.lower()))
+    return {
+        "paragraphs": len(paras),
+        "mean_words": round(mean, 1),
+        "length_cov": round(cov, 2),
+        "uniform_length": cov < 0.3,
+        "consecutive_same_opener": repeats,
+        "whether_closers": whether_ends,
+    }
+
+
+def degenerate(text):
+    words = re.findall(r"[a-z']+", text.lower())
+    if len(words) < 60:
+        return {"repeated_sixword_ratio": 0}
+    spans = [" ".join(words[i:i + 6]) for i in range(len(words) - 5)]
+    repeated = sum(1 for s in spans if spans.count(s) > 1)
+    return {"repeated_sixword_ratio": round(repeated / len(spans), 3) if spans else 0}
+
+
+def fragmented_headers(text):
+    hits = []
+    lines = text.splitlines()
+    for i, ln in enumerate(lines):
+        m = re.match(r"^#{2,6}\s+(.+)$", ln)
+        if not m:
+            continue
+        head_words = set(re.findall(r"[a-z']+", m.group(1).lower()))
+        for nxt in lines[i + 1:i + 3]:
+            if not nxt.strip():
+                continue
+            if nxt.startswith("#"):
+                break
+            sent = nxt.strip()
+            if len(sent.split()) <= 14:
+                shared = head_words & set(re.findall(r"[a-z']+", sent.lower()))
+                if len(shared) >= 2:
+                    hits.append({"heading": m.group(1)[:50], "line": i + 1})
+            break
+    return hits
+
+
+def mask_spans(text, ignore_code, ignore_quotes):
+    if ignore_code:
+        text = re.sub(r"```.*?```", "", text, flags=re.S)
+        text = re.sub(r"`[^`]*`", "", text)
+    if ignore_quotes:
+        text = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith(">"))
+    return text
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("usage: check_slop.py <file> [--json]", file=sys.stderr)
+        return 2
+    path = sys.argv[1]
+    as_json = "--json" in sys.argv
+    with open(path, encoding="utf-8", errors="replace") as f:
+        raw = f.read()
+    text = mask_spans(raw, "--ignore-code" in sys.argv, "--ignore-quotes" in sys.argv)
+
+    words = len(text.split())
+    em_dashes = text.count("\u2014")
+    exclaims = text.count("!")
+    report = {
+        "file": path,
+        "words": words,
+        "banned_words": find_hits(text, BANNED_WORDS, inflect=True),
+        "watch_words": find_hits(text, WATCH_WORDS, inflect=True),
+        "banned_phrases": find_hits(text, BANNED_PHRASES, word_boundary=False),
+        "banned_openers": [],
+        "filler_adverbs": find_hits(text, FILLER_ADVERBS),
+        "em_dashes": em_dashes,
+        "em_dash_per_500": round(em_dashes * 500 / words, 2) if words else 0,
+        "exclamations": exclaims,
+        "rhythm": rhythm(text),
+        "trigrams": trigrams(text),
+        "dialect_words": find_hits(text, DIALECT_WORDS, inflect=True),
+        "copula_phrases": find_hits(text, COPULA_PHRASES, word_boundary=False),
+        "signpost_phrases": find_hits(text, SIGNPOST_PHRASES, word_boundary=False),
+        "chatbot_phrases": find_hits(text, CHATBOT_PHRASES, word_boundary=False),
+        "treadmill_phrases": find_hits(text, TREADMILL_PHRASES, word_boundary=False),
+        "hedged_openers": find_hits(text, HEDGED_OPENERS, word_boundary=False),
+        "artifacts": artifacts(text),
+        "paragraphs": paragraphs(text),
+        "degenerate": degenerate(text),
+        "fragmented_headers": fragmented_headers(text),
+        "decorative_rules": max(0, len(re.findall(r"^\s*---+\s*$", text, re.M))
+                                - (2 if text.lstrip().startswith("---") else 0)),
+        "short_sample": words < 40,
+    }
+    first = text.strip().lower()[:120]
+    for opener in BANNED_OPENERS:
+        if first.startswith(opener):
+            report["banned_openers"].append(opener)
+
+    headings = re.findall(r"^#{1,6}\s+(.+)$", text, re.M)
+    bullets = len(re.findall(r"^\s*[-*]\s+", text, re.M))
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    report["structure"] = {
+        "headings": headings,
+        "heading_count": len(headings),
+        "bullets": bullets,
+        "bullet_ratio": round(bullets / len(lines), 2) if lines else 0,
+    }
+
+    total_hits = (
+        len(report["banned_words"]) + len(report["banned_phrases"])
+        + len(report["banned_openers"]) + len(report["artifacts"])
+        + len(report["chatbot_phrases"])
+    )
+
+    if as_json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(f"{path}: {words} words")
+        for key in ("banned_words", "banned_phrases", "watch_words", "dialect_words",
+                    "copula_phrases", "signpost_phrases", "chatbot_phrases",
+                    "treadmill_phrases", "hedged_openers", "filler_adverbs"):
+            hits = report[key]
+            if hits:
+                print(f"\n{key} ({len(hits)}):")
+                for h in hits:
+                    print(f"  line {h['line']}: {h['item']}")
+        if report["banned_openers"]:
+            print(f"\nbanned_openers: {report['banned_openers']}")
+        print(f"\nem_dashes: {em_dashes} ({report['em_dash_per_500']} per 500 words; limit 1)")
+        print(f"exclamations: {exclaims}")
+        r = report["rhythm"]
+        print(f"rhythm: {r}")
+        if report["trigrams"]["repeated"]:
+            print(f"repeated trigrams: {report['trigrams']['repeated']}")
+        s = report["structure"]
+        print(f"\nstructure: {s['heading_count']} headings {s['headings']}")
+        print(f"bullets: {s['bullets']} (ratio {s['bullet_ratio']} of non-empty lines)")
+        if report["artifacts"]:
+            print(f"\nartifacts ({len(report['artifacts'])}):")
+            for h in report["artifacts"]:
+                print(f"  line {h['line']}: {h['kind']}: {h['item']}")
+        print(f"\nparagraphs: {report['paragraphs']}")
+        print(f"degenerate: {report['degenerate']}")
+        if report["fragmented_headers"]:
+            print(f"fragmented headers: {report['fragmented_headers']}")
+        print(f"decorative rules: {report['decorative_rules']}")
+        if report["short_sample"]:
+            print("short sample: under 40 words, too little signal to score")
+        print(f"\ntotal banned hits: {total_hits}")
+    return 1 if total_hits else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

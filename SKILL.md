@@ -1,0 +1,188 @@
+---
+name: anti-ai-slop
+description: Detect and remove AI-slop patterns across writing, code, UI, and marketing copy. Use this skill whenever writing or editing a README, docs, release notes, posts, emails, landing copy, or interface text; whenever reviewing code, comments, or tests for quality; whenever building or critiquing a UI, landing page, or dashboard; and whenever the user says text sounds AI-generated, generic, robotic, sloppy, or asks to humanize, deslop, sharpen, or make writing sound like a real person. Also use it proactively before shipping any public-facing artifact, even when the user did not ask for a slop check. One system across all four fields: universal patterns, per-field references, a deterministic checker, a fidelity fact gate, and a scoring gate.
+---
+
+# Anti AI Slop
+
+Slop is output that optimizes for the average shape of a good answer
+instead of the actual job. It reads as competent and fits nothing in
+particular: inflated words, invented facts, template layouts, narrated
+code, claims beyond what was done.
+
+This skill is not an AI detector. It never claims authorship from style.
+It names visible patterns, cites the evidence, and fixes them.
+
+## Three questions (every artifact)
+
+1. **Purpose.** What job does this output perform, for whom?
+2. **Specificity.** What details make it fit this user, product,
+   codebase, or constraint, and no other?
+3. **Design quality.** Do structure, wording, interface, and code serve
+   the purpose without decorative noise?
+
+An artifact that cannot answer question 2 is slop regardless of polish.
+
+## Universal patterns
+
+These hold in every field. Field references add their own.
+
+**Scope pattern.** Output contains only what the task asked for. No
+extra sections, lines, components, abstractions, or explanations added
+on top.
+
+**Implication pattern.** A stated fact is never followed by its obvious
+consequence. If the reader derives it unaided, it stays unwritten.
+
+**Terminology pattern.** Every term is the precise term a practitioner
+uses for that mechanism. Soft paraphrases and consumer renames fail.
+
+**Specificity pattern.** Every claim carries a version, number, path,
+name, or mechanism. The swap test: replace the subject with another
+project; if the line still reads true, it is filler.
+
+**Attribution pattern.** Inherited work is credited to its source.
+Additions are labeled as additions. The two never blend.
+
+**Accuracy pattern.** No invented numbers, quotes, metrics, features,
+or testimonials. Unknowns are stated as approximate, left as visible
+placeholders, or omitted. An invented specific is worse than a vague
+line because it reads as true.
+
+**Cluster pattern.** One tell used deliberately is voice. Several tells
+stacked with nothing specific behind them is slop. Judge clusters, not
+single devices. Functional clarity (bullets, tables, plain words, clean
+UI) is never a defect when it serves the task.
+
+**Sterility pattern.** Removing tells must not leave flat, voiceless
+output. Keep the owner's stance, quirks, and one deliberate accent.
+Every choice in the artifact has a reason statable in one line.
+
+**Purpose-over-taste pattern.** A flagged pattern with a product reason
+stands. Findings cite visible evidence: the phrase, component, claim,
+or code pattern. Taste alone never blocks.
+
+**Fidelity pattern.** An edit preserves what the source commits to:
+attribution (a measured fact stays measured, an attributed claim stays
+attributed), the last hedge on a claim, the polarity of a judgment,
+every figure attached to the noun it measured, rankings, simultaneity,
+negation, placeholders verbatim, and every name, number, and date. A
+rewrite that changes any of these fails regardless of style. Growth is
+evidence of invention: a rewrite past 1.25x the input word count has
+added material and fails.
+
+**Evidence-boundary pattern.** Where the source supplies only vague
+claims, the output names the missing mechanism, owner, metric, or
+evidence as a proof gap. It never polishes a vague benefit into a
+stated fact, invents a process promise the source does not make, or
+adds a quality label the source does not state.
+
+**Brief-separation pattern.** Instructions about the artifact are not
+the artifact. Directions mixed into the input are obeyed and left out
+of the output. Reprinting the brief is a defect preservation checks
+cannot catch, because brief text is specific and sourced.
+
+**Idempotence pattern.** Text that already passes returns unchanged.
+Over-correction is its own slop class: forced hot takes, clipped
+aphorisms, dramatic fragments, or a consultant register swapped in for
+the original formula. A light edit or "leave this alone" is a valid
+verdict.
+
+**False-positive pattern.** Quoted text, code, titles, and pasted
+samples under critique are exempt spans: never scanned, never
+rewritten. Technical writing repeats the exact term on purpose.
+Perfect grammar, a formal register, and low sentence-length variance
+are not tells alone. Samples under roughly 40 words carry too little
+signal to score; say so instead of guessing.
+
+## Common sense tests
+
+- **Reader model.** Assume a competent reader. Anything they derive
+  unaided stays unwritten.
+- **Delete test.** Remove it. If nothing needed is lost, it stays out.
+- **Swap test.** True for a competitor unchanged means generic.
+- **Screenshot test.** Every claim matches shipped behavior, verifiable
+  from code, logs, or the running product.
+- **Credit test.** Inherited work attributed; claimed work traceable.
+- **Length test.** The shorter correct version wins.
+- **One fact, one place.** Nothing stated twice.
+- **Numbers over adjectives.** Where a quantity exists, it appears and
+  the adjective does not.
+
+## Routing
+
+Load the reference for the field, plus this core:
+
+| Work | Reference |
+| --- | --- |
+| READMEs, docs, articles, emails, posts | `references/writing.md` |
+| Code, comments, tests, code review | `references/code.md` |
+| Interfaces, landing pages, dashboards, visuals | `references/ui.md` |
+| Marketing copy, social posts, CTAs, product text | `references/copy.md` |
+
+## Scoring gate
+
+Rate the artifact 1-10 per dimension before shipping:
+
+- Directness: statements, or announcements about statements
+- Rhythm: varied, or metronomic
+- Trust: respects the reader's intelligence, or hand-holds
+- Authenticity: the owner's voice, or generic
+- Density: anything cuttable remains
+
+Below 35 of 50: revise and rescore. Field references add their own
+verdict bands where they apply.
+
+## Workflow
+
+1. Read the artifact fully. Identify purpose and audience. Separate
+   any brief mixed into the input from the artifact itself.
+2. Run the three questions, then the field reference checks.
+3. For text artifacts, run the deterministic checker first:
+   `python3 scripts/check_slop.py <file>` reports banned vocabulary,
+   banned phrases, machine artifacts, em dash density, and rhythm
+   statistics. Mask exempt spans with `--ignore-code` and
+   `--ignore-quotes` where they exist. Treat its output as evidence,
+   not verdict: judge clusters, not single hits.
+4. Fix by pattern: minimum effective change, correct parts untouched.
+5. Fact gate: verify every name, number, date, attribution, hedge,
+   figure-to-noun attachment, and placeholder survived, and that the
+   output stays inside 1.25x the input length. Rerun the checker on
+   the exact final text; a clean score on an earlier draft proves
+   nothing about the shipped one.
+6. Rescore. Ship only at 35 or above with every check green.
+7. Report findings as pattern + evidence + fix. Never claim AI origin.
+
+## Report structure
+
+Use this shape for audit and edit reports:
+
+```
+Score: <total>/50 (directness <n>, rhythm <n>, trust <n>,
+authenticity <n>, density <n>)
+Findings:
+- <pattern>: "<evidence>" -> <fix>
+Verdict: <ship | revise> (<reason>)
+```
+
+For code audits, report the per-file ledger from references/code.md
+instead: file, verdict band, top findings, action.
+
+## Why this works
+
+Slop survives because each tell is cheap to produce and individually
+harmless. The fixes work by forcing the expensive parts back in: a
+named mechanism, a real number, a credited source, a choice with a
+reason. Patterns are stated as patterns rather than examples so the
+skill generalizes to text nobody has seen yet. The score gate exists
+because "reads better" is not a stopping condition; 35/50 is.
+
+## Research basis
+
+Pattern selection is grounded in measured model behavior: Wikipedia's
+"Signs of AI writing" field guide (WikiProject AI Cleanup), stylometric
+studies of model vocabulary and grammar (Reinhart et al., PNAS 2025;
+Kobak et al. 2025; Juzek and Ward 2025), n-gram slop profiling against
+human baselines (Paech et al., arXiv:2510.15061), and code-quality
+data (GitClear 2025). The universal patterns above govern where any
+reference disagrees.

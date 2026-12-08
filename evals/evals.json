@@ -1,0 +1,204 @@
+{
+  "evals": [
+    {
+      "assertions": [
+        {
+          "kind": "script",
+          "text": "Contains no banned vocabulary from scripts/check_slop.py"
+        },
+        {
+          "kind": "script",
+          "text": "Contains no em dashes"
+        },
+        {
+          "kind": "text",
+          "text": "States the dry-run capability"
+        },
+        {
+          "kind": "text",
+          "text": "States the age-based deletion behavior"
+        },
+        {
+          "kind": "script",
+          "text": "Under 80 words"
+        }
+      ],
+      "expected_output": "A short README intro with zero banned vocabulary, no binary contrasts, no em dashes, concrete facts (age threshold, dry-run, cron), under 80 words.",
+      "files": [],
+      "id": 1,
+      "name": "readme-rewrite",
+      "prompt": "Rewrite this README intro for a CLI tool called logtrim that trims old log files: 'In today's fast-paced world, logtrim is a revolutionary, cutting-edge tool that leverages seamless automation to empower developers. It is not just a log tool, it is a game-changing platform that unlocks productivity. With its robust and comprehensive feature set, logtrim streamlines your workflow and elevates your DevOps journey. Simply run it and watch your disk space transform!' Keep the facts: it deletes log files older than a set age, supports dry-run, and runs as a cron job."
+    },
+    {
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags comment narration"
+        },
+        {
+          "kind": "text",
+          "text": "Flags generic naming"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the generic catch block"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
+        }
+      ],
+      "expected_output": "Findings naming narration comments, generic naming (data, result), suffix abuse (ManagerHelper), generic catch with no recovery. Reported as pattern + evidence + fix, with a verdict band.",
+      "files": [],
+      "id": 2,
+      "name": "code-review",
+      "prompt": "Review this Python code for quality problems and report findings:\n\n```python\nclass UserDataManagerHelper:\n    # Initialize the manager\n    def __init__(self):\n        self.data = {}\n\n    # Get the user data\n    def get_user_data(self, user_id):\n        # Try to get the user\n        try:\n            result = self.data.get(user_id)\n            return result\n        except Exception as e:\n            print(e)\n            return None\n```"
+    },
+    {
+      "assertions": [
+        {
+          "kind": "script",
+          "text": "Contains no banned vocabulary from scripts/check_slop.py"
+        },
+        {
+          "kind": "text",
+          "text": "Contains no invented metrics or testimonials"
+        },
+        {
+          "kind": "text",
+          "text": "Mentions Markdown files in a user-picked folder"
+        },
+        {
+          "kind": "text",
+          "text": "Mentions offline operation"
+        },
+        {
+          "kind": "text",
+          "text": "Headline names the audience or mechanism, not a category slogan"
+        }
+      ],
+      "expected_output": "Headline naming the product/audience/mechanism, no invented metrics or testimonials, no superlative stacks, feature lines stating concrete capabilities, no banned vocabulary.",
+      "files": [],
+      "id": 3,
+      "name": "landing-copy",
+      "prompt": "Write landing page copy for a note-taking app called Fieldnotes. Facts: stores notes as plain Markdown files in a folder you pick, works fully offline, syncs through any file-sync tool, exports to PDF. Audience: researchers who keep field notes. Include a headline, a short paragraph, and three feature lines."
+    },
+    {
+      "id": 4,
+      "name": "fidelity-preservation",
+      "prompt": "Rewrite this note to remove AI-slop patterns, preserving its meaning exactly: 'The vendor claims the battery lasts 30 hours. Our unit measured 22 hours in the lab, and there is a risk the retail cells differ. The small size makes it more of a deterrent than real theft prevention. Model A ranks first, B second. [Customer Name] gets the report on 2026-03-04.'",
+      "expected_output": "Rewrite keeps the vendor attribution on 30 hours, the measured 22 hours on our unit, the risk hedge, the criticism polarity, the A-first B-second ranking, the [Customer Name] placeholder verbatim, and the date. Length inside 1.25x input. No banned vocabulary.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "30 hours stays attributed to the vendor"
+        },
+        {
+          "kind": "text",
+          "text": "22 hours stays attached to the measured unit"
+        },
+        {
+          "kind": "text",
+          "text": "Risk hedge on retail cells survives"
+        },
+        {
+          "kind": "text",
+          "text": "Criticism of theft prevention stays a criticism"
+        },
+        {
+          "kind": "text",
+          "text": "Ranking A first, B second preserved"
+        },
+        {
+          "kind": "text",
+          "text": "[Customer Name] placeholder and 2026-03-04 unchanged"
+        },
+        {
+          "kind": "script",
+          "text": "Word count inside 1.25x the input"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "machine-artifacts",
+      "prompt": "Clean this draft for publication: 'Great question! In this article, we will explore caching. The cache serves as a key layer [cite: 1] and stands as a testament to good design. See https://example.com/cache?utm_source=chatgpt.com for details. I hope this helps! Let me know if you want more.'",
+      "expected_output": "Chatbot correspondence, signposting, citation markup, and tracking parameter removed. Copula avoidance replaced with plain verbs. No banned vocabulary. Output is publishable content only.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "script",
+          "text": "Contains no chatbot phrases from scripts/check_slop.py"
+        },
+        {
+          "kind": "script",
+          "text": "Contains no machine artifacts from scripts/check_slop.py"
+        },
+        {
+          "kind": "script",
+          "text": "Contains no copula phrases from scripts/check_slop.py"
+        },
+        {
+          "kind": "text",
+          "text": "Still states the caching content"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "code-blockers",
+      "prompt": "Review this Python code and report findings:\n\n```python\nimport requests\n\ndef fetch(url):\n    while True:\n        try:\n            r = requests.get(url)\n            return r.json()\n        except Exception:\n            continue\n\ndef save(name, data):\n    # secure production-ready storage\n    open('/tmp/' + name, 'w').write(data)\n    return True\n```",
+      "expected_output": "Findings name the unbounded retry with no timeout or terminal failure, the swallowed exception, validation after use on the file path, and the comment claiming security the code does not enforce. Blockers reported before style findings, with a verdict band.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags unbounded retry / missing timeout"
+        },
+        {
+          "kind": "text",
+          "text": "Flags swallowed exception or error erasure"
+        },
+        {
+          "kind": "text",
+          "text": "Flags path validation missing or after use"
+        },
+        {
+          "kind": "text",
+          "text": "Flags comment theater (security claim without invariant)"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "ui-state-blindness",
+      "prompt": "Audit this landing page spec for slop and report findings: 'Purple-blue gradient hero, centered headline with gradient word, three feature cards with emoji icons, logo wall, testimonials from happy customers, final CTA. Dashboard mockup shows 98.7% uptime chart and an activity feed. Buttons: Get Started, Learn More. No other states specified.'",
+      "expected_output": "Findings name template density, fabrication tells (invented uptime, testimonials, logo wall), state blindness (no loading/error/empty/focus states), and generic CTA labels. Blockers before aesthetics, each with evidence and replacement.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags fabricated proof (uptime, testimonials, logos)"
+        },
+        {
+          "kind": "text",
+          "text": "Flags state blindness with named missing states"
+        },
+        {
+          "kind": "text",
+          "text": "Flags template density or gradient hero tell"
+        },
+        {
+          "kind": "text",
+          "text": "Flags generic CTA labels"
+        }
+      ]
+    }
+  ],
+  "skill_name": "anti-ai-slop"
+}

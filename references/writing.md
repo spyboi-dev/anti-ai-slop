@@ -1,0 +1,370 @@
+# Writing
+
+Write like a real dev who shipped the thing. Professional, minimal, exact.
+This reference carries the prose patterns; the core in SKILL.md carries
+the universal ones. Both apply.
+Every line earns its place or gets cut.
+
+## Patterns
+
+**Scope pattern.** Output contains only what the task asked for. No extra
+sections, lines, examples, caveats, or explanations added on top. When one
+line is asked to change, one line changes.
+
+**Implication pattern.** A stated fact is never followed by its obvious
+consequence. If the reader can derive it from the fact alone, the
+consequence stays unwritten. Definitions are not restated as explanations.
+
+**Terminology pattern.** Every technical noun is the precise term a
+practitioner uses for that mechanism. Soft paraphrases, consumer-friendly
+renames, and verb phrases that describe an interface instead of naming
+the capability all fail this pattern.
+
+**Specificity pattern.** Every claim carries a version, number, path,
+name, or mechanism. A sentence that survives unchanged when moved to a
+different product is filler and gets cut or made specific.
+
+**Attribution pattern.** When a project builds on an upstream source, the
+feature list reproduces the upstream feature set. Additions from this
+project appear in a separate, labeled group. The two groups never blend,
+and upstream work is never presented as ours.
+
+**Structure pattern.** Sections exist only where they carry facts the
+reader needs to act. A fact stated in one section is not restated in
+another. Headings over two-sentence sections get merged or cut.
+
+**Register pattern.** Professional means correct structure and correct
+terms, written by the builder. Adjectives never do the work of facts.
+Marketing vocabulary fails on sight.
+
+**Limitation pattern.** A limitation appears as one short factual line in
+its proper place (Status or Limitations). No defensive framing, no
+justification, no limitation explained where nobody asked.
+
+## Common sense rules
+
+- **Reader model.** Assume the reader is a competent dev. Anything a
+  competent dev derives unaided stays unwritten: what a permission
+  allows, what a setting does, what happens after an install step.
+- **One fact, one place.** A fact stated once is never restated in
+  another section, sentence, or bullet.
+- **Cause before decoration.** Name the mechanism first; effects only
+  where the reader acts on them.
+- **Numbers over adjectives.** Where a quantity exists, the quantity
+  appears and the adjective does not.
+- **Delete test.** Remove the line. If nothing the reader needs is lost,
+  the line stays removed.
+- **Swap test.** Replace the project name with another project's. If
+  the line still reads true, it is filler.
+- **Screenshot test.** Every claim must match what the software
+  actually does today, verifiable from the code or a device log. No
+  aspirational features, no planned behavior written as shipped.
+- **Credit test.** Anything inherited is attributed to its source;
+  anything claimed as ours is traceable to our commits.
+- **Length test.** The text is as short as the facts allow. A shorter
+  correct version always beats a longer correct version.
+
+## Slop patterns
+
+Structural:
+
+- Negative listings: two or more negations where a direct statement
+  works. State what it is.
+- Binary contrasts: "not X, it's Y" shapes. State Y.
+- Colon reveals: a noun phrase, a colon, a dramatic lowercase payoff.
+  Colons serve lists and labels only.
+- Rule of three: groups of three items, adjectives, or clauses by
+  default. Use the count the content actually has.
+- Uniform rhythm: three or more consecutive sentences of similar length,
+  or chains of short declarations. Vary length; connect related thoughts
+  with syntax that shows the relation.
+- Hedging seesaw: a claim qualified in both directions until it commits
+  to nothing. State the position; qualify only genuine uncertainty, in
+  one clause.
+- Identical paragraph structure repeated down the page. Vary openings
+  and lengths; a paragraph may end without a transition.
+- Bullet excess: bullets where a sentence carries the same content, or
+  long uniform bullet runs. Bullets only for genuinely parallel items.
+- Passive construction where an actor exists. Name the actor.
+- Corporate pep tone: cheerleading, journey language, enthusiasm in
+  place of evidence.
+- Filler qualifiers: words that intensify without adding information.
+  Adverbs default to deletion; one survives only when it changes the
+  meaning.
+- Importance puffery, faux-insight setups, throat-clearing openers,
+  fake-profound endings, summary-recap endings.
+- Significance inflation: framing a fact as part of a legacy, trend, or
+  turning point. The fact stands alone.
+- Notability name-dropping: listing outlets, names, or numbers with no
+  specific claim attached.
+- Superficial trailing analysis: participle clauses ("highlighting...",
+  "reflecting...", "showcasing...") that pretend to explain meaning.
+  Cut the clause or state the consequence plainly.
+- Promotional register: advertisement adjectives and benefit language
+  in place of description.
+- Vague attribution: claims assigned to unnamed experts, studies, or
+  reports. Name the source or cut the claim.
+- False agency: inanimate subjects performing human actions ("the
+  complaint becomes a fix"). Name the actor.
+- Narrator distance: describing the scene from outside instead of
+  stating the fact in the room. Direct statement beats narration.
+- Quotable lines: sentences shaped like pull-quotes or slogans.
+  Rewrite as plain statements.
+- Stated lessons: the point restated as a moral or takeaway after the
+  evidence already made it. State the point once; let examples sit
+  uninterpreted.
+- Tidy arcs: every thread resolved, every section ending on a
+  transition. Real text ends where the facts end.
+- Shape convergence: every piece built from the same template. Vary
+  structure across pieces; a new default is still a default.
+  Cross-draft templating is the same defect across a body of work:
+  identical openings, paragraph shapes, and closings reused piece
+  after piece.
+- Copula avoidance: elaborate substitutes for plain "is" and "has"
+  where the plain verb is the accurate one. Say what the thing is.
+- False ranges: "from X to Y" spans where X and Y sit on no shared
+  scale. List the actual coverage instead.
+- Formulaic challenges sections: outline-shaped difficulty sections
+  that resolve into boosterism. State the difficulties as facts.
+- Diff-anchored writing: docs and comments narrating a change
+  instead of the current state. Outside changelogs and migration
+  guides, describe the thing as it is; the edit history stays out.
+- Prompt echo: an opening sentence restating the request or question
+  before answering it. Answer.
+- Cataloguing lead-ins and signposting: announcing the list, section,
+  or argument before delivering it. Deliver it.
+- Paragraph-reshuffling immunity: parallel self-contained blocks
+  that can swap order without breaking anything. Make each paragraph
+  depend on the last, or cut the interchangeable ones.
+- Paragraph-closing recaps: sections ending by summarizing what the
+  paragraph just said. End on the strongest specific point.
+- Symbolic gloss: narrating what a fact means or represents instead
+  of trusting the fact. State the fact; the reader interprets.
+- Treadmill restatement: long passages rephrasing one idea.
+  Per-sentence test: what is new here? Delete rephrasings.
+- Argument residue: rebutting an objection raised nowhere in the
+  piece. Cut the phantom rebuttal, or address a named real objection.
+- Leftover hedge debris: qualifiers beside claims whose confidence
+  they no longer match. Delete hedges that pull against their claim;
+  never delete the last hedge carrying real uncertainty.
+- Hedged-enumeration openers: announcing a vague set of considerations
+  instead of committing to the answer. Answer first.
+- Infomercial hooks: fake dramatic-pause setup lines before a plain
+  point. Delete the setup; the point stands alone.
+- Elegant variation: one referent renamed through several noun
+  phrases to avoid repetition. Pick the clearest term and repeat it.
+- Fragmented headers: a heading followed by one line restating it.
+  Cut the restating line or replace it with a fact.
+- Opener repetition and transition clusters: consecutive paragraphs
+  opening on the same word or connector. Vary by restructuring, not
+  by swapping synonyms.
+- Mechanical alternation and uniform paragraph length: rhythm
+  engineered to a quota instead of following the argument. Burstiness
+  comes from content weight, not sentence-length arithmetic.
+- Overattribution: a source list presented as proof. Pick one source
+  and state what it reported.
+- Lazy extremes: universal quantifiers doing vague work where a
+  scoped claim is available. Scope the claim.
+- Outcome speculation tails: closing clauses predicting benefits no
+  evidence in the piece supports. Cut, or label as the author's
+  expectation.
+- Self-thoroughness phrases: lines asserting the piece's own rigor,
+  depth, or completeness. The work shows it or it does not.
+- Source-availability hedging: paragraphs about information being
+  scarce, followed by plausible filler. State what is not documented,
+  or omit the section. Never dress a guess as a finding.
+- Sentence-load failure: sentences carrying no claim, example,
+  constraint, number, consequence, or argumentative move. Every
+  sentence carries load or gets cut.
+- Cluster rule: one tell used deliberately is voice; several stacked
+  tells with nothing specific behind them is slop. Judge clusters, not
+  single devices.
+- Sterility: removing every tell and leaving flat, voiceless text. Keep
+  the writer's stance, one deliberate accent, real friction where it
+  exists. Every choice in the text has a reason statable in one line.
+
+Machine artifacts (blocking; delete or repair, never waive):
+
+- Chatbot correspondence pasted as content: greetings, offers to
+  continue, requests for direction, knowledge-cutoff disclaimers.
+- Collaborative framing: text addressing the reader as a chat partner
+  or narrating the act of writing instead of the subject.
+- Reasoning scaffolding: internal step-by-step planning left in the
+  deliverable. Keep the conclusion and its evidence.
+- Citation markup leaks: internal reference tokens from chat tools
+  preserved through copy-paste. Delete the markup; add a real
+  reference where the claim needs one.
+- Tracking parameters from chat tools in URLs. Strip them.
+- Unfilled placeholders: bracketed fill-in fields, template tokens,
+  and dated blanks left in shipped text. Fill from the source or
+  delete; placeholders that belong to a downstream system stay
+  verbatim (see Preservation).
+- Invisible and confusable characters: zero-width marks, soft
+  hyphens, non-standard spaces, and look-alike letters from other
+  scripts inside words. Normalize to plain text outside code spans
+  and verbatim quotations.
+- Decorative horizontal rules used as section filler in short text.
+- Degenerate repetition: repeated multi-word spans at loop density,
+  where generation repeated itself. Cut to one instance.
+- Raw markdown in non-markdown contexts, and markdown syntax mixed
+  into formats that have their own markup.
+
+Preservation (applies to every rewrite):
+
+- Attribution stays put: a measurement never becomes an attributed
+  claim, an attributed claim never becomes a measurement.
+- The last hedge on a claim survives. Hedge stacking is fixed by
+  removing one hedge, never all of them.
+- Polarity stays put: a criticism never rewrites into praise.
+- Figures stay on their nouns, especially in headings and captions
+  where a reader sees them alone.
+- Rankings, simultaneity, sequence, and negation are content, not
+  list decoration.
+- Placeholders belonging to a downstream system stay byte-identical.
+- Growth past 1.25x the input word count is invented material,
+  however plausible. Cutting is allowed; growing is not.
+- Vocabulary confidence is tiered: a small evidence-grade set flags
+  alone, a wordiness-grade set flags at lower weight, a density set
+  flags at two or more per paragraph, and ordinary words flag only
+  inside a cluster or standing in for a fact. The era list rotates
+  with model generations; refresh it per release.
+
+Punctuation and formatting:
+
+- Em dashes: none in short copy; at most one per 500 words elsewhere.
+- Exclamation marks: at most one per 1,000 words. Ellipses only for
+  genuine trailing off, never as transitions.
+- No emoji in headings or as bullets. No decorative bold. No markdown
+  in plain-text contexts.
+- No boldface emphasis scattered mid-sentence, no bold-label bullet
+  lists as a default shape, no title-case headings where sentence case
+  serves.
+- Statistical tells: metronomic sentence lengths, low vocabulary
+  diversity, repeated three-word phrases. Vary rhythm and wording the
+  way the structure rules require.
+
+Accuracy:
+
+- No invented numbers, quotes, anecdotes, or studies. Unknown figures
+  are stated as approximate or omitted.
+- Named sources beat "research shows". Verifiable names, versions, and
+  dates beat generalities.
+
+Watch vocabulary (mid-2026 model dialect; flag in clusters, refresh
+per release): practical, prioritize, quietly, steady, dependable,
+clearer, echoed, universally, holistic, nuanced, elucidate, poised,
+align with, serves as, stands as, boasts.
+
+Banned vocabulary (and variants): delve, tapestry, landscape
+(figurative), testament, vibrant, pivotal, crucial, intricate,
+meticulous, bolster, garner, underscore, interplay, multifaceted,
+foster, leverage, utilize, commence, facilitate, encompass, paramount,
+groundbreaking, cutting-edge, game-changing, transformative,
+revolutionize, seamless, robust (outside engineering), comprehensive
+(describing own output), endeavor, aforementioned, harnessing,
+spearheading, navigating (figurative), showcasing, highlighting,
+emphasizing, enhancing, unprecedented, remarkable, stunning, profound,
+epic (non-literal), synergy, pain points, moving forward, rest assured,
+elevate, empower, streamline, supercharge, unlock, realm, beacon,
+paradigm shift, ever-evolving, myriad, cornerstone, reimagine,
+catalyst, invaluable, bustling, nestled, unpack, deep dive, actionable,
+impactful, learnings, bandwidth, net-net, value-add, thought leader,
+embark, blazing fast, lightning fast, next-generation, best-in-class,
+world-class, production-grade, battle-tested, drop-in replacement,
+out of the box, state-of-the-art.
+
+Banned phrases: "in today's ...", "it's worth noting", "it's important
+to note", "let's dive in", "at its core", "in the realm of", "when it
+comes to", "a testament to", "not just X, but Y", "this is where X
+comes in", "whether you're a ... or a ...", "at the end of the day",
+"the bottom line is", "here's the thing", "without further ado", "in a
+nutshell", "buckle up", "take it to the next level", "bridge the gap",
+"move the needle", "in conclusion", "i hope this helps".
+
+Banned openers: "Certainly,", "Absolutely,", "Great question!",
+"Moreover,", "Furthermore,", "Additionally,", "Interestingly,",
+"Notably,", "Importantly,", "Indeed,", "As an AI...".
+
+## README shape
+
+```
+# Project name
+
+What it is, where it runs, what distinguishes it. Two lines at most.
+
+## Features
+
+Upstream group first (when built on upstream), additions group second,
+each one line per capability, each line carrying its specific.
+
+## Install
+
+Download, install method, version requirement, first-launch cost.
+
+## How it works
+
+Mechanism only: runtime, protocol, ports, storage, sizing.
+
+## Build
+
+Build system and trigger, one line.
+
+## Credits
+
+Upstream, runtime, libraries, with licenses.
+```
+
+## Scoring
+
+Rate the draft 1-10 on each dimension before shipping:
+
+- Directness: statements, or announcements about statements
+- Rhythm: varied, or metronomic
+- Trust: respects the reader's intelligence, or hand-holds
+- Authenticity: reads as the builder's voice, or generic
+- Density: anything cuttable remains
+
+Below 35 of 50: revise and rescore.
+
+## Workflow
+
+1. Read the full text before editing.
+2. Apply the patterns. Minimum effective change; correct lines stay.
+3. Run the checks and the scoring. Fix every failure before shipping.
+4. For repos: plain commit message, push, report the hash.
+
+## Checks
+
+- [ ] Scope: nothing present that the task did not ask for
+- [ ] Implication: no fact followed by its derivable consequence
+- [ ] Terminology: every term is the practitioner term
+- [ ] Specificity: every claim carries a concrete anchor
+- [ ] Attribution: upstream features and additions are separate
+- [ ] Structure: every section carries needed facts, nothing repeated
+- [ ] Slop: no negative listings, contrasts, colon reveals, filler,
+      banned words/phrases/openers, em dashes
+- [ ] Structure: no rule-of-three defaults, no uniform sentence runs,
+      no parataxis chains, no hedging seesaw, no passive where an actor
+      exists
+- [ ] Content: no significance inflation, name-dropping, trailing -ing
+      analysis, promotional register, vague attribution, false agency,
+      quotable lines, stated lessons, tidy arcs
+- [ ] Score: 35 or above across directness, rhythm, trust,
+      authenticity, density
+- [ ] Accuracy: no invented numbers, quotes, or anecdotes; sources
+      named
+- [ ] Fidelity: attribution, last hedge, polarity, figures on their
+      nouns, rankings, placeholders, names, numbers, dates preserved;
+      output inside 1.25x input length
+- [ ] Artifacts: no chatbot correspondence, citation markup, tracking
+      parameters, unfilled placeholders, invisible characters
+- [ ] Brief: instructions about the text obeyed, not reprinted
+- [ ] Voice: reads as written by the dev who built it
+- [ ] Common sense: passes the reader-model, delete, swap, screenshot,
+      credit, and length tests
+
+## Chat replies
+
+These patterns govern public copy. Chat replies stay normal: concise,
+direct, results stated plainly. The minimal public style does not apply
+to conversation.
