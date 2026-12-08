@@ -103,6 +103,21 @@ Perfect grammar, a formal register, and low sentence-length variance
 are not tells alone. Samples under roughly 40 words carry too little
 signal to score; say so instead of guessing.
 
+**Measured-evidence pattern.** Tell strength is measured, not
+assumed. A tell's weight comes from its rate in model output against
+matched human writing, per model and per era; a pooled average can
+describe no actual model, and several widely named tells measure
+more common in human writing. A reversed or weak tell never flags
+alone, and a strong tell still proves nothing about authorship: the
+strongest measured tell is absent from most model text. Weight
+findings by measured strength, refresh the weights as models change,
+and treat any tell list older than its models as expired evidence.
+
+**Voice-sample pattern.** When the author supplies a sample of their
+own writing, the rewrite matches that sample's rhythm, word choices,
+and quirks instead of a neutral clean register. Removing tells toward
+generic prose is sterility with better manners.
+
 ## Common sense tests
 
 - **Reader model.** Assume a competent reader. Anything they derive
@@ -148,18 +163,24 @@ verdict bands where they apply.
 2. Run the three questions, then the field reference checks.
 3. For text artifacts, run the deterministic checker first:
    `python3 scripts/check_slop.py <file>` reports banned vocabulary,
-   banned phrases, machine artifacts, em dash density, and rhythm
-   statistics. Mask exempt spans with `--ignore-code` and
+   banned phrases, machine artifacts, em dash density, measured-tell
+   statistics ("rather than" contrasts, lists of three,
+   nominalization density), and rhythm statistics. Mask exempt spans with `--ignore-code` and
    `--ignore-quotes` where they exist. Treat its output as evidence,
    not verdict: judge clusters, not single hits.
 4. Fix by pattern: minimum effective change, correct parts untouched.
+   When an author voice sample exists, match its rhythm and choices.
 5. Fact gate: verify every name, number, date, attribution, hedge,
    figure-to-noun attachment, and placeholder survived, and that the
    output stays inside 1.25x the input length. Rerun the checker on
    the exact final text; a clean score on an earlier draft proves
    nothing about the shipped one.
-6. Rescore. Ship only at 35 or above with every check green.
-7. Report findings as pattern + evidence + fix. Never claim AI origin.
+6. Self-audit pass: reread the rewrite as a critic. Name the
+   strongest remaining tell; fix it, or waive it with the product
+   reason stated. The first pass leaves tells; this pass is where
+   they get caught.
+7. Rescore. Ship only at 35 or above with every check green.
+8. Report findings as pattern + evidence + fix. Never claim AI origin.
 
 ## Report structure
 
@@ -191,6 +212,11 @@ Pattern selection is grounded in measured model behavior: Wikipedia's
 "Signs of AI writing" field guide (WikiProject AI Cleanup), stylometric
 studies of model vocabulary and grammar (Reinhart et al., PNAS 2025;
 Kobak et al. 2025; Juzek and Ward 2025), n-gram slop profiling against
-human baselines (Paech et al., arXiv:2510.15061), and code-quality
+human baselines (Paech et al., arXiv:2510.15061), a pre-registered
+matched-human measurement of 23 named tells across seven 2026 models
+(Mnemosyne Research Labs, MRL:2611.0002, November 2026, not peer
+reviewed: "rather than" contrasts and lists of three held up in every
+model; several named tells reversed), package-hallucination rates in
+generated code (USENIX Security 2025, 2.23M samples), and code-quality
 data (GitClear 2025). The universal patterns above govern where any
 reference disagrees.

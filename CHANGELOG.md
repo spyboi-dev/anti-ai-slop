@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.3.0 (2026-12-09)
+
+- Measured-evidence pattern: tell weight comes from matched-human
+  measurement per model and era. Reversed or weak tells never flag
+  alone; the strongest measured tell still proves nothing about
+  authorship. Voice-sample pattern: match a supplied author sample
+  instead of a neutral register. Workflow gains a self-audit pass
+  over the rewrite before rescoring.
+- Writing: rather-than contrast (strongest measured tell),
+  nominalization density, noun piles, distant dependencies,
+  dropped-connector relatives, abstract metaphor nouns,
+  demonstrative kickers, importance flagging, correlative bloat,
+  self-answered questions, reversed-tell caution, genre
+  conventions. Dialect watch gains load-bearing.
+- Code: fabricated-evidence blockers (hallucinated APIs and
+  packages with slopsquatting risk, plausible-but-wrong logic,
+  type-evidence fabrication, test integrity, false success
+  reporting), performance shape (N+1, eager pass chains,
+  rate-limit blindness, domain invariant breaks), change shape
+  (god functions, shotgun diffs, reinvented standard library,
+  dead code, commit and PR prose), cleanup discipline (behavior
+  locked before removal, deletions land separately from additions).
+- UI: untouched library defaults, decorative bounce easing,
+  macrostructure before styling, multi-width rendered
+  verification, convergence test (the swap test for surfaces).
+- Copy: encore paragraph.
+- check_slop.py: measured-tell statistics (rather-than count,
+  lists of three, nominalization density, light-verb
+  constructions, self-answered questions, long-sentence share),
+  abstract-metaphor and importance-phrase hits. The lists-of-three
+  counter excludes four-item lists and matches three-word items.
+- Evals grow to 11 cases (clean-file idempotence with a
+  false-positive check, fabricated code evidence, measured
+  tells). Iteration 3: 53/53 assertions pass, 0 false-positive
+  findings on the clean fixture. Trigger queries: 16 should, 11
+  should-not.
+
 ## 1.2.6 (2026-12-09)
 
 - Writing: volatile-figure pattern. A number that changes faster

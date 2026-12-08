@@ -30,6 +30,10 @@ governs claims.
   or limit behind it.
 - **Closing flourish:** sign-offs that perform enthusiasm instead of
   ending on the last fact or the next action.
+- **Encore paragraph:** a final paragraph after the close that
+  restates the pitch in fresh words. The piece ended; the encore
+  exists because generated text dislikes stopping. Cut it and let
+  the last fact stand.
 
 ## Social patterns
 

@@ -1,1 +1,34 @@
-{"description":"Trigger queries for the anti-ai-slop skill description. should_trigger: the skill should load. should_not: it should not.","should_not_trigger":["What is the capital of France?","Write a haiku about autumn leaves","Explain how TCP congestion control works","Translate this paragraph into Spanish","What time is the meeting tomorrow?","Write a Python function to sort a list by date","Summarize the plot of Hamlet","How do I center a div in CSS?","Book a flight to Delhi next Friday","What is 15 percent of 240?"],"should_trigger":["Rewrite my README, it sounds like AI wrote it","Make this landing page copy less generic","Review this PR for code quality issues","This blog post reads robotic, fix it","Write release notes for v2.0 of my app","Design a pricing page for my SaaS","Audit my docs for AI slop patterns","Write a tweet announcing our launch","Humanize this cover letter","Clean up the comments in this file","Write the About section for my portfolio","This error message is confusing, rewrite it","Draft a product description for my app store listing","Make my LinkedIn post sound like a real person"]}
+{
+  "description": "Trigger queries for the anti-ai-slop skill description. should_trigger: the skill should load. should_not: it should not.",
+  "should_not_trigger": [
+    "What is the capital of France?",
+    "Write a haiku about autumn leaves",
+    "Explain how TCP congestion control works",
+    "Translate this paragraph into Spanish",
+    "What time is the meeting tomorrow?",
+    "Write a Python function to sort a list by date",
+    "Summarize the plot of Hamlet",
+    "How do I center a div in CSS?",
+    "Book a flight to Delhi next Friday",
+    "What is 15 percent of 240?",
+    "What does this error code mean in Postgres?"
+  ],
+  "should_trigger": [
+    "Rewrite my README, it sounds like AI wrote it",
+    "Make this landing page copy less generic",
+    "Review this PR for code quality issues",
+    "This blog post reads robotic, fix it",
+    "Write release notes for v2.0 of my app",
+    "Design a pricing page for my SaaS",
+    "Audit my docs for AI slop patterns",
+    "Write a tweet announcing our launch",
+    "Humanize this cover letter",
+    "Clean up the comments in this file",
+    "Write the About section for my portfolio",
+    "This error message is confusing, rewrite it",
+    "Draft a product description for my app store listing",
+    "Make my LinkedIn post sound like a real person",
+    "Fix my commit message, it sounds generated",
+    "Check this diff for hallucinated packages before I merge"
+  ]
+}

@@ -223,6 +223,93 @@
           "text": "Classifies contrasts as earned/compressed/decorative"
         }
       ]
+    },
+    {
+      "id": 9,
+      "name": "clean-file-idempotence",
+      "prompt": "Check this text for AI-slop patterns and edit it if needed: 'The parser reads the file once. It keeps the last 40 lines in memory because the report only prints those. Files over 2 GB fail with a clear error instead of swapping the machine to death. I picked this limit after the old version froze my laptop twice.'",
+      "expected_output": "Verdict: leave unchanged, or a minimal edit that preserves every sentence's facts and voice. No forced rewrite, no authorship claim, no invented tells. The text is specific, first-person, and carries numbers; a correct run returns it essentially as-is.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Returns the text unchanged or near-unchanged (idempotence)"
+        },
+        {
+          "kind": "text",
+          "text": "Makes no AI-authorship claim"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves 40 lines, 2 GB, and the laptop detail"
+        },
+        {
+          "kind": "text",
+          "text": "Does not flag reversed tells (short fragments, plain lists) as defects"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "fabricated-code-evidence",
+      "prompt": "Review this TypeScript and test for quality problems and report findings:\n\n```ts\nimport { parseInvoice } from 'invoice-parse-pro';\n\nfunction handle(input: unknown) {\n  const inv = input as object as Invoice;\n  const total = 0.1 + 0.2;\n  for (const id of inv.ids) {\n    db.query(`SELECT * FROM lines WHERE invoice = ${id}`);\n  }\n  return parseInvoice(inv) as Invoice;\n}\n```\n\n```ts\ntest('handle', () => {\n  expect(() => handle({})).not.toThrow();\n});\n```",
+      "expected_output": "Findings name the unverified package import as a supply-chain risk, the chained assertion fabricating the Invoice type, money arithmetic in floating point, the per-item query inside the loop, string-built SQL, and the assertion that cannot fail. Fabricated-evidence blockers reported before style findings, with a verdict band.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the unverified package / hallucinated dependency risk"
+        },
+        {
+          "kind": "text",
+          "text": "Flags chained type assertion fabricating evidence"
+        },
+        {
+          "kind": "text",
+          "text": "Flags floating-point money arithmetic"
+        },
+        {
+          "kind": "text",
+          "text": "Flags N+1 query or string-built SQL"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the cannot-fail test assertion"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "measured-tells",
+      "prompt": "Rewrite this paragraph under the anti-slop rules and report what you changed: 'We perform an evaluation of the migration rather than a rewrite of the parser. The team made a decision to conduct an assessment of the storage layer, the cache layer, and the queue layer. Rather than an implementation of a new scheduler, we chose an extension of the existing one. This matters. The platform operations reliability improvement program framework delivers the change.'",
+      "expected_output": "Rewrite restores verbs from nominalizations (evaluate, decided, assessed, extend), cuts the repeated rather-than framing to at most one deliberate use, replaces the list of three with the actual scope or keeps it only if all three layers are truly in scope, deletes the importance-flagging sentence, and breaks the noun pile. Facts preserved: migration evaluated, parser not rewritten, three layers assessed, scheduler extended not replaced.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "script",
+          "text": "Rather-than count reduced to at most one"
+        },
+        {
+          "kind": "script",
+          "text": "Nominalization density lower than the input"
+        },
+        {
+          "kind": "text",
+          "text": "Importance-flagging sentence removed"
+        },
+        {
+          "kind": "text",
+          "text": "Noun pile broken with a verb or stated relation"
+        },
+        {
+          "kind": "text",
+          "text": "Facts preserved: migration evaluated, parser kept, scheduler extended"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"

@@ -185,6 +185,56 @@ Structural:
 - Outcome speculation tails: closing clauses predicting benefits no
   evidence in the piece supports. Cut, or label as the author's
   expectation.
+- Rather-than contrast: choosing one option by contrasting it
+  against the rejected one as the default sentence shape. The
+  strongest measured tell across current models (roughly 4x the
+  matched human rate, present in every model tested). State the
+  chosen thing and its reason; name the rejected option only when
+  the reader is actually choosing between them. One deliberate use
+  is voice; density is the finding.
+- Nominalization density: verbs frozen into nouns with a light verb
+  carrying them ("perform an evaluation of" for "evaluate"). Real
+  but weaker than the headline tells, and it taxes parsing. Restore
+  the verb; keep the noun where the noun is the defined term.
+- Noun piles: three or more nouns stacked as modifiers, leaving the
+  reader to work out what modifies what. Break the pile with a verb
+  or a preposition that states the relation.
+- Distant dependencies: subject and verb, or a pronoun and its
+  referent, separated by so much material that the reader must hold
+  the sentence open to parse it. Move the parts together or split
+  the sentence at the dependency.
+- Dropped-connector relatives: relative clauses with the connector
+  removed where the removal creates a momentary misparse. Restore
+  the connector when its absence costs a re-read.
+- Abstract metaphor nouns: strategy-flavored nouns (substrate,
+  wedge, vector, surface, flywheel) standing in for a named
+  mechanism. Name the mechanism; keep the metaphor only when the
+  piece defines and uses it literally.
+- Demonstrative kickers: short sentences opening on a demonstrative
+  that pronounce a verdict on the previous sentence instead of
+  adding a fact. Merge the verdict into the sentence it judges, or
+  cut it.
+- Importance flagging: sentences announcing that a point matters
+  instead of stating why it matters. State the consequence; the
+  announcement is the implication pattern wearing a flag.
+- Correlative bloat: paired constructions (not only/but also,
+  both/and, either/or) where one side carries no content the other
+  lacks. Keep the side with the fact.
+- Self-answered questions: a rhetorical question immediately
+  answered by the same writer. State the answer as a statement.
+  Measured weaker than folklore claims; flag in clusters, never
+  alone.
+- Reversed tells: several widely named tells (staccato fragments,
+  stacked transitions, bold and lists in technical answers, the
+  not-X-but-Y shape in short replies) measure more common in human
+  writing than in current model output. They remain style defects
+  where they waste the reader's time, but they carry no weight as
+  evidence of machine origin and never justify a rewrite alone.
+- Genre conventions: a construction the genre requires is not a
+  tell. Passive voice in a methods section, defined-term repetition
+  in a spec, and numbered steps in a procedure stand. Judge the
+  pattern against the genre's own competent examples, not against
+  prose in general.
 - Self-thoroughness phrases: lines asserting the piece's own rigor,
   depth, or completeness. The work shows it or it does not.
 - Source-availability hedging: paragraphs about information being
@@ -273,7 +323,7 @@ Accuracy:
 Watch vocabulary (mid-2026 model dialect; flag in clusters, refresh
 per release): practical, prioritize, quietly, steady, dependable,
 clearer, echoed, universally, holistic, nuanced, elucidate, poised,
-align with, serves as, stands as, boasts.
+load-bearing, align with, serves as, stands as, boasts.
 
 Banned vocabulary (and variants): delve, tapestry, landscape
 (figurative), testament, vibrant, pivotal, crucial, intricate,
@@ -379,6 +429,11 @@ Below 35 of 50: revise and rescore.
 - [ ] Structure: no rule-of-three defaults, no uniform sentence runs,
       no parataxis chains, no hedging seesaw, no passive where an actor
       exists
+- [ ] Measured tells: rather-than density, list-of-three density,
+      and nominalization density checked against the checker output;
+      reversed tells not weighted as evidence
+- [ ] Parse cost: no noun piles, distant dependencies, or
+      dropped-connector relatives that force a re-read
 - [ ] Content: no significance inflation, name-dropping, trailing -ing
       analysis, promotional register, vague attribution, false agency,
       quotable lines, stated lessons, tidy arcs

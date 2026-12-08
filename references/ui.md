@@ -37,10 +37,20 @@ spacing scale, hierarchy that follows content weight.
 - Particle fields and animated mesh gradients as hero decoration.
 - Sections present because templates have them, not because content
   needs them.
+- Untouched library defaults: the component library's stock palette,
+  shadows, spacing, and radii shipped as the design. Defaults are a
+  starting point; a surface still wearing them has made no design
+  decision.
+- Bounce and elastic easing on every hover and entrance. Motion
+  follows the state change it explains; decorative spring physics on
+  everything is a template habit.
 
 Replacement: asymmetric or editorial structure where content warrants,
 intentional whitespace, sections with a reason to exist, motion tied to
-state change rather than entrance decoration.
+state change rather than entrance decoration. Choose the
+macrostructure from the brief first (what the page must let the
+reader do, in what order), then dress it; styling a template
+structure produces a styled template.
 
 ## Iconography and imagery tells
 
@@ -109,7 +119,19 @@ writing reference governs the rest.
 Report blockers before aesthetic findings. Recommend deletions
 before additions. Verify keyboard and focus behavior, error
 recovery, content authenticity, and brand fit on the built surface,
-not the mockup.
+not the mockup. Verification runs on the rendered page at the
+widths the product ships to (narrow phone, tablet, desktop at
+minimum), because template convergence hides at the width the
+template was designed for and breaks at the others.
+
+## Convergence test
+
+The swap test for surfaces: cover the logo and the product name. If
+the page could belong to any product in the category unchanged, the
+design has converged on the category average and fails, however
+polished. At least one structural, typographic, or color decision
+must be traceable to this product's content or audience, stated in
+one line. Polish on an average structure is still slop.
 
 ## Gate
 

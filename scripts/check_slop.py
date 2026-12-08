@@ -63,7 +63,18 @@ WATCH_WORDS = ["robust", "comprehensive", "landscape", "navigate", "journey"]
 DIALECT_WORDS = [
     "practical", "prioritize", "quietly", "steady", "dependable",
     "clearer", "echoed", "universally", "holistic", "nuanced",
-    "elucidate", "poised",
+    "elucidate", "poised", "load-bearing",
+]
+
+# Strategy-flavored nouns standing in for a mechanism: flag in clusters.
+ABSTRACT_METAPHORS = [
+    "substrate", "wedge", "vector", "flywheel", "moat", "surface area",
+]
+
+IMPORTANCE_PHRASES = [
+    "this matters", "that matters", "here's why it matters",
+    "here is why it matters", "what this means is", "why this matters",
+    "this is important because", "the key takeaway",
 ]
 
 COPULA_PHRASES = [
@@ -243,6 +254,48 @@ def fragmented_headers(text):
     return hits
 
 
+def measured_tells(text):
+    """Statistics for tells with matched-human measurements.
+
+    "rather than" contrasts and lists of three measured roughly 4x
+    and 3x the matched human rate across seven 2026 models;
+    nominalizations measured real but weak (~1.7x). Counts are
+    evidence for cluster judgment, never authorship proof.
+    """
+    low = text.lower()
+    words = re.findall(r"[a-z']+", low)
+    n = len(words)
+    per1000 = lambda c: round(c * 1000 / n, 2) if n else 0
+    rather = len(re.findall(r"\brather than\b", low))
+    triads = len(re.findall(
+        r"(?<!, )\b(?:[a-z']+ ){0,2}[a-z']+, (?:[a-z']+ ){0,2}[a-z']+,? and [a-z']+", low))
+    nom = [w for w in words if len(w) > 5 and re.search(
+        r"(tion|sion|ment|ness|ity|ance|ence)$", w)]
+    light = len(re.findall(
+        r"\b(perform|conduct|make|do|undertake|carry out)\w* "
+        r"(a |an |the )?[a-z']+(tion|sion|ment|ness|ity|ance|ence)\b", low))
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    self_answered = 0
+    for a, b in zip(sentences, sentences[1:]):
+        if a.rstrip().endswith("?") and re.match(
+                r"(it|that|this|yes|no|the answer)\b", b.lower()):
+            self_answered += 1
+    lengths = [len(s.split()) for s in sentences]
+    long_sents = sum(1 for x in lengths if x > 35)
+    return {
+        "rather_than": rather,
+        "rather_than_per_1000": per1000(rather),
+        "lists_of_three": triads,
+        "lists_of_three_per_1000": per1000(triads),
+        "nominalizations": len(nom),
+        "nominalizations_per_1000": per1000(len(nom)),
+        "light_verb_constructions": light,
+        "self_answered_questions": self_answered,
+        "long_sentences_over_35w": long_sents,
+        "max_sentence_words": max(lengths) if lengths else 0,
+    }
+
+
 def frontmatter(text):
     if not text.lstrip().startswith("---"):
         return {"present": False}
@@ -302,6 +355,9 @@ def main():
         "chatbot_phrases": find_hits(text, CHATBOT_PHRASES, word_boundary=False),
         "treadmill_phrases": find_hits(text, TREADMILL_PHRASES, word_boundary=False),
         "hedged_openers": find_hits(text, HEDGED_OPENERS, word_boundary=False),
+        "abstract_metaphors": find_hits(text, ABSTRACT_METAPHORS, inflect=True),
+        "importance_phrases": find_hits(text, IMPORTANCE_PHRASES, word_boundary=False),
+        "measured_tells": measured_tells(text),
         "artifacts": artifacts(text),
         "paragraphs": paragraphs(text),
         "degenerate": degenerate(text),
@@ -337,6 +393,7 @@ def main():
     else:
         print(f"{path}: {words} words")
         for key in ("banned_words", "banned_phrases", "watch_words", "dialect_words",
+                    "abstract_metaphors", "importance_phrases",
                     "copula_phrases", "signpost_phrases", "chatbot_phrases",
                     "treadmill_phrases", "hedged_openers", "filler_adverbs"):
             hits = report[key]
@@ -360,6 +417,7 @@ def main():
             for h in report["artifacts"]:
                 print(f"  line {h['line']}: {h['kind']}: {h['item']}")
         print(f"\nparagraphs: {report['paragraphs']}")
+        print(f"measured tells: {report['measured_tells']}")
         print(f"degenerate: {report['degenerate']}")
         if report["fragmented_headers"]:
             print(f"fragmented headers: {report['fragmented_headers']}")

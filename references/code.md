@@ -133,6 +133,84 @@ variation point, never added or removed by default. Never execute
 code under review to audit it; state what was scanned, what was not
 run, and what risk remains.
 
+## Fabricated evidence
+
+Code that looks verified while its evidence is invented. Blockers,
+reported with the reliability patterns:
+
+- **Hallucinated APIs and packages:** imports, methods, flags, or
+  config keys that do not exist in the named library or registry.
+  Verify every new dependency and API surface against the registry
+  or docs before merge. Invented package names recur across runs,
+  which makes them farmable by attackers who register the names
+  first (slopsquatting); an unverified dependency is a supply-chain
+  finding, not a typo.
+- **Plausible-but-wrong logic:** off-by-one boundaries, inverted
+  conditions, wrong comparison operators, skipped edge cases in
+  code that runs and reads correctly. Review boundaries and
+  negations line by line; plausibility is the camouflage.
+- **Type-evidence fabrication:** chained assertions that manufacture
+  a type the value was never shown to have, widening a known value
+  to a broad type and asserting it back, broad dictionary and
+  unknown-typed contracts standing in for a real shape, runtime
+  type probes scattered through domain code instead of one parse at
+  the boundary, and reflection used to reach past the type system.
+  A type assertion that survives review carries a nearby comment
+  naming the invariant that makes it safe.
+- **Test integrity:** assertions edited, weakened, or deleted to
+  make a run pass; tests disabled or runners patched; assertions
+  that cannot fail (asserting no throw, asserting on the mock);
+  tests mirroring the implementation including its bug. A test
+  change in the same diff as the behavior it covers gets reviewed
+  as behavior. Coverage from such tests is an illusion and is
+  reported as one.
+- **False success reporting:** a change described as fixed, passing,
+  or verified beyond what was actually run. The report states what
+  ran, what passed, and what was not run.
+
+## Performance shape
+
+- **N+1 and unbounded reads:** a query per item inside a loop, and
+  result sets with no limit where the data can grow.
+- **Eager pass chains:** chained collection passes that build
+  intermediate collections where one pass or a lazy pipeline carries
+  the same load; accumulator copies inside reducers.
+- **Rate-limit blindness:** retries that ignore server backoff
+  signals, and hot loops with no pacing against a limited API.
+- **Domain invariant breaks:** money in floating point, naive
+  datetimes where zones matter, string-built queries. The type
+  should make the wrong value unrepresentable.
+
+## Change shape
+
+- **God functions and shotgun diffs:** one function doing many jobs,
+  and one change scattered across files with no single place to
+  review it.
+- **Reinvented standard library:** hand-rolled date, string, or
+  collection utilities the platform already ships and maintains.
+- **Dead code and formatting churn:** unreachable branches,
+  commented-out code, and whitespace-only rewrites of untouched
+  lines mixed into a behavior diff. Formatting noise hides the real
+  change in review.
+- **Commit and PR prose:** past-tense or narrated subjects, bodies
+  restating the diff, tool footers, and importance claims with no
+  mechanism. The subject states the change in the imperative; the
+  body states why, what breaks, and what was verified. Generated
+  prose in a diff is reviewed under references/writing.md.
+
+## Cleanup discipline
+
+- Behavior is locked before slop is removed: the tests covering the
+  touched behavior run green first, the cleanup runs in small
+  batches, and the same tests run green after. A cleanup that
+  changes behavior is a behavior change and gets reviewed as one.
+- A removal pass never adds an abstraction, dependency, or config
+  knob in the same pass. Deletions and additions land separately so
+  each can be judged on its own.
+- Report-only mode is the default for whole-repository audits: the
+  ledger lands first, edits follow on approval. Diff-scoped cleanup
+  applies the smallest edit and reports what changed.
+
 ## Verdict bands
 
 Per rule, per file:
