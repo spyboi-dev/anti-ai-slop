@@ -70,7 +70,13 @@ Structural:
 
 - Negative listings: two or more negations where a direct statement
   works. State what it is.
-- Binary contrasts: "not X, it's Y" shapes. State Y.
+- Binary contrasts: "not X, it's Y" shapes. State Y. Classify before
+  cutting: a contrast whose both sides are evidenced in the prior
+  prose is earned and may stand once; a contrast with one evidenced
+  side is compressed, so expand it by naming the unsupported side
+  directly; a contrast with neither side evidenced is decorative
+  closure and gets cut or replaced. The test is evidence per side,
+  not topic mention.
 - Colon reveals: a noun phrase, a colon, a dramatic lowercase payoff.
   Colons serve lists and labels only.
 - Rule of three: groups of three items, adjectives, or clauses by
@@ -122,6 +128,17 @@ Structural:
   after piece.
 - Copula avoidance: elaborate substitutes for plain "is" and "has"
   where the plain verb is the accurate one. Say what the thing is.
+  Context decides: keep the construction when the verb enumerates,
+  defines, or locates; replace it when it only inflates a copula.
+- Earned terms: a detector hit is a hypothesis, not a verdict. When
+  the same sentence or nearby context supplies the mechanism, failure
+  mode, measurement, or boundary that earns the term, the term stands
+  and the finding names that support. A watch-list word alone never
+  earns a synonym-only rewrite.
+- Rhythm without relation: short declarative chains whose cadence
+  implies a relation the text never names. Replace rhythm with
+  relation: subordinate syntax naming cause, concession, or condition
+  (because, although, when) over stacked independent clauses.
 - False ranges: "from X to Y" spans where X and Y sit on no shared
   scale. List the actual coverage instead.
 - Formulaic challenges sections: outline-shaped difficulty sections
@@ -227,7 +244,10 @@ Preservation (applies to every rewrite):
   alone, a wordiness-grade set flags at lower weight, a density set
   flags at two or more per paragraph, and ordinary words flag only
   inside a cluster or standing in for a fact. The era list rotates
-  with model generations; refresh it per release.
+  with model generations; refresh it per release. Word lists are
+  time-dated detectors: re-profile against a current human-versus-
+  model corpus before adding or removing entries, because a
+  high-risk word's model frequency decays once it becomes known.
 
 Punctuation and formatting:
 

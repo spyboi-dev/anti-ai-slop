@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.2 (2026-12-09)
+
+- Contrast classification: earned, compressed, and decorative
+  antithesis judged by evidence per side. Earned-term rule: a
+  flagged word stands when nearby mechanism, measurement, or
+  boundary earns it. Copula constructions judged by function.
+  Vocabulary lists re-profiled against current corpora before
+  entries change, since model word frequencies decay.
+- Evals grow to 8 cases with an earned-contrast case.
+
 ## 1.2.1 (2026-12-09)
 
 - Positioning: README states the four-field coverage, the artifact
