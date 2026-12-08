@@ -341,7 +341,11 @@ Upstream, runtime, libraries, with licenses.
   document that updates with it (audit doc, changelog, release
   notes); the static surface states what is measured and links
   there. Date-stamping the figure does not fix it when the reader
-  acts on the surface, not the date.
+  acts on the surface, not the date. Judge volatility from the
+  project's own release cadence: a figure the next release changes
+  (a version pin, an asset size, a coverage percentage) is volatile
+  even when it is accurate today. Stable specs (ports, floors,
+  size options, mechanism constants) stay.
 
 ## Scoring
 
