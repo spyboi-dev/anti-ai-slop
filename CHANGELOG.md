@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.3 (2026-12-09)
+
+- Fixed SKILL.md frontmatter: the plain-scalar description contained
+  a colon that YAML parsers reject, so `npx skills add` found no
+  valid skill. Description is now a folded block scalar.
+  check_slop.py validates frontmatter (name, description, plain
+  scalar colon) so this cannot regress silently.
+
 ## 1.2.2 (2026-12-09)
 
 - Contrast classification: earned, compressed, and decorative

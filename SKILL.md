@@ -1,6 +1,14 @@
 ---
 name: anti-ai-slop
-description: Detect and remove AI-slop patterns across writing, code, UI, and marketing copy. Use this skill whenever writing or editing a README, docs, release notes, posts, emails, landing copy, or interface text; whenever reviewing code, comments, or tests for quality; whenever building or critiquing a UI, landing page, or dashboard; and whenever the user says text sounds AI-generated, generic, robotic, sloppy, or asks to humanize, deslop, sharpen, or make writing sound like a real person. Also use it proactively before shipping any public-facing artifact, even when the user did not ask for a slop check. One system across all four fields: universal patterns, per-field references, a deterministic checker, a fidelity fact gate, and a scoring gate.
+description: >-
+  Detect and remove AI-slop patterns across writing, code, UI, and marketing copy. Use this skill
+  whenever writing or editing a README, docs, release notes, posts, emails, landing copy, or interface
+  text; whenever reviewing code, comments, or tests for quality; whenever building or critiquing a UI,
+  landing page, or dashboard; and whenever the user says text sounds AI-generated, generic, robotic,
+  sloppy, or asks to humanize, deslop, sharpen, or make writing sound like a real person. Also use it
+  proactively before shipping any public-facing artifact, even when the user did not ask for a slop
+  check. One system across all four fields: universal patterns, per-field references, a deterministic
+  checker, a fidelity fact gate, and a scoring gate.
 ---
 
 # Anti AI Slop

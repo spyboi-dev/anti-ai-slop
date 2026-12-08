@@ -243,6 +243,24 @@ def fragmented_headers(text):
     return hits
 
 
+def frontmatter(text):
+    if not text.lstrip().startswith("---"):
+        return {"present": False}
+    m = re.match(r"\s*---\n(.*?)\n---", text, re.S)
+    if not m:
+        return {"present": True, "valid": False, "error": "unterminated frontmatter"}
+    fm = m.group(1)
+    issues = []
+    if not re.search(r"^name:\s*\S+", fm, re.M):
+        issues.append("missing name")
+    dm = re.search(r"^description:\s*(.*)$", fm, re.M)
+    if not dm:
+        issues.append("missing description")
+    elif dm.group(1) not in (">-", ">", "|-", "|") and ": " in dm.group(1):
+        issues.append("plain description contains ': ' (breaks YAML parsers)")
+    return {"present": True, "valid": not issues, "issues": issues}
+
+
 def mask_spans(text, ignore_code, ignore_quotes):
     if ignore_code:
         text = re.sub(r"```.*?```", "", text, flags=re.S)
@@ -291,6 +309,7 @@ def main():
         "decorative_rules": max(0, len(re.findall(r"^\s*---+\s*$", text, re.M))
                                 - (2 if text.lstrip().startswith("---") else 0)),
         "short_sample": words < 40,
+        "frontmatter": frontmatter(raw),
     }
     first = text.strip().lower()[:120]
     for opener in BANNED_OPENERS:
@@ -345,6 +364,8 @@ def main():
         if report["fragmented_headers"]:
             print(f"fragmented headers: {report['fragmented_headers']}")
         print(f"decorative rules: {report['decorative_rules']}")
+        if report["frontmatter"].get("present"):
+            print(f"frontmatter: {report['frontmatter']}")
         if report["short_sample"]:
             print("short sample: under 40 words, too little signal to score")
         print(f"\ntotal banned hits: {total_hits}")
