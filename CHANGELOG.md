@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.6 (2026-12-09)
+
+- Writing: volatile-figure pattern. A number that changes faster
+  than the surface carrying it goes stale in place; the figure
+  lives in the document that updates with it, the static surface
+  links there.
+
 ## 1.2.5 (2026-12-09)
 
 - README and repo description say "marketing copy" instead of the

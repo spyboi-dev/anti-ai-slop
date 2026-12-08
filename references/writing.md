@@ -312,6 +312,15 @@ Banned openers: "Certainly,", "Absolutely,", "Great question!",
 
 What it is, where it runs, what distinguishes it. Two lines at most.
 
+- Volatile figure in a static surface: a number that changes faster
+  than the surface carrying it (coverage percentages during active
+  development, counts, versions under daily release) goes stale in
+  place and turns a true claim false. The figure lives in the
+  document that updates with it (audit doc, changelog, release
+  notes); the static surface states what is measured and links
+  there. Date-stamping the figure does not fix it when the reader
+  acts on the surface, not the date.
+
 ## Features
 
 Upstream group first (when built on upstream), additions group second,
