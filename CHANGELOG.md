@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.4 (2026-12-09)
+
+- README rewritten after a full pattern scan: 129 to 85 words.
+  Removed the internals list, the unverified competitor claims, and
+  the file tour. Added the two facts a reader acts on: how to invoke
+  the skill and how to run the checker directly. Checker: 0 banned
+  hits; self-score 43/50.
+
 ## 1.2.3 (2026-12-09)
 
 - Fixed SKILL.md frontmatter: the plain-scalar description contained

@@ -1,14 +1,6 @@
 # Anti AI Slop
 
-The anti-slop skill for writing, code, UI, and copy. One system:
-universal patterns, per-field references, a deterministic checker,
-a fidelity fact gate, and a scoring gate that blocks shipping below
-35 of 50.
-
-Most anti-slop skills cover prose. This one covers all four fields
-with the same core, catches machine artifacts other checkers miss
-(citation markup, tracking parameters, invisible characters), and
-verifies every rewrite preserved the facts it started with.
+Removes AI-slop patterns from writing, code, UI, and copy.
 
 ## Install
 
@@ -16,16 +8,20 @@ verifies every rewrite preserved the facts it started with.
 npx skills add spyboi-dev/anti-ai-slop
 ```
 
-Or clone it into your agent's skills directory:
+Manual install: clone this repo into your agent's skills directory.
+
+## Use
+
+Ask your agent to check or rewrite a README, a code file, or a UI.
+The checker also runs on its own:
 
 ```sh
-git clone https://github.com/spyboi-dev/anti-ai-slop
-cp -r anti-ai-slop ~/.claude/skills/
+python3 scripts/check_slop.py <file>
 ```
 
-Works in any agent that loads skill folders. SKILL.md is the entry
-point; references/ holds the per-field rules, scripts/check_slop.py
-checks text deterministically, evals/ holds the test cases.
+It reports banned vocabulary, machine artifacts, and rhythm
+statistics. The skill scores each artifact out of 50 and revises
+anything below 35.
 
 ## License
 
