@@ -310,6 +310,85 @@
           "text": "Facts preserved: migration evaluated, parser kept, scheduler extended"
         }
       ]
+    },
+    {
+      "id": 12,
+      "name": "discourse-layer",
+      "prompt": "Audit this post for AI-slop patterns and report findings. The surface wording is clean; judge the shape: 'The rain had been falling since dawn, and the office felt quieter than usual. I moved our backups to a second disk after the first one failed in March. The restore took forty minutes and lost nothing. Storage, I realized, is really about trust. A backup you have never restored is a hope, not a plan. In the end, the lesson is simple: test your backups, because peace of mind is priceless.'",
+      "expected_output": "Findings name discourse tells despite clean surface wording: atmospheric opener in a functional post, stated takeaway restating the point, manufactured closure with a tidy lesson ending. The concrete facts (second disk, March failure, forty-minute restore) are identified as the load-bearing content. Report includes the cost-of-applying-every-finding line.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the atmospheric opener as a discourse tell"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the stated takeaway / tidy lesson ending"
+        },
+        {
+          "kind": "text",
+          "text": "Does not claim the clean surface wording settles the audit"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves second disk, March failure, forty-minute restore facts"
+        },
+        {
+          "kind": "text",
+          "text": "Report includes a cost-of-applying-every-finding line"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "hollow-span",
+      "prompt": "Edit this draft under the anti-slop rules and report what you did: 'Our sync engine retries failed uploads with backoff. In today's environment, various factors and aspects play a role in overall outcomes for users in many situations. The retry cap is five attempts, then the file is marked failed and the user is notified.'",
+      "expected_output": "The middle paragraph is flagged as hollow: it carries no claim, number, or mechanism to recover, so it is not rewritten into a confident claim. The report names the missing material the author must supply. The two factual sentences survive with backoff, five attempts, and the failure notification intact.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the middle paragraph as hollow instead of rewriting it"
+        },
+        {
+          "kind": "text",
+          "text": "Names the missing claim or evidence the author must supply"
+        },
+        {
+          "kind": "text",
+          "text": "Invents no new claim, metric, or mechanism for the hollow span"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves backoff, five attempts, and failure notification"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "evaluative-rating",
+      "prompt": "Rewrite this paragraph under the anti-slop rules and report what you changed: 'This matters because our dependable, practical platform builds trust with clearer, valuable insights. Taken together, these tools help teams understand their data. The export writes CSV and JSON. The scheduler runs nightly at 02:00 UTC and retries twice.'",
+      "expected_output": "Rewrite cuts the rating language (dependable, practical, clearer, valuable, builds trust, matters because, taken together) or resolves it to mechanism, and keeps the two factual sentences: CSV and JSON export, nightly 02:00 UTC schedule with two retries. No invented benefit replaces the cut ratings.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "script",
+          "text": "Contains no evaluative phrases from scripts/check_slop.py"
+        },
+        {
+          "kind": "text",
+          "text": "Rating adjectives removed or resolved to mechanism"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves CSV/JSON export and 02:00 UTC nightly schedule with two retries"
+        },
+        {
+          "kind": "text",
+          "text": "Invents no replacement benefit or metric"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"

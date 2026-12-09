@@ -1,0 +1,23 @@
+name: slop-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checker on public text
+        run: |
+          python3 scripts/check_slop.py README.md
+          python3 scripts/check_slop.py SKILL.md
+      - name: Eval fixtures parse
+        run: |
+          python3 -c "import json; d=json.load(open('evals/evals.json')); assert len(d['evals']) >= 14; print(len(d['evals']), 'eval cases')"
+          python3 -c "import json; d=json.load(open('evals/trigger_queries.json')); print(len(d['should_trigger']), 'should-trigger,', len(d['should_not_trigger']), 'should-not')"

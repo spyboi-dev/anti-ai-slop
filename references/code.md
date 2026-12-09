@@ -167,6 +167,42 @@ reported with the reliability patterns:
 - **False success reporting:** a change described as fixed, passing,
   or verified beyond what was actually run. The report states what
   ran, what passed, and what was not run.
+- **Weak oracle:** a test whose assertion cannot distinguish correct
+  from incorrect behavior: asserting truthiness where an exact value
+  is known, asserting no throw on the happy path, asserting on a
+  mock's own return. Measured across agent-authored test diffs, the
+  large majority carry weak or no explicit oracle. A test pins the
+  exact expected value, the exact error, or the exact state change;
+  anything weaker is reported as coverage it does not provide.
+- **Removable mass:** lines that can be deleted while task behavior
+  stays identical. Measured minimization of successful repair
+  patches removes roughly a fifth to a third of their lines. Run a
+  minimization pass on generated diffs: delete, rerun the covering
+  tests, keep the deletion only while behavior holds. A diff that
+  shrinks by a quarter with no behavior change was carrying slop.
+- **Compounding:** slop left in the tree becomes the pattern the
+  next change, human or agent, imitates. A dead wrapper or cloned
+  helper degrades every later edit that copies its shape. Weight
+  findings by propagation: a slop pattern in a file others copy
+  from outranks the same pattern in a leaf.
+- **Iterative erosion:** repeated extension of generated code
+  degrades structure and inflates verbosity checkpoint over
+  checkpoint, even when each single diff looks acceptable. Review
+  the trajectory, not only the file: growing function length,
+  rising duplication, and falling oracle strength across a series
+  of diffs is a finding no single-diff review catches.
+- **Insecure template recurrence:** near-identical insecure shapes
+  recur across unrelated projects because the same model produced
+  them. A blocker pattern found once gets searched for across the
+  whole tree; fixing the instance while the template stands
+  elsewhere leaves the exposure.
+- **Reviewer-cost asymmetry:** generated change is cheap to produce
+  and expensive to verify, so the cost lands on the reviewer. Size
+  is a review finding: a diff whose verification cost exceeds its
+  value gets split, shrunk, or sent back with the removable mass
+  named. Correctness, maintainability, review cost, security, and
+  ownership are judged against the repository's own baseline, not
+  against whether the code compiles.
 
 ## Performance shape
 

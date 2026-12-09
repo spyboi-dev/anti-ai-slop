@@ -237,6 +237,47 @@ Structural:
   prose in general.
 - Self-thoroughness phrases: lines asserting the piece's own rigor,
   depth, or completeness. The work shows it or it does not.
+- Discourse tells: shape-level habits that survive a clean surface
+  edit. Stated takeaways (the lesson announced after the evidence
+  made it), manufactured closure (every thread tied off because the
+  template ends, not because the facts do), a closing epilogue
+  paragraph that restates the piece in miniature, atmospheric
+  openers (scene or mood set before any claim, in text whose job is
+  not scene-setting), front-loaded context (background the reader
+  does not need until later, or never), single-track structure (one
+  thread with no echo, counterpoint, or second line of evidence
+  where the subject has one), emotion and scene rendered through
+  body and sense detail as the default register, and vague unnamed
+  references (things, aspects, various factors) where the piece
+  knows the name. Judge the set together: discourse habits travel
+  in clusters, and one structural fix leaves the rest standing.
+  Long-form and narrative text carries these obligations; short
+  functional text (a changelog line, an error message) does not.
+- Evaluative rating: adjectives and phrases that grade a thing
+  (dependable, practical, valuable, clearer) or announce its
+  importance in place of describing it. Measured at the highest
+  current rates in recent model output. Replace the grade with the
+  mechanism, number, or boundary that earns it, or cut it. Banning
+  the word without removing the rating move changes nothing.
+- Cadence band: consecutive sentences landing in the same narrow
+  length band (roughly 17-24 words) paragraph after paragraph. The
+  band is the tell, not any single sentence. Break it by following
+  content weight: a short sentence where the point lands, a long
+  one where the relation needs room. Engineered alternation to a
+  quota is the same defect in reverse; newer models fake variance
+  bimodally, alternating very short and very long by pattern rather
+  than by need.
+- Sentence-start monotony: more than half the sentences in a
+  paragraph opening on the same word or the same grammatical frame.
+  Restructure the sentences; synonym swaps keep the frame.
+- Grammatical standardisation: uniformly complete, correct,
+  mid-complexity sentences with no fragment, aside, or compression
+  a human writer under real constraints produces. Correctness is
+  not a defect; unbroken uniformity across a long piece is evidence
+  to weigh in a cluster, never alone.
+- Hollow spans: paragraphs with no claim, example, number, or
+  consequence to recover. Flag them for the author with the missing
+  material named. Never rewrite a hollow span into a confident one.
 - Source-availability hedging: paragraphs about information being
   scarce, followed by plausible filler. State what is not documented,
   or omit the section. Never dress a guess as a finding.
@@ -432,6 +473,16 @@ Below 35 of 50: revise and rescore.
 - [ ] Measured tells: rather-than density, list-of-three density,
       and nominalization density checked against the checker output;
       reversed tells not weighted as evidence
+- [ ] Discourse: opening, thread structure, and closure judged as a
+      set; no stated takeaway, manufactured closure, epilogue
+      paragraph, atmospheric opener, or front-loaded context the
+      register does not require
+- [ ] Rating: every evaluative grade resolved to mechanism,
+      measurement, or boundary, or cut
+- [ ] Cadence: no long run of sentences in one length band, no
+      sentence-start monotony, no quota-engineered alternation
+- [ ] Hollow spans flagged with the missing material named, never
+      rewritten into claims
 - [ ] Parse cost: no noun piles, distant dependencies, or
       dropped-connector relatives that force a re-read
 - [ ] Content: no significance inflation, name-dropping, trailing -ing

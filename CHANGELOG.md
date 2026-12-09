@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.4.0 (2026-12-09)
+
+- Discourse-layer pattern: a draft can pass every word-level check
+  and still read as machine-written from its shape. The audit now
+  runs on both layers, and a clean checker result settles the
+  sentence layer only. Writing gains the discourse tell set (stated
+  takeaways, manufactured closure, closing epilogue, atmospheric
+  openers, front-loaded context, single-track structure, sensory
+  rendering, vague unnamed references), judged as a cluster.
+- Hollow-span pattern: weak spans are triaged as rewordable or
+  hollow before any rewrite. Hollow spans are flagged with the
+  missing material named, never rewritten into claims.
+- Rating pattern: evaluative adjectives and importance phrases
+  grade instead of describing. Each rating resolves to mechanism,
+  measurement, or boundary, or is cut. Writing adds cadence-band,
+  sentence-start monotony, and grammatical-standardisation checks.
+- Register-gate pattern: discourse and rhythm rules scale to
+  register and length, with suspended rules stated. Addition-trace
+  pattern: every rewrite addition traces to the draft, thread, or
+  supplied data, or it is cut and reported.
+- Measured-evidence pattern extended: tell sets are model-specific
+  and migrate per release, legacy-tell absence proves nothing, and
+  generation versus editing traces are judged separately.
+- Report structure gains hollow-span flags and a required
+  cost-of-applying-every-finding line in audit mode.
+- Code: weak-oracle tests, removable-mass minimization,
+  compounding through imitation, iterative erosion across diff
+  series, insecure template recurrence, and reviewer-cost
+  asymmetry.
+- check_slop.py: evaluative-rating and formulaic-closer phrase
+  sets, cadence statistics (17-24 word band share, longest band
+  run, sentence-start share, colon/semicolon/comma density).
+- Evals grow to 14 cases (discourse layer, hollow span, evaluative
+  rating). Iteration 4: 66/66 assertions pass. Trigger queries:
+  18 should, 11 should-not.
+- CI: a slop-check workflow runs the checker on README.md and
+  SKILL.md and parses the eval fixtures on every push and pull
+  request.
+
 ## 1.3.0 (2026-12-09)
 
 - Measured-evidence pattern: tell weight comes from matched-human

@@ -77,6 +77,24 @@ IMPORTANCE_PHRASES = [
     "this is important because", "the key takeaway",
 ]
 
+# Evaluative rating phrases measured at high multiples of the human
+# rate in 2026 model-family profiling (Graphite): grading language
+# standing in for description. Evidence for the rating pattern.
+EVALUATIVE_PHRASES = [
+    "matters because", "this matters because", "especially valuable",
+    "builds trust", "taken together", "together these",
+    "another dimension", "what comes next", "looking ahead",
+    "helps to understand", "this guide walks", "clearer picture",
+    "practical tips", "valuable insights",
+]
+
+# Formulaic closers: tidy-ending and epilogue openers.
+CLOSER_PHRASES = [
+    "in the end,", "ultimately,", "at the end of the day",
+    "all in all", "when all is said and done", "the takeaway is",
+    "the lesson here", "what this shows is", "in short,",
+]
+
 COPULA_PHRASES = [
     "serves as", "stands as", "boasts", "features a", "offers a",
     "plays a key role", "plays a crucial role", "marks a shift",
@@ -296,6 +314,46 @@ def measured_tells(text):
     }
 
 
+def cadence(text):
+    """Cadence-band statistics.
+
+    Consecutive sentences landing in one narrow length band is the
+    durable 2026 tell; sentence-start monotony and punctuation
+    density support it. Counts are cluster evidence, not verdicts.
+    """
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    lengths = [len(s.split()) for s in sentences]
+    if len(lengths) < 4:
+        return {"sentences": len(lengths), "note": "too few sentences"}
+    band = [17 <= x <= 24 for x in lengths]
+    run = best = 0
+    for b in band:
+        run = run + 1 if b else 0
+        best = max(best, run)
+    starts = []
+    for s in sentences:
+        m = re.findall(r"[A-Za-z']+", s.lower())
+        if m:
+            starts.append(m[0])
+    top_start_share = 0.0
+    if starts:
+        counts = {}
+        for w in starts:
+            counts[w] = counts.get(w, 0) + 1
+        top_start_share = round(max(counts.values()) / len(starts), 2)
+    words = len(re.findall(r"[a-z']+", text.lower()))
+    per1000 = lambda c: round(c * 1000 / words, 2) if words else 0
+    return {
+        "sentences": len(lengths),
+        "band_17_24_share": round(sum(band) / len(band), 2),
+        "longest_band_run": best,
+        "top_sentence_start_share": top_start_share,
+        "colon_per_1000": per1000(text.count(":")),
+        "semicolon_per_1000": per1000(text.count(";")),
+        "comma_per_1000": per1000(text.count(",")),
+    }
+
+
 def frontmatter(text):
     if not text.lstrip().startswith("---"):
         return {"present": False}
@@ -357,6 +415,9 @@ def main():
         "hedged_openers": find_hits(text, HEDGED_OPENERS, word_boundary=False),
         "abstract_metaphors": find_hits(text, ABSTRACT_METAPHORS, inflect=True),
         "importance_phrases": find_hits(text, IMPORTANCE_PHRASES, word_boundary=False),
+        "evaluative_phrases": find_hits(text, EVALUATIVE_PHRASES, word_boundary=False),
+        "closer_phrases": find_hits(text, CLOSER_PHRASES, word_boundary=False),
+        "cadence": cadence(text),
         "measured_tells": measured_tells(text),
         "artifacts": artifacts(text),
         "paragraphs": paragraphs(text),
@@ -394,6 +455,7 @@ def main():
         print(f"{path}: {words} words")
         for key in ("banned_words", "banned_phrases", "watch_words", "dialect_words",
                     "abstract_metaphors", "importance_phrases",
+                    "evaluative_phrases", "closer_phrases",
                     "copula_phrases", "signpost_phrases", "chatbot_phrases",
                     "treadmill_phrases", "hedged_openers", "filler_adverbs"):
             hits = report[key]
@@ -418,6 +480,7 @@ def main():
                 print(f"  line {h['line']}: {h['kind']}: {h['item']}")
         print(f"\nparagraphs: {report['paragraphs']}")
         print(f"measured tells: {report['measured_tells']}")
+        print(f"cadence: {report['cadence']}")
         print(f"degenerate: {report['degenerate']}")
         if report["fragmented_headers"]:
             print(f"fragmented headers: {report['fragmented_headers']}")

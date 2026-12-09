@@ -29,6 +29,8 @@
     "Draft a product description for my app store listing",
     "Make my LinkedIn post sound like a real person",
     "Fix my commit message, it sounds generated",
-    "Check this diff for hallucinated packages before I merge"
+    "Check this diff for hallucinated packages before I merge",
+    "This post has no banned words but still reads like a machine wrote it",
+    "Audit this PR diff for removable lines and weak tests"
   ]
 }

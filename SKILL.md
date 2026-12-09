@@ -112,11 +112,55 @@ alone, and a strong tell still proves nothing about authorship: the
 strongest measured tell is absent from most model text. Weight
 findings by measured strength, refresh the weights as models change,
 and treat any tell list older than its models as expired evidence.
+Tell sets are model-specific and migrate per release: a famous tell
+can collapse in one version while the total barely moves, so absence
+of a legacy tell proves nothing and a list tuned to one model family
+misses another. Generation and editing leave different traces:
+applying generation tells to a human draft that a model only edited
+overstates the evidence; judge edited text by what the edit changed.
 
 **Voice-sample pattern.** When the author supplies a sample of their
 own writing, the rewrite matches that sample's rhythm, word choices,
 and quirks instead of a neutral clean register. Removing tells toward
 generic prose is sterility with better manners.
+
+**Discourse-layer pattern.** A draft can pass every word-level check
+and still read as machine-written because of how the piece is built:
+how it opens, what it explains, how it ends. Discourse features alone
+separate human from model text at rates surface scrubbing barely
+moves, so the audit runs on both layers. A clean checker score on a
+piece with a stated takeaway, a tidy ending, and a closing epilogue
+is not a pass. Discourse habits travel together; fixing one leaves
+the fingerprint.
+
+**Hollow-span pattern.** Some spans are weak because they carry no
+claim at all, not because a claim is buried. Triage every weak span:
+rewordable (a real claim under padding; rewrite it) or hollow (no
+claim to recover; flag it and stop). Rewriting a hollow span invents
+the point it lacks, which is fabrication with better prose. A flag
+names the missing claim, mechanism, or evidence the author must
+supply.
+
+**Rating pattern.** Evaluative adjectives and importance phrases
+rate a thing instead of describing it. Current models lean on
+rating language at many times the human rate, and banning one
+rating word only moves the model to the next. Every rating either
+resolves to a named mechanism, measurement, or boundary in the same
+passage, or it is cut. The earned-term rule is the exception path,
+not the default.
+
+**Register-gate pattern.** Discourse and rhythm rules scale to the
+register and the length. Legal, compliance, API reference, and
+simplified-technical-English text keeps its required constructions;
+short text carries fewer discourse obligations than long text. Apply
+the gate before the pattern pass, and state which rules the register
+suspended.
+
+**Addition-trace pattern.** Every addition in a rewrite traces to
+the draft, the thread, or supplied data. An addition with no source
+is cut, and the report says it was cut. Colour added to sound human
+is invented material under the fidelity pattern, whatever its
+intent.
 
 ## Common sense tests
 
@@ -159,15 +203,25 @@ verdict bands where they apply.
 ## Workflow
 
 1. Read the artifact fully. Identify purpose and audience. Separate
-   any brief mixed into the input from the artifact itself.
-2. Run the three questions, then the field reference checks.
+   any brief mixed into the input from the artifact itself. Apply
+   the register gate: name the rules this register or length
+   suspends before scanning.
+2. Run the three questions, then the field reference checks on both
+   layers: sentence-level patterns and discourse shape (opening,
+   thread structure, closure). Triage weak spans as rewordable or
+   hollow before rewriting any of them.
 3. For text artifacts, run the deterministic checker first:
    `python3 scripts/check_slop.py <file>` reports banned vocabulary,
    banned phrases, machine artifacts, em dash density, measured-tell
    statistics ("rather than" contrasts, lists of three,
-   nominalization density), and rhythm statistics. Mask exempt spans with `--ignore-code` and
+   nominalization density), evaluative-rating phrases, cadence-band
+   statistics (share of sentences in the uniform length band,
+   longest band run, sentence-start diversity, colon and semicolon
+   density), and rhythm statistics. Mask exempt spans with `--ignore-code` and
    `--ignore-quotes` where they exist. Treat its output as evidence,
-   not verdict: judge clusters, not single hits.
+   not verdict: judge clusters, not single hits. A clean checker
+   result settles the sentence layer only; the discourse pass in
+   step 2 still decides.
 4. Fix by pattern: minimum effective change, correct parts untouched.
    When an author voice sample exists, match its rhythm and choices.
 5. Fact gate: verify every name, number, date, attribution, hedge,
@@ -191,8 +245,16 @@ Score: <total>/50 (directness <n>, rhythm <n>, trust <n>,
 authenticity <n>, density <n>)
 Findings:
 - <pattern>: "<evidence>" -> <fix>
+Hollow spans: <span> -> <missing claim the author must supply>
 Verdict: <ship | revise> (<reason>)
+Cost of applying every finding: <one line on what the artifact
+loses, or "nothing material">
 ```
+
+The cost line is required in audit mode. Sometimes the flagged
+device was carrying rhythm or emphasis, and keeping it is the right
+call; the report states the trade instead of presenting every
+finding as free to apply.
 
 For code audits, report the per-file ledger from references/code.md
 instead: file, verdict band, top findings, action.
@@ -216,7 +278,15 @@ human baselines (Paech et al., arXiv:2510.15061), a pre-registered
 matched-human measurement of 23 named tells across seven 2026 models
 (Mnemosyne Research Labs, MRL:2611.0002, November 2026, not peer
 reviewed: "rather than" contrasts and lists of three held up in every
-model; several named tells reversed), package-hallucination rates in
-generated code (USENIX Security 2025, 2.23M samples), and code-quality
-data (GitClear 2025). The universal patterns above govern where any
-reference disagrees.
+model; several named tells reversed), model-family tell profiling
+across 90,000 model articles against a pre-ChatGPT human baseline
+(Graphite, 2026: tell sets are model-specific, the em dash collapsed
+in the newest Claude release while total tells barely moved, and
+evaluative rating language carries the highest current rates),
+discourse-level separation of human and model stories (StoryScope,
+Russell et al., COLM 2026: structural features alone at 93.2%, and
+surface scrubbing moved detection only 95.5% to 93.9%), generation
+versus editing stylometric traces (Shan et al., EMNLP 2026),
+package-hallucination rates in generated code (USENIX Security 2025,
+2.23M samples), and code-quality data (GitClear 2025). The universal
+patterns above govern where any reference disagrees.
