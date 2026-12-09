@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.2 (2026-12-09)
+
+- Usage-in-prose pattern: docs that describe usage in sentences
+  instead of showing the command or an example prompt. Checker
+  gains announcement-phrase hits. Eval case 21 guards it.
+- Self-application rule: a round report citing only checker output
+  for the skill's own text is invalid; findings are listed per
+  README section.
+- README Use section now shows an example prompt.
+
 ## 1.6.1 (2026-12-09)
 
 - README Use section rewritten: the old text listed three file

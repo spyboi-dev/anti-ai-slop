@@ -464,6 +464,16 @@ Upstream, runtime, libraries, with licenses.
   even when it is accurate today. Stable specs (ports, floors,
   size options, mechanism constants) stay.
 
+- Usage in prose: a README or doc that describes how to use the
+  thing in sentences instead of showing the command or an example
+  prompt. Announcement lines ("the checker also runs on its own",
+  "point it at a file and it...") and reader-imperatives that
+  narrate usage ("ask your agent to...") carry no information the
+  command block does not. Show the command or the example prompt;
+  prose around it states only what the command cannot (input
+  types, output, limits). A list of file types standing in for
+  "any file" is the same pattern.
+
 ## Scoring
 
 Rate the draft 1-10 on each dimension before shipping:

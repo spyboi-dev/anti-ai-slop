@@ -12,9 +12,12 @@ Manual install: clone this repo into your agent's skills directory.
 
 ## Use
 
-In an agent session, ask for a slop check on a file. The skill
-audits it, rewrites what fails, and scores the result out of 50.
-Below 35, it revises and rescores.
+In an agent session:
+
+> Check README.md for AI slop and rewrite what fails.
+
+The skill audits the file, rewrites what fails, and scores the
+result out of 50. Below 35, it revises and rescores.
 
 The checker runs without an agent:
 

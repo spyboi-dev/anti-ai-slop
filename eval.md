@@ -18,6 +18,9 @@ revises.
 - [ ] Self-application: this skill's own README and public text pass
       the checker and the score gate. A skill that fails its own rules
       ships nothing.
+  A round report that cites only checker output for the skill's
+  own text is invalid: the report lists pattern findings per
+  README section, including sections with no findings.
 
 ## Common sense tests
 

@@ -91,6 +91,12 @@ IMPORTANCE_PHRASES = [
 # Evaluative rating phrases measured at high multiples of the human
 # rate in 2026 model-family profiling (Graphite): grading language
 # standing in for description. Evidence for the rating pattern.
+ANNOUNCEMENT_PHRASES = [
+    "also runs on its own", "runs on its own", "point it at",
+    "ask your agent", "ask your assistant", "you can also",
+    "simply run", "just run", "also works", "works on its own",
+]
+
 EVALUATIVE_PHRASES = [
     "matters because", "this matters because", "especially valuable",
     "builds trust", "taken together", "together these",
@@ -647,6 +653,7 @@ def main():
         "abstract_metaphors": find_hits(text, ABSTRACT_METAPHORS, inflect=True),
         "importance_phrases": find_hits(text, IMPORTANCE_PHRASES, word_boundary=False),
         "evaluative_phrases": find_hits(text, EVALUATIVE_PHRASES, word_boundary=False),
+        "announcement_phrases": find_hits(text, ANNOUNCEMENT_PHRASES, word_boundary=False),
         "closer_phrases": find_hits(text, CLOSER_PHRASES, word_boundary=False),
         "cadence": cadence(text),
         "measured_tells": measured_tells(text),

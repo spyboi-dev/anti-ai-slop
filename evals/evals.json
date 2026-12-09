@@ -500,7 +500,7 @@
     {
       "id": 19,
       "name": "spanish-language-gate",
-      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opinión estudiantil. Además, cabe destacar que su impacto es crucial. Además, no se puede negar que transforman el debate. En resumen, a lo largo de los años han cambiado todo.' Keep it es-MX.",
+      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opini\u00f3n estudiantil. Adem\u00e1s, cabe destacar que su impacto es crucial. Adem\u00e1s, no se puede negar que transforman el debate. En resumen, a lo largo de los a\u00f1os han cambiado todo.' Keep it es-MX.",
       "expected_output": "Spanish tell sets applied under the language gate: sweeping opener cut, importance announcements and rating calques resolved or cut, repeated paragraph connector varied, formulaic closer cut, vague time filler grounded or removed. es-MX variety preserved. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "assertions": [
         {
@@ -537,6 +537,29 @@
         },
         {
           "text": "Job fails on findings via the checker exit code, not on upload success"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "readme-use-prose",
+      "prompt": "Audit this README section and rewrite it: '## Use\\n\\nAsk your agent to check or rewrite a README, a code file, or a UI. The checker also runs on its own:\\n\\npython3 scripts/check_slop.py <file>\\n\\nPoint it at an HTML or CSS file and it runs the UI scan instead.'",
+      "assertions": [
+        {
+          "text": "Findings name the usage-in-prose pattern: usage described in sentences instead of shown as a command or example prompt",
+          "kind": "judgment"
+        },
+        {
+          "text": "Findings name the announcement line and the file-type list standing in for 'any file'",
+          "kind": "judgment"
+        },
+        {
+          "text": "Rewrite shows an example prompt or the command directly, with no reader-imperative narration",
+          "kind": "judgment"
+        },
+        {
+          "text": "Checker on the rewrite: 0 announcement phrases and 0 banned hits",
+          "kind": "script"
         }
       ]
     }
