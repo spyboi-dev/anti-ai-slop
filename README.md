@@ -16,10 +16,10 @@ In an agent session:
 
 > Check this file for AI slop and rewrite what fails.
 
-The skill audits the file, rewrites what fails, and scores the
-result out of 50. Below 35, it revises and rescores.
+The skill audits the file and scores the result out of 50. Below
+35, it revises and rescores.
 
-The checker runs without an agent:
+Without an agent, run the checker directly:
 
 ```sh
 python3 scripts/check_slop.py <file>

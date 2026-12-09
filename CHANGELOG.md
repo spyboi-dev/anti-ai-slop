@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.4 (2026-12-09)
+
+- README rescan: removed the example echo ("rewrites what fails"
+  stated in both the example prompt and the prose) and the
+  repeated "The" paragraph opener.
+
 ## 1.6.3 (2026-12-09)
 
 - README example prompt is generic ("this file"). The README.md
