@@ -13,9 +13,9 @@ block when one is supplied. Output is evidence for the
 anti-ai-slop skill's cluster judgment, not a verdict.
 
 Usage: check_slop.py <file> [--json] [--ignore-code] [--ignore-quotes]
-       check_slop.py <file> [--lang es] [--sarif]
+       check_slop.py <file> [--lang es|zh] [--sarif]
        check_slop.py <file.html|file.css> [--ui] [--design-md DESIGN.md]
---lang es swaps English tell sets for the Spanish sets.
+--lang es|zh swaps English tell sets for that language's sets.
 --sarif emits SARIF 2.1.0 for GitHub code scanning.
 Exit code: 0 clean-ish, 1 hits found, 2 usage error.
 """
@@ -371,6 +371,58 @@ def cadence(text):
     }
 
 
+def distributional(text):
+    """Distributional statistics: the common-and-weak layer.
+
+    Span rules catch rare constructions a reader notices once.
+    These statistics catch the aggregate shape no single sentence
+    shows: commas per sentence (subordination density, the
+    strongest 2026 separator in matched-corpus measurement),
+    sentence-length variance rather than mean length, short-
+    sentence share, a bimodal shape (tiny and long sentences with
+    a hollow middle, which fakes a healthy variance), first-
+    person and proper-noun density (specifics human writers
+    supply and models write around), and type-token ratio.
+    Lexical diversity inverted between 2022 and 2026 model
+    generations: current models measure more lexically diverse
+    and less self-repetitive than matched humans, so a high
+    ratio no longer exonerates and a low one no longer convicts.
+    All figures are cluster evidence, never authorship proof.
+    """
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", text) if x.strip()]
+    lengths = [len(x.split()) for x in sentences]
+    words_list = re.findall(r"[A-Za-z']+", text)
+    n = len(words_list)
+    if len(lengths) < 4 or n < 40:
+        return {"sentences": len(lengths), "note": "too few sentences"}
+    mean = sum(lengths) / len(lengths)
+    var = sum((x - mean) ** 2 for x in lengths) / len(lengths)
+    cov = (var ** 0.5) / mean if mean else 0
+    short_share = round(sum(1 for x in lengths if x < 8) / len(lengths), 2)
+    long_share = round(sum(1 for x in lengths if x > 28) / len(lengths), 2)
+    mid_share = round(sum(1 for x in lengths if 10 <= x <= 24) / len(lengths), 2)
+    bimodal = short_share >= 0.25 and long_share >= 0.25 and mid_share <= 0.3
+    first_person = len(re.findall(r"\b(I|we|my|our|me|us)\b", text))
+    proper = 0
+    for sent in sentences:
+        toks = sent.split()
+        proper += sum(1 for t in toks[1:] if re.match(r"[A-Z][a-z]+", t.strip(".,;:!?()\"'")))
+    per1000 = lambda c: round(c * 1000 / n, 2) if n else 0
+    ttr = round(len({w.lower() for w in words_list}) / n, 3) if n >= 100 else None
+    return {
+        "sentences": len(lengths),
+        "commas_per_sentence": round(text.count(",") / len(lengths), 2),
+        "length_cov": round(cov, 2),
+        "short_sentence_share": short_share,
+        "long_sentence_share": long_share,
+        "mid_band_share": mid_share,
+        "bimodal_shape": bimodal,
+        "first_person_per_1000": per1000(first_person),
+        "proper_noun_per_1000": per1000(proper),
+        "type_token_ratio": ttr,
+    }
+
+
 def frontmatter(text):
     if not text.lstrip().startswith("---"):
         return {"present": False}
@@ -523,6 +575,21 @@ def ui_scan(text, design_md_text=None):
             if drift:
                 findings.append({"rule": "token-drift", "line": 0,
                                  "evidence": f"{len(drift)} hex values outside the token block"})
+    hover_scales = len(re.findall(r"hover:scale-\d+", text))
+    stats["hover_scale_uses"] = hover_scales
+    if hover_scales >= 4 and not waived("uniform-hover-scale", 0):
+        findings.append({"rule": "uniform-hover-scale", "line": 0,
+                         "evidence": f"hover:scale on {hover_scales} elements (check: one motion recipe on every card)"})
+    for m in re.finditer(r"\b(Sparkles|Wand2|Wand)\b", text):
+        line = text.count("\n", 0, m.start()) + 1
+        if not waived("stock-ai-icon", line):
+            findings.append({"rule": "stock-ai-icon", "line": line,
+                             "evidence": m.group(0) + " used as the generic AI icon"})
+    for m in re.finditer(r"blur-(?:2xl|3xl)[^\"']*rounded-full|rounded-full[^\"']*blur-(?:2xl|3xl)", text):
+        line = text.count("\n", 0, m.start()) + 1
+        if not waived("decorative-blob", line):
+            findings.append({"rule": "decorative-blob", "line": line,
+                             "evidence": "blurred rounded-full background orb"})
     stale = [w for w in waivers if not w["used"]]
     return {"findings": findings, "stats": stats, "stale_waivers": stale,
             "finding_count": len(findings)}
@@ -564,6 +631,54 @@ def spanish_report(text):
         "es_connector_openings": openings,
         "es_repeated_connector_openings": repeated,
     }
+
+# Chinese tell sets (language gate): convergent reported forms
+# across Chinese editing sources, not yet frequency-measured
+# against a human baseline. Cluster evidence; a single connector
+# or construction is ordinary Chinese and never flags alone.
+ZH_OPENERS = ["在当今社会", "在当今时代", "在数字化时代", "随着社会的发展",
+              "随着科技的发展", "随着时代的发展", "在当今"]
+ZH_CONNECTORS = ["综上所述", "值得注意的是", "由此可见", "不难发现",
+                 "众所周知", "与此同时", "另一方面", "总而言之",
+                 "换言之", "也就是说", "不仅如此", "除此之外"]
+ZH_RATING = ["至关重要", "不可或缺", "发挥着重要作用", "扮演着重要角色",
+             "具有重要意义", "深远的影响", "不可忽视", "举足轻重"]
+ZH_CLOSERS = ["综上所述", "总而言之", "总的来说", "由此可见"]
+
+
+def zh_hits(text, items):
+    hits = []
+    for item in items:
+        start = 0
+        while True:
+            i = text.find(item, start)
+            if i < 0:
+                break
+            hits.append({"item": item, "line": text.count("\n", 0, i) + 1})
+            start = i + len(item)
+    return hits
+
+
+def chinese_report(text):
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    openings = [c for p in paras for c in ZH_CONNECTORS if p.startswith(c)]
+    repeated = sorted({c for c in openings if openings.count(c) > 1})
+    chars = max(1, len(re.findall(r"[\u4e00-\u9fff]", text)))
+    sents = [x for x in re.split(r"[。！？]", text) if x.strip()]
+    de_max = max((x.count("的") for x in sents), default=0)
+    seq = sum(text.count(m) for m in ("首先", "其次", "再次", "最后"))
+    return {
+        "zh_openers": zh_hits(text, ZH_OPENERS),
+        "zh_connectors": zh_hits(text, ZH_CONNECTORS),
+        "zh_rating": zh_hits(text, ZH_RATING),
+        "zh_closers": zh_hits(text, ZH_CLOSERS),
+        "zh_contrast_bu_shi_er_shi": len(re.findall(r"不是[^。！？]{0,30}而是", text)),
+        "zh_jinxing_per_1000_chars": round(text.count("进行") * 1000 / chars, 2),
+        "zh_sequence_markers": seq,
+        "zh_max_de_per_sentence": de_max,
+        "zh_repeated_connector_openings": repeated,
+    }
+
 
 def sarif_report(path, results):
     """results: list of (rule_id, line, message). SARIF 2.1.0."""
@@ -629,6 +744,8 @@ def main():
     text = mask_spans(raw, "--ignore-code" in sys.argv, "--ignore-quotes" in sys.argv)
 
     words = len(text.split())
+    if lang == "zh":
+        words = len(re.findall(r"[\u4e00-\u9fff]|[A-Za-z]+", text))
     em_dashes = text.count("\u2014")
     exclaims = text.count("!")
     report = {
@@ -656,6 +773,7 @@ def main():
         "announcement_phrases": find_hits(text, ANNOUNCEMENT_PHRASES, word_boundary=False),
         "closer_phrases": find_hits(text, CLOSER_PHRASES, word_boundary=False),
         "cadence": cadence(text),
+        "distributional": distributional(text),
         "measured_tells": measured_tells(text),
         "artifacts": artifacts(text),
         "paragraphs": paragraphs(text),
@@ -682,6 +800,16 @@ def main():
     }
 
     report["lang"] = lang
+    if lang == "zh":
+        # Language gate: English vocabulary lists stay off; the
+        # Chinese sets below carry the vocabulary evidence.
+        for key in ("banned_words", "watch_words", "dialect_words",
+                    "banned_phrases", "copula_phrases", "signpost_phrases",
+                    "treadmill_phrases", "hedged_openers", "abstract_metaphors",
+                    "importance_phrases", "evaluative_phrases", "closer_phrases",
+                    "filler_adverbs"):
+            report[key] = []
+        report["chinese"] = chinese_report(text)
     if lang == "es":
         # Language gate: English vocabulary lists stay off; the
         # Spanish sets below carry the vocabulary evidence.
@@ -694,7 +822,12 @@ def main():
         report["spanish"] = spanish_report(text)
     report["slop_density"] = slop_density(report, words)
 
-    if lang == "es":
+    if lang == "zh":
+        zr = report["chinese"]
+        total_hits = (len(zr["zh_openers"]) + len(zr["zh_rating"])
+                      + len(zr["zh_repeated_connector_openings"])
+                      + len(report["artifacts"]))
+    elif lang == "es":
         sp = report["spanish"]
         total_hits = (len(sp["es_openers"]) + len(sp["es_rating"])
                       + len(sp["es_words"]) + len(sp["es_repeated_connector_openings"])
@@ -708,7 +841,11 @@ def main():
 
     if as_sarif:
         results = []
-        if lang == "es":
+        if lang == "zh":
+            for key in ("zh_openers", "zh_rating", "zh_connectors"):
+                for h in report["chinese"][key]:
+                    results.append((key.replace("_", "-"), h["line"], f"{key}: {h['item']}"))
+        elif lang == "es":
             for key in ("es_openers", "es_rating", "es_words"):
                 for h in report["spanish"][key]:
                     results.append((key.replace("_", "-"), h["line"], f"{key}: {h['item']}"))
@@ -755,6 +892,7 @@ def main():
         print(f"\nparagraphs: {report['paragraphs']}")
         print(f"measured tells: {report['measured_tells']}")
         print(f"cadence: {report['cadence']}")
+        print(f"distributional: {report['distributional']}")
         print(f"degenerate: {report['degenerate']}")
         if report["fragmented_headers"]:
             print(f"fragmented headers: {report['fragmented_headers']}")
@@ -767,6 +905,8 @@ def main():
         print(f"slop density: {d['per_1000']} weighted tells per 1,000 words ({d['band']})")
         if lang == "es":
             print(f"\nspanish: {report['spanish']}")
+        if lang == "zh":
+            print(f"\nchinese: {report['chinese']}")
         print(f"\ntotal banned hits: {total_hits}")
     return 1 if total_hits else 0
 

@@ -247,6 +247,63 @@ reported with the reliability patterns:
   ledger lands first, edits follow on approval. Diff-scoped cleanup
   applies the smallest edit and reports what changed.
 
+## Frontend framework patterns
+
+Component-framework code (React, Next.js, TypeScript, utility
+CSS) carries its own slop shapes. Weight by cost: wasted renders
+and real bugs first, smells next, noise last. Precision beats
+recall here: a rule that flags legitimate patterns trains
+reviewers to ignore the ledger, so every finding names its
+leave-it-when condition.
+
+- **Derived-state effect:** an effect whose only job copies props
+  or other state into a second state variable. Compute the value
+  during render. Leave it when the copy is a genuine external
+  sync (a subscription, a DOM measurement), not a derivation.
+- **Fetch-in-effect:** data fetching inside an effect with no
+  abort, no race guard, and no cache, where the framework or the
+  project's data layer owns fetching. Move it to the server
+  component, loader, or data library the project already uses.
+  Leave it when the fetch is a true client-only effect with
+  cleanup (a subscription, a websocket).
+- **Trivial memoization:** memo or callback wrappers around
+  expressions cheaper than the wrapper. Use the value directly.
+  Memoization earns its place on measured render cost or stable
+  identity a child actually depends on, stated in the finding.
+- **Unstable keys:** list keys from the array index or a random
+  value, breaking identity across reorders. Key by a stable id
+  from the item. Leave index keys on static placeholder lists
+  that never reorder, and say so.
+- **Disabled hook rules:** lint suppressions silencing dependency
+  checks instead of fixing the dependency or restructuring the
+  effect. A suppression with no stated reason is a finding; the
+  fix names the real dependency.
+- **Needless client boundary:** a client-component directive on
+  a file using no hooks, handlers, context, or browser APIs,
+  pulling server-renderable code into the client bundle. Remove
+  the directive. Leave it on thin wrappers around third-party
+  client libraries.
+- **Clickable non-controls:** click handlers on generic elements
+  with no role, keyboard path, or focus handling. Use the native
+  control; where a composite widget is real, add the role and
+  keyboard support and verify tab reachability on the rendered
+  page. This is an access blocker, not a style finding.
+- **Utility-class drift:** conflicting classes where only one
+  applies, arbitrary values that sit on the spacing or type
+  scale, redundant default classes, static inline styles beside
+  utility classes, and the same arbitrary color repeated across
+  files instead of a theme token. Fix at the token layer.
+  Leave an arbitrary value when the scale value would change a
+  second property (a font size whose line-height differs), and
+  record the skip.
+- **Cleanup proof:** a frontend deslop pass claims behavior
+  preservation only with rendered evidence: before/after
+  screenshots at shipped widths and a tab-reachability count,
+  plus typecheck, lint, and tests green. Report what was fixed
+  and what was intentionally left, with reasons. "No visual
+  change" asserted without the rendered comparison is an
+  unverified claim under the accuracy pattern.
+
 ## Verdict bands
 
 Per rule, per file:

@@ -37,7 +37,24 @@ def flagged(report):
     if report.get("lang") == "es":
         sp = report["spanish"]
         strong = len(sp["es_openers"]) + len(sp["es_rating"]) + len(sp["es_words"])
-    return strong > 0 or report["slop_density"]["band"] in ("heavy", "saturated")
+    if report.get("lang") == "zh":
+        zr = report["chinese"]
+        strong = (len(zr["zh_openers"]) + len(zr["zh_rating"])
+                  + len(zr["zh_repeated_connector_openings"]))
+    # Distributional detection: clean vocabulary can still carry
+    # the aggregate machine shape. Thresholds sit far from the
+    # clean fixtures (band share <= 0.2, commas per sentence 0.4)
+    # and flag only the full cluster: narrow length band, high
+    # subordination density, low length variance.
+    dist = report.get("distributional", {})
+    cad = report.get("cadence", {})
+    distributional_hit = (
+        dist.get("sentences", 0) >= 6
+        and cad.get("band_17_24_share", 0) >= 0.55
+        and dist.get("commas_per_sentence", 0) >= 1.8
+        and dist.get("length_cov", 1) < 0.35)
+    return (strong > 0 or distributional_hit
+            or report["slop_density"]["band"] in ("heavy", "saturated"))
 
 
 def main():

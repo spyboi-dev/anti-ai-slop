@@ -59,13 +59,36 @@ Universal patterns:
   the language they were measured in.
 - Additions trace to the draft, the thread, or supplied data, or
   they are cut and reported.
+- Measured evidence: tell weight comes from matched-human
+  measurement per model and era. Tells invert when tuning
+  overshoots (lexical diversity flipped direction between 2022
+  and 2026), so read a measurement's direction, not only its
+  size, and never edit against an inverted tell.
+- Two instruments: rare constructions a reader notices once need
+  span rules; aggregate shape (sentence-length variance, commas
+  per sentence, specificity rates) needs distributional
+  measurement. Run both; fixing one leaves the other.
+- Voice profile: match the author's distribution and register,
+  not a generic human average. Machine work email fails by
+  excess casualness and missing specifics; there the fix makes
+  text less casual and more concrete.
+- Numeric briefs: a rewrite brief carries target counts and
+  rates derived from the measured gap, not "vary the rhythm".
+- Self-scorer caution: gains on your own score are steering
+  evidence, not proof. Label self-scores as self-scores.
+- Chinese drafts: judge stock connectors, sequence scaffolding,
+  contrast symmetry, nominalized verb forms, and modifier chains
+  as clusters with keep conditions; preserve script and register.
+  Spanish drafts: stock openers, connector pileup, rating
+  calques, translationese; preserve the regional variety.
 
 Workflow: identify purpose and audience; separate any brief from
-the artifact; scan sentence layer and discourse shape; triage weak
-spans as rewordable or hollow; fix by pattern with minimum
-effective change; run the fact gate on the exact final text;
-reread as a critic and fix or waive the strongest remaining tell
-with its product reason.
+the artifact; scan sentence layer, distributional shape, and
+discourse shape; triage weak spans as rewordable or hollow; write
+numeric targets where a distributional gap exists; fix by pattern
+with minimum effective change; run the fact gate on the exact
+final text; reread as a critic and fix or waive the strongest
+remaining tell with its product reason.
 
 Score 1-10 per dimension before shipping: directness, rhythm,
 trust, authenticity, density. Below 35 of 50: revise and rescore.

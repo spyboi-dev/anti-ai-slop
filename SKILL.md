@@ -5,7 +5,7 @@ description: >-
   whenever writing or editing a README, docs, release notes, posts, emails, landing copy, or interface
   text; whenever reviewing code, comments, or tests for quality; whenever building or critiquing a UI,
   landing page, or dashboard; and whenever the user says text sounds AI-generated, generic, robotic,
-  sloppy, or asks to humanize, deslop, sharpen, or make writing sound like a real person. Also use it
+  sloppy, or asks to humanize, deslop, sharpen, or make writing sound like a real person, in English, Spanish, or Chinese. Also use it
   proactively before shipping any public-facing artifact, even when the user did not ask for a slop
   check. One system across all four fields: universal patterns, per-field references, a deterministic
   checker, a fidelity fact gate, and a scoring gate.
@@ -118,11 +118,27 @@ of a legacy tell proves nothing and a list tuned to one model family
 misses another. Generation and editing leave different traces:
 applying generation tells to a human draft that a model only edited
 overstates the evidence; judge edited text by what the edit changed.
+Tells also invert: tuning against a criticism overshoots, so a
+feature that separated machine text in one era separates it in
+the opposite direction in the next (lexical diversity and
+self-repetition both crossed over between 2022 and 2026 model
+generations). Read the direction of a measurement, not only its
+size. Editing against an inverted tell pushes text toward the
+current machine shape, so a fixed list applied without
+re-measurement can make a draft worse while its score improves.
 
 **Voice-sample pattern.** When the author supplies a sample of their
 own writing, the rewrite matches that sample's rhythm, word choices,
 and quirks instead of a neutral clean register. Removing tells toward
-generic prose is sterility with better manners.
+generic prose is sterility with better manners. The target is the
+author's distribution, not a generic human average: sentence-length
+variance, punctuation habits, and specificity levels differ by
+writer and by register, and an edit that moves every feature
+toward one centroid misses both. Register targets differ in
+direction, not only degree: machine work email fails by excess
+casualness and missing specifics, so the correct edit there makes
+text less casual and more concrete, the reverse of the usual
+humanizing move.
 
 **Discourse-layer pattern.** A draft can pass every word-level check
 and still read as machine-written because of how the piece is built:
@@ -189,6 +205,35 @@ cleaner than a short piece with three. Judge the band, not the raw
 count, and report density alongside any count so revisions of
 different lengths stay comparable.
 
+**Two-instrument pattern.** Tells split into two kinds that need
+opposite instruments. Rare-and-damning constructions appear too
+seldom to move any statistic, yet one instance convinces a human
+reader; span-level rules catch those. Common-and-weak features
+(sentence-length variance, subordination density, specificity
+rates) are invisible one at a time and separate corpora in
+aggregate; distributional measurement catches those. Fixing only
+the famous constructions leaves the aggregate shape untouched;
+fixing only the aggregate leaves the sentence a reader winces
+at. Every audit runs both instruments and reports which one
+produced each finding.
+
+**Numeric-brief pattern.** A rewrite brief derived from a
+measurement carries numbers, not adjectives: how many sentences
+must land under a word count, what comma rate the draft must
+drop to, which named words come out. The brief is generated from
+the measured gap between the draft and its target, so it differs
+per document. "Vary the rhythm" and "sound natural" are not
+briefs; they hand the judgment back to the habits being fixed.
+
+**Self-scorer pattern.** Improvement on this skill's own checker
+or score gate is steering evidence, not efficacy evidence. A
+rewrite tuned until its own instrument approves it has proven
+the loop closes, nothing more. Claims that output beats an
+external standard require a check the skill does not control:
+blind comparison, an independent detector, or a human editor's
+verdict recorded before unblinding. Report self-scores as
+self-scores.
+
 ## Common sense tests
 
 - **Reader model.** Assume a competent reader. Anything they derive
@@ -245,7 +290,10 @@ verdict bands where they apply.
    nominalization density), evaluative-rating phrases, cadence-band
    statistics (share of sentences in the uniform length band,
    longest band run, sentence-start diversity, colon and semicolon
-   density), rhythm statistics, and slop density (weighted tells
+   density), distributional statistics (commas per sentence,
+   sentence-length variance, short-sentence share, bimodal shape,
+   first-person and proper-noun density, type-token ratio),
+   rhythm statistics, and slop density (weighted tells
    per 1,000 words). For HTML/CSS artifacts run the UI scan:
    `python3 scripts/check_slop.py <file.html>` checks stock
    accents, gradient text, colored and heavy shadows, glass on
@@ -265,6 +313,9 @@ verdict bands where they apply.
    step 2 still decides.
 4. Fix by pattern: minimum effective change, correct parts untouched.
    When an author voice sample exists, match its rhythm and choices.
+   Where the checker reports a distributional gap, write the fix
+   as a numeric brief (target counts and rates) before rewriting,
+   and re-measure the rewrite against it.
 5. Fact gate: verify every name, number, date, attribution, hedge,
    figure-to-noun attachment, and placeholder survived, and that the
    output stays inside 1.25x the input length. Rerun the checker on
@@ -329,5 +380,12 @@ Russell et al., COLM 2026: structural features alone at 93.2%, and
 surface scrubbing moved detection only 95.5% to 93.9%), generation
 versus editing stylometric traces (Shan et al., EMNLP 2026),
 package-hallucination rates in generated code (USENIX Security 2025,
-2.23M samples), and code-quality data (GitClear 2025). The universal
+2.23M samples), code-quality data (GitClear 2025), and a 2026
+matched-corpus measurement (1,154 pre-2023 human answers and 894
+pre-contamination work emails against seven 2026 frontier models
+at matched length: famous constructions measured as noise because
+they are rare, lexical diversity and self-repetition inverted
+since 2022, and sentence-length variance, commas per sentence,
+specificity absence, and list constructions held direction
+across both eras). The universal
 patterns above govern where any reference disagrees.

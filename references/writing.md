@@ -270,6 +270,44 @@ Structural:
 - Sentence-start monotony: more than half the sentences in a
   paragraph opening on the same word or the same grammatical frame.
   Restructure the sentences; synonym swaps keep the frame.
+- Subordination density: clauses stacked per sentence until every
+  sentence carries the same comma load. Measured as the strongest
+  current separator between model and human prose in matched
+  corpora: machine sentences pack more clauses per full stop, the
+  residue of noun-heavy instructional style. The checker reports
+  commas per sentence; a draft holding two or more across a whole
+  piece needs sentences that end where the thought ends. Split by
+  relation, not by quota: a sentence with one job takes one clause
+  load.
+- Specificity absence: prose addressed to a generic reader about a
+  generic case, with no first person, no proper nouns, and no
+  numbers the writer happens to know. Human writing names
+  colleagues, systems, dates, and amounts because the writer was
+  there; model writing routes around specifics it does not hold.
+  The checker reports first-person and proper-noun density as
+  evidence. The fix is supply, not style: names, dates, and
+  figures from the source go in, or the passage is flagged hollow.
+- Variance over mean: mean sentence length separates almost
+  nothing; variance carries the signal and held across model
+  generations. A rewrite that hits a target average while keeping
+  every sentence near it has fixed the wrong number. Judge the
+  spread (checker length_cov and short-sentence share), and let
+  content weight set each length.
+- Lexical-diversity inversion: varied vocabulary and low
+  self-repetition measured as human traits in 2022 and as machine
+  traits in 2026, after tuning overshot. Rich vocabulary no longer
+  clears a draft, and plain repetition no longer convicts one.
+  Never dumb down word choice or insert repetition to chase the
+  old direction; the checker reports type-token ratio with its
+  direction stated, and the finding weighs it as current-era
+  evidence only.
+- Email overshoot: work email written past human casualness,
+  contractions and informality markers stacked beyond what a
+  colleague produces, while names, attachments, and figures go
+  missing. The register target runs opposite to the usual
+  humanizing move: cut the performed casualness, restore the
+  specifics (who, which system, what amount, by when). Warmth in
+  email comes from accurate detail, not from tone markers.
 - Grammatical standardisation: uniformly complete, correct,
   mid-complexity sentences with no fragment, aside, or compression
   a human writer under real constraints produces. Correctness is
@@ -520,6 +558,14 @@ Below 35 of 50: revise and rescore.
       measurement, or boundary, or cut
 - [ ] Cadence: no long run of sentences in one length band, no
       sentence-start monotony, no quota-engineered alternation
+- [ ] Distributional: commas per sentence, length variance, and
+      short-sentence share checked against the checker output;
+      bimodal shape (tiny and long sentences, hollow middle) not
+      accepted as healthy variance; specificity supplied, not
+      styled around
+- [ ] Language gate: Spanish and Chinese drafts checked with
+      their own tell sets (--lang es / --lang zh), English lists
+      off, regional variety and script preserved
 - [ ] Hollow spans flagged with the missing material named, never
       rewritten into claims
 - [ ] Parse cost: no noun piles, distant dependencies, or
@@ -581,3 +627,64 @@ and never flag a single word.
 Checker: `check_slop.py <file> --lang es` reports the Spanish
 opener, connector, calque, and rating sets plus connector-opening
 repetition. English lists stay off in that mode.
+
+## Chinese (zh)
+
+Applies under the language gate. The fidelity, discourse, hollow-
+span, and cluster layers transfer unchanged. The surface sets
+below are the Chinese forms of the same habits, reported
+convergently across Chinese editing sources; rates are not yet
+frequency-measured against a human baseline, so judge clusters
+and never flag a single connector. Patterns are editing clues,
+not prohibited words: each carries a keep condition, and a
+pattern that appears once, attached to a fact, stands.
+
+- **Sweeping background openers.** Era and development frames
+  that build atmosphere before any claim. Cut the frame and start
+  at the claim. Keep the background when it states a condition
+  or a time the following claim depends on.
+- **Mechanical connectors.** Summary and emphasis connectors
+  opening sentence after sentence, or stacked inside one
+  paragraph, doing transition work no relation needs. One
+  connector per actual move; drop the rest. Keep a connector
+  that carries a real turn, qualification, or the author's
+  judgment.
+- **Sequence scaffolding.** Ordered first-second-last chains
+  imposed on material with no real order, or mirrored paragraph
+  symmetry where each block renames the previous one. Order
+  follows the facts; genuinely ordered steps keep their markers.
+- **Contrast symmetry.** Negation-then-redefinition shapes that
+  rename one concept as another for closure. Rewrite as the
+  direct statement. Keep the contrast when both sides name a
+  real, evidenced distinction.
+- **Nominalized verb forms.** Verbs frozen behind generic
+  carrier verbs and through-means constructions, where the plain
+  verb states the action. Restore the verb; keep the carrier
+  form where it is the established term in the register.
+- **Modifier chains.** Long stacked modifiers ahead of a noun,
+  layered 的 constructions forcing the reader to hold the
+  sentence open. Break the chain: state the relation with a
+  verb or split the sentence. The checker reports the deepest
+  的 count in any sentence as evidence.
+- **Rating phrases.** Importance and role phrases grading a
+  subject instead of describing it. Resolve to mechanism,
+  measurement, or boundary in native phrasing, or cut, as with
+  the rating pattern.
+- **Translationese.** Passive shapes, repeated pronouns, and
+  business buzzwords carried over from English where Chinese
+  uses another construction. Fix to native grammar, not to a
+  synonym swap.
+- **Uniform sentence shape.** Every sentence the same length and
+  structure down a page. Vary by content weight, as with the
+  cadence band; quota alternation is the same defect.
+- **Script and register preservation.** Simplified and
+  Traditional text keep their script and regional usage; the
+  edit never converts one to the other. Technical, official,
+  and academic registers keep their formality: removing tells
+  never rewrites a formal draft into a chatty one.
+
+Checker: `check_slop.py <file> --lang zh` reports the opener,
+connector, rating, and closer sets, contrast and sequence
+counts, nominalized-verb rate, modifier-chain depth, and
+repeated connector openings. English lists stay off in that
+mode.

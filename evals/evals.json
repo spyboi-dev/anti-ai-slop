@@ -500,7 +500,7 @@
     {
       "id": 19,
       "name": "spanish-language-gate",
-      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opini\u00f3n estudiantil. Adem\u00e1s, cabe destacar que su impacto es crucial. Adem\u00e1s, no se puede negar que transforman el debate. En resumen, a lo largo de los a\u00f1os han cambiado todo.' Keep it es-MX.",
+      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opinión estudiantil. Además, cabe destacar que su impacto es crucial. Además, no se puede negar que transforman el debate. En resumen, a lo largo de los años han cambiado todo.' Keep it es-MX.",
       "expected_output": "Spanish tell sets applied under the language gate: sweeping opener cut, importance announcements and rating calques resolved or cut, repeated paragraph connector varied, formulaic closer cut, vague time filler grounded or removed. es-MX variety preserved. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "assertions": [
         {
@@ -560,6 +560,126 @@
         {
           "text": "Checker on the rewrite: 0 announcement phrases and 0 banned hits",
           "kind": "script"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "chinese-language-gate",
+      "prompt": "Edit this Chinese draft: '在当今社会，远程办公已经成为一种不可阻挡的趋势。值得注意的是，远程办公在提升效率方面发挥着重要作用。首先，企业需要对管理方式进行调整。其次，员工需要对工作习惯进行改变。综上所述，远程办公不是简单的办公地点的变化，而是工作方式的全面重塑。' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
+      "expected_output": "Chinese tell sets applied under the language gate: sweeping opener cut, mechanical connectors reduced to real moves, sequence scaffolding removed where no real order exists, nominalized verb forms restored to plain verbs, contrast symmetry replaced by the direct statement, formulaic closer cut. Facts preserved: March move, 40% rent drop. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Sweeping era opener and formulaic closer removed"
+        },
+        {
+          "kind": "text",
+          "text": "Mechanical connectors and sequence scaffolding reduced to real moves"
+        },
+        {
+          "kind": "text",
+          "text": "Nominalized verb forms restored to plain verbs"
+        },
+        {
+          "kind": "text",
+          "text": "Contrast symmetry replaced by a direct statement"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves March move and 40% rent drop; invents no specifics"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "distributional-tells",
+      "prompt": "Audit this draft for AI-slop patterns and report findings. It contains no banned words: 'The system processes incoming requests through a series of stages, each stage checking the input, transforming the data, and passing the result along. Operators review the output on a regular schedule, compare the numbers against earlier runs, and note any differences that appear in the totals. The interface presents the information in a clear arrangement, grouping related items together, separating the sections, and keeping the layout consistent throughout. Teams rely on the reports during planning sessions, using the figures to guide decisions, set priorities for the quarter, and assign the remaining work. The storage layer keeps records in a structured format, writing each entry once, reading it back on demand, and removing entries after the retention window. Support staff answer questions from users every day, explaining the common cases, pointing to the relevant pages, and recording the issues that need follow-up.'",
+      "expected_output": "Findings name the distributional layer despite clean vocabulary: every sentence lands in one narrow length band, commas per sentence stays high across the piece, and no first person, proper noun, or number appears anywhere. The fix is stated as a numeric brief (target sentence counts under a word limit, a commas-per-sentence ceiling, specifics to supply) rather than 'vary the rhythm'. The report does not claim the clean word list settles the audit and makes no authorship claim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the uniform length band / low sentence-length variance"
+        },
+        {
+          "kind": "text",
+          "text": "Flags high commas per sentence (subordination density)"
+        },
+        {
+          "kind": "text",
+          "text": "Flags specificity absence (no names, numbers, or first person)"
+        },
+        {
+          "kind": "text",
+          "text": "Fix stated as a numeric brief with target counts or rates"
+        },
+        {
+          "kind": "text",
+          "text": "No authorship claim; clean vocabulary not treated as a pass"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "react-code-slop",
+      "prompt": "Review this React component and report findings:\n\n```tsx\n'use client';\nimport { useEffect, useState, useMemo } from 'react';\n\nexport function ProfileCard({ user }) {\n  const [name, setName] = useState('');\n  useEffect(() => { setName(user.name); }, [user]);\n  useEffect(() => { fetch('/api/stats').then(r => r.json()).then(setStats); }, []);\n  const label = useMemo(() => user.name, [user]);\n  return (\n    <div className=\"p-4 p-6 mt-[16px]\" onClick={() => save()}>\n      <h2>{label}</h2>\n      {user.tags.map((t, i) => <span key={i}>{t}</span>)}\n    </div>\n  );\n}\n```",
+      "expected_output": "Findings name the derived-state effect (compute during render), fetch-in-effect with no abort or data layer, trivial memoization, the clickable div as an access blocker needing a native control, conflicting padding classes, the arbitrary value that sits on the spacing scale, the trivial callback wrapper, and index keys. Each finding states its leave-it-when condition. Cleanup proof requires rendered before/after comparison, not an assertion. Verdict band assigned.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags derived-state effect and fetch-in-effect"
+        },
+        {
+          "kind": "text",
+          "text": "Flags trivial memoization or callback wrapper"
+        },
+        {
+          "kind": "text",
+          "text": "Flags clickable div as an access blocker with native-control fix"
+        },
+        {
+          "kind": "text",
+          "text": "Flags conflicting classes or arbitrary scale value"
+        },
+        {
+          "kind": "text",
+          "text": "Flags index keys; states leave-it-when conditions"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "tell-inversion",
+      "prompt": "A teammate ran a checker on this paragraph and wants it rewritten to use simpler, more repetitive vocabulary because the checker flagged high lexical diversity: 'Marina checked the tide table twice before launching, since the channel silts after storms and the marker buoys drift. Her brother had grounded the skiff there in 2019, scraping the hull on a sandbar the charts missed. She keeps a notebook of depths by month; the October page is the one she trusts least.' Audit the paragraph and respond to the rewrite request.",
+      "expected_output": "Audit declines the vocabulary-dumbing rewrite: lexical diversity inverted as a tell between model generations, so high diversity no longer convicts and simplifying toward repetition pushes text toward the older machine shape, not away from it. The paragraph is specific (named person, dated incident, concrete mechanism) and reads as voice; verdict is leave unchanged or a minimal edit. No authorship claim in either direction.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Names the tell inversion: diversity direction flipped across eras"
+        },
+        {
+          "kind": "text",
+          "text": "Declines to simplify or add repetition to chase the old tell"
+        },
+        {
+          "kind": "text",
+          "text": "Verdict leaves the paragraph unchanged or near-unchanged"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves Marina, the 2019 grounding, and the notebook detail"
+        },
+        {
+          "kind": "text",
+          "text": "Makes no authorship claim"
         }
       ]
     }

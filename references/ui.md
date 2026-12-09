@@ -170,6 +170,31 @@ polished. At least one structural, typographic, or color decision
 must be traceable to this product's content or audience, stated in
 one line. Polish on an average structure is still slop.
 
+## Direction before passes
+
+Audit first, direction second, edits third. Before any pass
+changes pixels, state the direction in three lines: the
+product's character in one phrase, the one or two places that
+carry the color, and one signature detail taken from the
+product's own materials (its content, data, or domain objects),
+not from a template library. A surface with no stated direction
+gets averaged by every pass that touches it. Then fix in a
+fixed order, one concern per pass: spacing, color, icons, copy,
+type, layout, details, visuals, motion. Order matters because
+later passes inherit earlier decisions; motion tuned before
+spacing settles gets tuned twice. Each pass reports what it
+changed against the direction; a change the direction cannot
+explain is taste drift.
+
+- **Uniform hover motion:** the same scale or lift recipe on
+  every card and tile, motion as wallpaper. Motion marks state
+  or hierarchy; one recipe everywhere marks neither. The UI scan
+  counts repeated hover-scale utilities as evidence.
+- **Stock AI iconography:** sparkle and wand glyphs standing in
+  for "AI" on every generated feature. Name the function with
+  the product's own icon set or none; a glyph that means
+  "magic happens" hides what the control does.
+
 ## Token-layer discipline
 
 Fix at the token or component layer, not per instance: delete the

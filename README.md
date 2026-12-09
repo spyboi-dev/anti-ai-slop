@@ -25,8 +25,9 @@ Without an agent, run the checker directly:
 python3 scripts/check_slop.py <file>
 ```
 
-Text files get vocabulary, artifact, and rhythm checks. HTML and
-CSS files get the UI scan.
+Text files get vocabulary, artifact, rhythm, and distributional
+checks, in English, Spanish, or Chinese. HTML and CSS files get
+the UI scan.
 
 ## License
 

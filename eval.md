@@ -52,6 +52,23 @@ When asked to audit without rewriting: name each pattern found, quote
 the evidence, give the fix in a few words. No score, no authorship
 claim, no rewrite. Offer the edit after.
 
+## Self-scorer caution
+
+A score from this skill's own checker or rubric steers a rewrite;
+it does not prove the rewrite beats any external standard.
+Optimizing against the instrument that grades the result is the
+oldest self-deception in this field. Efficacy claims need a
+check the skill does not control: the blind A/B protocol below,
+an independent detector, or a recorded human verdict. Reports
+label self-scores as self-scores, and a round that only improves
+its own numbers has shown the loop closes, nothing more.
+
+Distributional gate: a text artifact passes only when both
+instruments pass. Zero banned hits with a uniform length band,
+high commas per sentence, and no specifics is a distributional
+failure the word lists cannot see; the checker reports the
+statistics, the pattern pass judges the cluster.
+
 ## Blind A/B protocol
 
 For comparing two candidate outputs (two rewrites, two UI

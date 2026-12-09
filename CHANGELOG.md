@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.7.0 (2026-12-10)
+
+- Distributional layer: tells split into rare-and-damning
+  constructions (span rules) and common-and-weak aggregate shape
+  (distributional measurement). New two-instrument, numeric-brief,
+  and self-scorer patterns in SKILL.md. Measured-evidence gains
+  tell inversion: tuning overshoots, so lexical diversity and
+  self-repetition flipped direction between 2022 and 2026 model
+  generations; editing against an inverted tell makes a draft
+  worse while its score improves. Voice-sample gains per-author
+  distribution targets and register direction (machine work email
+  fails by excess casualness; the fix makes it less casual).
+- Writing: subordination density (commas per sentence),
+  specificity absence, variance over mean, lexical-diversity
+  inversion, and email overshoot patterns. Chinese (zh) section
+  under the language gate: sweeping openers, mechanical
+  connectors, sequence scaffolding, contrast symmetry,
+  nominalized verb forms, modifier chains, rating phrases,
+  translationese, script and register preservation, each with a
+  keep condition. Rates convergent-reported, not yet
+  frequency-measured, and the skill says so.
+- check_slop.py: distributional statistics (commas per sentence,
+  length variance, short-sentence share, bimodal shape,
+  first-person and proper-noun density, type-token ratio);
+  --lang zh tell sets with contrast, sequence, and
+  modifier-chain statistics; UI scan gains uniform hover-scale,
+  stock AI icon, and decorative blob checks.
+- Code: frontend framework patterns (derived-state effects,
+  fetch-in-effect, trivial memoization, unstable keys, disabled
+  hook rules, needless client boundaries, clickable
+  non-controls, utility-class drift), each with a leave-it-when
+  condition, plus rendered-evidence cleanup proof.
+- UI: direction before passes (character, color homes, one
+  signature detail from the product's materials, then a fixed
+  pass order), uniform hover motion, stock AI iconography.
+- Corpus grows to 11 fixtures (distributional slop with clean
+  vocabulary, Chinese slop and clean pair); the corpus gate now
+  flags the distributional cluster. Gates hold at recall 1.0,
+  precision 1.0, zero false positives.
+- Evals grow to 25 cases (Chinese gate, distributional tells,
+  React code slop, tell inversion). Iteration 7: 119/119
+  assertions pass, new-case assertions 21/21. Trigger queries:
+  24 should, 11 should-not.
+- README checker line now names distributional checks and the
+  three languages.
+
 ## 1.6.4 (2026-12-09)
 
 - README rescan: removed the example echo ("rewrites what fails"

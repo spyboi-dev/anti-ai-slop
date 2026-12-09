@@ -46,6 +46,23 @@
       "label": "clean",
       "mode": "text",
       "lang": "es"
+    },
+    {
+      "file": "slop-dist-01.txt",
+      "label": "slop",
+      "mode": "text"
+    },
+    {
+      "file": "slop-zh-01.txt",
+      "label": "slop",
+      "mode": "text",
+      "lang": "zh"
+    },
+    {
+      "file": "clean-zh-01.txt",
+      "label": "clean",
+      "mode": "text",
+      "lang": "zh"
     }
   ]
 }

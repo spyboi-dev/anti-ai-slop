@@ -34,6 +34,9 @@
     "Audit this PR diff for removable lines and weak tests",
     "Fix my repo description, it just lists the folders",
     "Este texto en español suena a IA, revísalo",
-    "Add a slop check to CI with annotations on PRs"
+    "Add a slop check to CI with annotations on PRs",
+    "这段中文读起来像AI写的，帮我改自然一点",
+    "Deslop this React component, the effects look generated",
+    "The checker passes but every sentence is the same length, audit it"
   ]
 }
