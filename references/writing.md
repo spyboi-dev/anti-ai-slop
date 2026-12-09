@@ -472,7 +472,10 @@ Upstream, runtime, libraries, with licenses.
   command block does not. Show the command or the example prompt;
   prose around it states only what the command cannot (input
   types, output, limits). A list of file types standing in for
-  "any file" is the same pattern.
+  "any file" is the same pattern. The shown example carries the
+  product's scope: an example narrower than the scope (one file
+  type for a four-field tool) reads as the scope. Use a generic
+  object, or an example whose breadth matches the claim.
 
 ## Scoring
 

@@ -14,7 +14,7 @@ Manual install: clone this repo into your agent's skills directory.
 
 In an agent session:
 
-> Check README.md for AI slop and rewrite what fails.
+> Check this file for AI slop and rewrite what fails.
 
 The skill audits the file, rewrites what fails, and scores the
 result out of 50. Below 35, it revises and rescores.

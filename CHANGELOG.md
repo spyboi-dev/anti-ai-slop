@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.3 (2026-12-09)
+
+- README example prompt is generic ("this file"). The README.md
+  example read as the skill's scope. Usage-in-prose pattern now
+  states the example carries the product's scope.
+
 ## 1.6.2 (2026-12-09)
 
 - Usage-in-prose pattern: docs that describe usage in sentences
