@@ -12,18 +12,18 @@ Manual install: clone this repo into your agent's skills directory.
 
 ## Use
 
-Ask your agent to check or rewrite a README, a code file, or a UI.
-The checker also runs on its own:
+In an agent session, ask for a slop check on a file. The skill
+audits it, rewrites what fails, and scores the result out of 50.
+Below 35, it revises and rescores.
+
+The checker runs without an agent:
 
 ```sh
 python3 scripts/check_slop.py <file>
 ```
 
-Point it at an HTML or CSS file and it runs the UI scan instead.
-
-It reports banned vocabulary, machine artifacts, and rhythm
-statistics. The skill scores each artifact out of 50 and revises
-anything below 35.
+Text files get vocabulary, artifact, and rhythm checks. HTML and
+CSS files get the UI scan.
 
 ## License
 

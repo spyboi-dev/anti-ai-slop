@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1 (2026-12-09)
+
+- README Use section rewritten: the old text listed three file
+  types to say "any file", then spent a sentence announcing the
+  checker runs standalone. Both facts now stated once, plainly.
+
 ## 1.6.0 (2026-12-09)
 
 - Public-surfaces checklist adopted: references/public-surfaces.md
