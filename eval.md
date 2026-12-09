@@ -48,3 +48,25 @@ Ship at 35 or above. Below 35: revise and rescore.
 When asked to audit without rewriting: name each pattern found, quote
 the evidence, give the fix in a few words. No score, no authorship
 claim, no rewrite. Offer the edit after.
+
+## Blind A/B protocol
+
+For comparing two candidate outputs (two rewrites, two UI
+variants, two model drafts) without anchoring on which came from
+where:
+
+1. Strip labels, order, and metadata. Present both candidates
+   under neutral ids, order randomized.
+2. Score each against the same assertions and the 35/50 gate
+   before unblinding. Record per-assertion results per candidate.
+3. Unblind only after scores are written. The winner is the
+   higher assertion pass count; a tie goes to the candidate with
+   fewer fidelity risks (invented specifics, hollow spans filled
+   with claims).
+4. Record the pair, the randomization, and the scores. A
+   comparison run unblinded, or scored after the preferred
+   candidate is known, is not evidence.
+
+Scope gate: both candidates must answer the same task. A
+candidate that adds unrequested sections loses on scope before
+style is compared.

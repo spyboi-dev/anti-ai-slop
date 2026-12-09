@@ -13,7 +13,10 @@ block when one is supplied. Output is evidence for the
 anti-ai-slop skill's cluster judgment, not a verdict.
 
 Usage: check_slop.py <file> [--json] [--ignore-code] [--ignore-quotes]
+       check_slop.py <file> [--lang es] [--sarif]
        check_slop.py <file.html|file.css> [--ui] [--design-md DESIGN.md]
+--lang es swaps English tell sets for the Spanish sets.
+--sarif emits SARIF 2.1.0 for GitHub code scanning.
 Exit code: 0 clean-ish, 1 hits found, 2 usage error.
 """
 
@@ -519,6 +522,62 @@ def ui_scan(text, design_md_text=None):
             "finding_count": len(findings)}
 
 
+# Spanish tell sets (language gate): convergent reported forms, not
+# yet frequency-measured against a human baseline. Cluster evidence.
+ES_OPENERS = [
+    "en la era digital", "en el mundo actual", "en la actualidad,",
+    "es importante destacar", "es importante tener en cuenta",
+    "vale la pena señalar", "cabe destacar", "en conclusión",
+    "en resumen,", "en definitiva,",
+]
+ES_RATING = [
+    "juega un papel fundamental", "papel fundamental", "papel crucial",
+    "no se puede negar que", "es crucial", "resulta fundamental",
+    "desbloquea el potencial", "sumergirse en", "a lo largo de los años",
+    "en el panorama actual", "transformador",
+]
+ES_WORDS = ["crucial", "desafíos", "cautivar", "sumergirse", "transformador"]
+ES_CONNECTORS = ["además", "sin embargo", "por lo tanto", "por otro lado",
+                 "en primer lugar", "en segundo lugar", "por consiguiente"]
+ES_FILLER = ["muy", "bastante", "realmente", "simplemente", "básicamente"]
+
+def spanish_report(text):
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    openings = []
+    for para in paras:
+        low = para.lower()
+        for c in ES_CONNECTORS:
+            if low.startswith(c):
+                openings.append(c)
+    repeated = sorted({c for c in openings if openings.count(c) > 1})
+    return {
+        "es_openers": find_hits(text, ES_OPENERS, word_boundary=False),
+        "es_rating": find_hits(text, ES_RATING, word_boundary=False),
+        "es_words": find_hits(text, ES_WORDS, inflect=True),
+        "es_filler": find_hits(text, ES_FILLER),
+        "es_connector_openings": openings,
+        "es_repeated_connector_openings": repeated,
+    }
+
+def sarif_report(path, results):
+    """results: list of (rule_id, line, message). SARIF 2.1.0."""
+    rules = {}
+    out = []
+    for rule, line, msg in results:
+        rules.setdefault(rule, {"id": rule, "name": rule.replace("-", " ").title().replace(" ", ""),
+                                "shortDescription": {"text": rule.replace("-", " ")}})
+        out.append({"ruleId": rule, "level": "warning",
+                    "message": {"text": msg},
+                    "locations": [{"physicalLocation": {
+                        "artifactLocation": {"uri": path},
+                        "region": {"startLine": max(1, line)}}}]})
+    return {"version": "2.1.0",
+            "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+            "runs": [{"tool": {"driver": {"name": "check_slop",
+                                           "informationUri": "https://github.com/spyboi-dev/anti-ai-slop",
+                                           "rules": list(rules.values())}},
+                      "results": out}]}
+
 def mask_spans(text, ignore_code, ignore_quotes):
     if ignore_code:
         text = re.sub(r"```.*?```", "", text, flags=re.S)
@@ -534,6 +593,8 @@ def main():
         return 2
     path = sys.argv[1]
     as_json = "--json" in sys.argv
+    as_sarif = "--sarif" in sys.argv
+    lang = sys.argv[sys.argv.index("--lang") + 1] if "--lang" in sys.argv else "en"
     with open(path, encoding="utf-8", errors="replace") as f:
         raw = f.read()
     if "--ui" in sys.argv or path.lower().endswith((".html", ".htm", ".css")):
@@ -544,7 +605,9 @@ def main():
                 design_text = f.read()
         ui = ui_scan(raw, design_text)
         report = {"file": path, "mode": "ui", **ui}
-        if as_json:
+        if as_sarif:
+            print(json.dumps(sarif_report(path, [(h["rule"], h["line"], h["evidence"]) for h in ui["findings"]]), indent=2))
+        elif as_json:
             print(json.dumps(report, indent=2))
         else:
             print(f"{path}: UI scan, {ui['finding_count']} findings")
@@ -611,15 +674,49 @@ def main():
         "bullet_ratio": round(bullets / len(lines), 2) if lines else 0,
     }
 
+    report["lang"] = lang
+    if lang == "es":
+        # Language gate: English vocabulary lists stay off; the
+        # Spanish sets below carry the vocabulary evidence.
+        for key in ("banned_words", "watch_words", "dialect_words",
+                    "banned_phrases", "copula_phrases", "signpost_phrases",
+                    "treadmill_phrases", "hedged_openers", "abstract_metaphors",
+                    "importance_phrases", "evaluative_phrases", "closer_phrases",
+                    "filler_adverbs"):
+            report[key] = []
+        report["spanish"] = spanish_report(text)
     report["slop_density"] = slop_density(report, words)
 
-    total_hits = (
-        len(report["banned_words"]) + len(report["banned_phrases"])
-        + len(report["banned_openers"]) + len(report["artifacts"])
-        + len(report["chatbot_phrases"])
-    )
+    if lang == "es":
+        sp = report["spanish"]
+        total_hits = (len(sp["es_openers"]) + len(sp["es_rating"])
+                      + len(sp["es_words"]) + len(sp["es_repeated_connector_openings"])
+                      + len(report["artifacts"]))
+    else:
+        total_hits = (
+            len(report["banned_words"]) + len(report["banned_phrases"])
+            + len(report["banned_openers"]) + len(report["artifacts"])
+            + len(report["chatbot_phrases"])
+        )
 
-    if as_json:
+    if as_sarif:
+        results = []
+        if lang == "es":
+            for key in ("es_openers", "es_rating", "es_words"):
+                for h in report["spanish"][key]:
+                    results.append((key.replace("_", "-"), h["line"], f"{key}: {h['item']}"))
+            for c in report["spanish"]["es_repeated_connector_openings"]:
+                results.append(("es-repeated-connector-opening", 1, f"repeated connector opening: {c}"))
+        else:
+            for key in ("banned_words", "banned_phrases", "evaluative_phrases",
+                        "copula_phrases", "signpost_phrases", "chatbot_phrases",
+                        "importance_phrases", "closer_phrases"):
+                for h in report[key]:
+                    results.append((key.replace("_", "-"), h["line"], f"{key}: {h['item']}"))
+        for h in report["artifacts"]:
+            results.append(("machine-artifact", h["line"], f"{h['kind']}: {h['item']}"))
+        print(json.dumps(sarif_report(path, results), indent=2))
+    elif as_json:
         print(json.dumps(report, indent=2))
     else:
         print(f"{path}: {words} words")
@@ -661,6 +758,8 @@ def main():
             print("short sample: under 40 words, too little signal to score")
         d = report["slop_density"]
         print(f"slop density: {d['per_1000']} weighted tells per 1,000 words ({d['band']})")
+        if lang == "es":
+            print(f"\nspanish: {report['spanish']}")
         print(f"\ntotal banned hits: {total_hits}")
     return 1 if total_hits else 0
 

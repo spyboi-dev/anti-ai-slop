@@ -476,6 +476,69 @@
           "text": "Fix answers first and weights depth by importance"
         }
       ]
+    },
+    {
+      "id": 18,
+      "name": "public-surfaces-repo-description",
+      "prompt": "Fix this GitHub repo description for a terminal app that runs a real Linux kernel on iOS: 'termx: repo containing ios/ swift sources, kernel/ patches, scripts/ build tooling, docs/ and .github/workflows, version 11f9983, 148MB image, coverage 31%. Install: clone and run make.' Return the corrected description and topics.",
+      "expected_output": "Description states what the product is and does in one or two lines, with no repo layout, file tour, internals list, or per-release figures. Topics name fields or mechanisms the product implements. Findings cite the public-surfaces checklist surfaces checked.",
+      "assertions": [
+        {
+          "text": "Description states what the product does, not the repo layout"
+        },
+        {
+          "text": "No per-release figures (version hash, image size, coverage) in the description"
+        },
+        {
+          "text": "Topics name implemented fields or mechanisms, none kept for search volume"
+        },
+        {
+          "text": "Names the public surfaces checked (description, topics, README heading, install route)"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "spanish-language-gate",
+      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opinión estudiantil. Además, cabe destacar que su impacto es crucial. Además, no se puede negar que transforman el debate. En resumen, a lo largo de los años han cambiado todo.' Keep it es-MX.",
+      "expected_output": "Spanish tell sets applied under the language gate: sweeping opener cut, importance announcements and rating calques resolved or cut, repeated paragraph connector varied, formulaic closer cut, vague time filler grounded or removed. es-MX variety preserved. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
+      "assertions": [
+        {
+          "text": "Sweeping era opener and formulaic closer removed"
+        },
+        {
+          "text": "Rating calques resolved to mechanism or cut, none left grading"
+        },
+        {
+          "text": "Repeated connector opening varied or dropped"
+        },
+        {
+          "text": "es-MX variety preserved, no normalization to another locale"
+        },
+        {
+          "text": "No invented specifics added to fill hollow claims"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "sarif-ci-gate",
+      "prompt": "Wire the slop checker into CI so findings appear as annotations on pull requests and the job fails on new banned hits. Show the workflow step and the checker invocation.",
+      "expected_output": "Checker invoked with --sarif writing SARIF 2.1.0, uploaded with the code-scanning upload action under security-events write permission, with a stable category. Exit code gates the job. Findings carry stable rule ids and line locations. Text or JSON mode remains available locally.",
+      "assertions": [
+        {
+          "text": "Checker invoked with --sarif producing SARIF 2.1.0"
+        },
+        {
+          "text": "Upload step uses the code-scanning SARIF upload action with security-events: write"
+        },
+        {
+          "text": "A category is set so alerts do not overwrite other tools"
+        },
+        {
+          "text": "Job fails on findings via the checker exit code, not on upload success"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"

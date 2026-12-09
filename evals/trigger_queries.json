@@ -31,6 +31,9 @@
     "Fix my commit message, it sounds generated",
     "Check this diff for hallucinated packages before I merge",
     "This post has no banned words but still reads like a machine wrote it",
-    "Audit this PR diff for removable lines and weak tests"
+    "Audit this PR diff for removable lines and weak tests",
+    "Fix my repo description, it just lists the folders",
+    "Este texto en español suena a IA, revísalo",
+    "Add a slop check to CI with annotations on PRs"
   ]
 }

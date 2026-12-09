@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.6.0 (2026-12-09)
+
+- Public-surfaces checklist adopted: references/public-surfaces.md
+  covers repo description, topics, README first screen, package
+  description, release notes, and the install command, with
+  per-surface pass rules and a read-back evidence record. New
+  public-surfaces pattern in SKILL.md; routing row added.
+- SARIF output: check_slop.py --sarif emits SARIF 2.1.0 with
+  stable rule ids and line locations for text and UI modes, so
+  findings land as code-scanning annotations. Exit code still
+  gates CI.
+- Spanish under the language gate: writing.md gains the Spanish
+  section (stock openers and closers, connector pileup, rating
+  calques, translationese, regional preservation, register
+  restraint). check_slop.py --lang es swaps in Spanish tell sets
+  and keeps English lists off; rates are convergent-reported, not
+  yet frequency-measured, and the skill says so.
+- Blind A/B protocol in eval.md: label-stripped, randomized,
+  scored before unblinding, with a scope gate and recorded pairs.
+- Corpus grows to 8 fixtures (Spanish slop and clean pair);
+  gates hold at recall 1.0, precision 1.0, zero false positives.
+- Evals grow to 20 cases (public surfaces, Spanish, SARIF CI).
+  Iteration 6: new-case assertions 13/13 pass, regression gates
+  green. Trigger queries: 21 should, 11 should-not.
+
 ## 1.5.0 (2026-12-09)
 
 - UI scan: check_slop.py now scans HTML/CSS deterministically

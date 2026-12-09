@@ -175,6 +175,13 @@ a measured list for that language exists, and say which list was
 used. Translating an English banned list word for word produces
 false positives on ordinary words and misses the actual tells.
 
+**Public-surfaces pattern.** Every surface carrying the product's
+name states what the product is and does. A description that
+tours the repository layout, lists internals, or carries a figure
+that changes per release fails specificity where strangers read
+first. The checklist in references/public-surfaces.md runs per
+surface, and each published surface is read back after posting.
+
 **Density pattern.** Tell counts compare across lengths only as
 density: weighted tells per 1,000 words, high-signal sets weighing
 more than cluster-only sets. A long piece with eight tells can be
@@ -206,6 +213,7 @@ Load the reference for the field, plus this core:
 | Code, comments, tests, code review | `references/code.md` |
 | Interfaces, landing pages, dashboards, visuals | `references/ui.md` |
 | Marketing copy, social posts, CTAs, product text | `references/copy.md` |
+| Repo descriptions, topics, release notes, package listings | `references/public-surfaces.md` |
 
 ## Scoring gate
 
@@ -244,7 +252,13 @@ verdict bands where they apply.
    resting surfaces, radius and type-scale drift, raw hex scatter,
    layering escalation, and motion without a reduced-motion path;
    pass `--design-md` to flag token drift against the project's
-   token block. Mask exempt spans with `--ignore-code` and
+   token block. For Spanish text pass `--lang es`: the checker
+   swaps in the Spanish tell sets (stock openers, connector
+   pileup, calques, rating phrases) and leaves English lists off.
+   For CI, `--sarif` emits SARIF 2.1.0 so findings land as code-
+   scanning annotations with stable rule ids; the exit code still
+   gates the job. Before shipping any public surface, run the
+   public-surfaces checklist in references/public-surfaces.md. Mask exempt spans with `--ignore-code` and
    `--ignore-quotes` where they exist. Treat its output as evidence,
    not verdict: judge clusters, not single hits. A clean checker
    result settles the sentence layer only; the discourse pass in

@@ -1,0 +1,1 @@
+La copia de seguridad tarda 40 segundos en un disco de 2 TB. El registro guarda la hora de inicio y el número de archivos copiados. Si un archivo está abierto, la copia lo salta y lo anota al final.

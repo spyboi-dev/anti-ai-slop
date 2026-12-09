@@ -1,11 +1,51 @@
 {
-  "gates": {"min_recall": 1.0, "max_false_positives": 0, "max_clean_density_per_1000": 6.0},
+  "gates": {
+    "min_recall": 1.0,
+    "max_false_positives": 0,
+    "max_clean_density_per_1000": 6.0
+  },
   "cases": [
-    {"file": "slop-01.txt", "label": "slop", "mode": "text"},
-    {"file": "slop-02.txt", "label": "slop", "mode": "text"},
-    {"file": "clean-01.txt", "label": "clean", "mode": "text"},
-    {"file": "clean-02.txt", "label": "clean", "mode": "text"},
-    {"file": "slop-ui-01.html", "label": "slop", "mode": "ui"},
-    {"file": "clean-ui-01.html", "label": "clean", "mode": "ui"}
+    {
+      "file": "slop-01.txt",
+      "label": "slop",
+      "mode": "text"
+    },
+    {
+      "file": "slop-02.txt",
+      "label": "slop",
+      "mode": "text"
+    },
+    {
+      "file": "clean-01.txt",
+      "label": "clean",
+      "mode": "text"
+    },
+    {
+      "file": "clean-02.txt",
+      "label": "clean",
+      "mode": "text"
+    },
+    {
+      "file": "slop-ui-01.html",
+      "label": "slop",
+      "mode": "ui"
+    },
+    {
+      "file": "clean-ui-01.html",
+      "label": "clean",
+      "mode": "ui"
+    },
+    {
+      "file": "slop-es-01.txt",
+      "label": "slop",
+      "mode": "text",
+      "lang": "es"
+    },
+    {
+      "file": "clean-es-01.txt",
+      "label": "clean",
+      "mode": "text",
+      "lang": "es"
+    }
   ]
 }

@@ -20,11 +20,12 @@ ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "evals" / "corpus"
 
 
-def check(path):
-    out = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "check_slop.py"),
-         str(path), "--json"],
-        capture_output=True, text=True)
+def check(path, lang=None):
+    cmd = [sys.executable, str(ROOT / "scripts" / "check_slop.py"),
+           str(path), "--json"]
+    if lang:
+        cmd += ["--lang", lang]
+    out = subprocess.run(cmd, capture_output=True, text=True)
     return json.loads(out.stdout)
 
 
@@ -33,6 +34,9 @@ def flagged(report):
         return report["finding_count"] > 0
     strong = (len(report["banned_words"]) + len(report["banned_phrases"])
               + len(report["artifacts"]) + len(report["chatbot_phrases"]))
+    if report.get("lang") == "es":
+        sp = report["spanish"]
+        strong = len(sp["es_openers"]) + len(sp["es_rating"]) + len(sp["es_words"])
     return strong > 0 or report["slop_density"]["band"] in ("heavy", "saturated")
 
 
@@ -42,7 +46,7 @@ def main():
     tp = fp = fn = tn = 0
     max_clean_density = 0.0
     for case in labels["cases"]:
-        report = check(CORPUS / case["file"])
+        report = check(CORPUS / case["file"], case.get("lang"))
         hit = flagged(report)
         density = (report.get("slop_density", {}).get("per_1000")
                    if case["mode"] == "text" else None)

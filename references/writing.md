@@ -533,3 +533,38 @@ Below 35 of 50: revise and rescore.
 These patterns govern public copy. Chat replies stay normal: concise,
 direct, results stated plainly. The minimal public style does not apply
 to conversation.
+
+## Spanish (es)
+
+Applies under the language gate. The fidelity, discourse, hollow-
+span, and cluster layers transfer unchanged. The surface sets
+below are the Spanish forms of the same habits, reported
+convergently across Spanish editing sources; rates are not yet
+frequency-measured against a human baseline, so judge clusters
+and never flag a single word.
+
+- **Stock openers and closers.** Sweeping era frames, importance
+  announcements, and formulaic summaries that arrive before or
+  after any claim. Cut the frame; start at the claim.
+- **Connector pileup.** The same additive or contrastive
+  connector opening consecutive paragraphs, or several stacked in
+  one paragraph. One connector per move; vary or drop.
+- **Rating calques.** Importance and role phrases translated from
+  English stock phrases. Resolve to mechanism or measurement, as
+  with the rating pattern, in native phrasing.
+- **Translationese.** English-shaped passives where Spanish uses
+  impersonal constructions, gerunds of posteriority, possessives
+  with body parts, false friends, Title Case headings, and
+  capitalized months and weekdays. Fix to native grammar, not to
+  a synonym swap.
+- **Regional preservation.** The draft's variety stands: pronoun
+  systems, regional vocabulary, and spelling norms of its locale
+  (es-ES, es-MX, es-AR, es-419) survive the edit. Normalizing a
+  draft to another variety is a fidelity failure.
+- **Register restraint.** Academic Spanish hedges with modal and
+  impersonal constructions; certainty stacking reads as machine
+  register. Match the register gate to the genre.
+
+Checker: `check_slop.py <file> --lang es` reports the Spanish
+opener, connector, calque, and rating sets plus connector-opening
+repetition. English lists stay off in that mode.
