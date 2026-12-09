@@ -396,6 +396,32 @@ Banned openers: "Certainly,", "Absolutely,", "Great question!",
 "Moreover,", "Furthermore,", "Additionally,", "Interestingly,",
 "Notably,", "Importantly,", "Indeed,", "As an AI...".
 
+Search-shaped slop: a piece built to be found rather than used.
+The introduction restates the question and the body never quite
+answers it; every subtopic gets the same depth because the piece
+was generated from a heading list, not from knowledge of which
+parts matter; examples stay plausible and unverifiable (unnamed
+companies, unnamed experts, unnamed studies) because specifics can
+be checked; the conclusion repeats the introduction's headings;
+dates, figures, and images disagree with each other or with the
+sources they cite. None of these prove authorship; humans produce
+all of them under deadline. The fix is structural: answer the
+question in the first section, weight depth by importance, name
+the model, price, date, and trade-off, and cut the restating
+summary. Verification is lateral: leave the piece and check what
+independent sources say about its claims, its author, and its
+primary source; a claim whose cited source does not say it fails
+however clean the prose.
+
+Non-English text: the lists above are English measurements and
+apply only to English. For other languages run the transferable
+layers (fidelity, discourse shape, hollow spans, evidence
+boundaries, rating-by-adjective) and use a vocabulary list only
+where one has been measured for that language. Theatrical openers
+and formulaic transitions have per-language surface forms; flag
+the habit, name the evidence in the text, and never import an
+English list by translation.
+
 ## README shape
 
 ```

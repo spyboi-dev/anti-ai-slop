@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Labeled-corpus gate for the deterministic checker.
+
+Runs check_slop.py over evals/corpus and scores it the way a
+detector is scored: recall on labeled slop, false positives on
+labeled clean text, and precision across both. Gates live in
+labels.json. A checker change that drops recall or starts flagging
+clean fixtures fails here before it ships.
+
+Usage: run_corpus.py [--json]
+Exit code: 0 gates pass, 1 a gate failed, 2 usage error.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CORPUS = ROOT / "evals" / "corpus"
+
+
+def check(path):
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check_slop.py"),
+         str(path), "--json"],
+        capture_output=True, text=True)
+    return json.loads(out.stdout)
+
+
+def flagged(report):
+    if report.get("mode") == "ui":
+        return report["finding_count"] > 0
+    strong = (len(report["banned_words"]) + len(report["banned_phrases"])
+              + len(report["artifacts"]) + len(report["chatbot_phrases"]))
+    return strong > 0 or report["slop_density"]["band"] in ("heavy", "saturated")
+
+
+def main():
+    labels = json.loads((CORPUS / "labels.json").read_text())
+    rows = []
+    tp = fp = fn = tn = 0
+    max_clean_density = 0.0
+    for case in labels["cases"]:
+        report = check(CORPUS / case["file"])
+        hit = flagged(report)
+        density = (report.get("slop_density", {}).get("per_1000")
+                   if case["mode"] == "text" else None)
+        if case["label"] == "slop" and hit:
+            tp += 1
+        elif case["label"] == "slop":
+            fn += 1
+        elif hit:
+            fp += 1
+        else:
+            tn += 1
+        if case["label"] == "clean" and density is not None:
+            max_clean_density = max(max_clean_density, density)
+        rows.append({"file": case["file"], "label": case["label"],
+                     "flagged": hit, "density": density})
+    recall = tp / (tp + fn) if tp + fn else 1.0
+    precision = tp / (tp + fp) if tp + fp else 1.0
+    gates = labels["gates"]
+    passed = (recall >= gates["min_recall"]
+              and fp <= gates["max_false_positives"]
+              and max_clean_density <= gates["max_clean_density_per_1000"])
+    result = {"rows": rows, "recall": round(recall, 3),
+              "precision": round(precision, 3),
+              "false_positives": fp, "true_negatives": tn,
+              "max_clean_density_per_1000": max_clean_density,
+              "gates": gates, "passed": passed}
+    if "--json" in sys.argv:
+        print(json.dumps(result, indent=2))
+    else:
+        for r in rows:
+            print(f"{r['file']}: label={r['label']} flagged={r['flagged']}"
+                  + (f" density={r['density']}" if r["density"] is not None else ""))
+        print(f"recall {result['recall']}  precision {result['precision']}  "
+              f"false positives {fp}  max clean density {max_clean_density}")
+        print("gates: PASS" if passed else "gates: FAIL")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

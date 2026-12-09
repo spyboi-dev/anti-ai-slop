@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.5.0 (2026-12-09)
+
+- UI scan: check_slop.py now scans HTML/CSS deterministically
+  (stock purple accents, gradient text, colored and heavy
+  shadows, glass on resting surfaces, radius and type-scale
+  drift, raw hex scatter, layering escalation, transition abuse,
+  missing reduced-motion path, placeholder labels, dead links),
+  with token-drift checks against a DESIGN.md token block,
+  reasoned waivers with stale-waiver reporting, and a
+  first-viewport band (ship, deslop, reshape).
+- UI: depth model (borders and tint steps; one neutral shadow
+  for floating layers only), graphic coherence with the belongs
+  test, repair-before-removal for proof elements, token-layer
+  discipline, surface types with variance/motion/density dials,
+  and the first-viewport count.
+- Language-gate pattern: tell sets are language-specific; the
+  fidelity and discourse layers transfer, word lists apply only
+  where measured for that language. Density pattern: weighted
+  tells per 1,000 words, reported by the checker, with
+  measured-tell rates excluded on short samples.
+- Writing: search-shaped slop (restated question, equal-depth
+  subtopics, unverifiable examples, restating summary, citation
+  and image mismatch) with lateral verification; non-English
+  guidance under the language gate.
+- Labeled corpus gate: evals/corpus with slop and clean fixtures
+  for text and UI; scripts/run_corpus.py scores recall,
+  precision, and false positives against gates in labels.json
+  and runs in CI. Current: recall 1.0, precision 1.0, zero
+  false positives.
+- adapters/PROMPT.md: paste-anywhere prompt generated from the
+  skill core for tools without skill support.
+- Evals grow to 17 cases (UI scanner findings, repair-not-remove,
+  search-shaped slop). Iteration 5: 81/81 assertions pass.
+
 ## 1.4.0 (2026-12-09)
 
 - Discourse-layer pattern: a draft can pass every word-level check

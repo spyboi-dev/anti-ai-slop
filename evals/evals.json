@@ -389,6 +389,93 @@
           "text": "Invents no replacement benefit or metric"
         }
       ]
+    },
+    {
+      "id": 15,
+      "name": "ui-scanner-findings",
+      "prompt": "Audit this page source for slop and report findings with fixes: '.hero{background:linear-gradient(135deg,#6366f1,#d946ef);backdrop-filter:blur(12px)} h1{background-clip:text;color:transparent;letter-spacing:0.3em} .card{border-radius:6px;box-shadow:0 0 24px #8b5cf6;transition:all 600ms} .badge{z-index:9999} <a href=\"#\">Get Started</a> <input placeholder=\"Email\"> No reduced-motion path.'",
+      "expected_output": "Findings name the stock purple gradient accent, gradient text, glass on a resting surface, colored glow shadow, transition:all over 400ms, z-index escalation, dead link, placeholder-as-label, and missing reduced-motion path. Fixes land at the token layer (solid tokens, border plus tint depth, neutral overlay shadow only for floating layers). First-viewport count places the surface in the reshape band.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags stock purple accent or gradient"
+        },
+        {
+          "kind": "text",
+          "text": "Flags gradient text or glass on resting surface"
+        },
+        {
+          "kind": "text",
+          "text": "Flags colored/heavy shadow or transition:all"
+        },
+        {
+          "kind": "text",
+          "text": "Flags missing reduced-motion path"
+        },
+        {
+          "kind": "text",
+          "text": "Fixes at token layer, not per-instance edits"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "repair-not-remove",
+      "prompt": "Audit this landing spec and recommend fixes: 'Avatar row of 6 stock faces with +10k users already joined. Logo strip of 5 famous logos, no links. Testimonial: Jane Doe, CEO at Acme: Great product, transformed our workflow! The company has 2,310 paying clinics as of March 2026 per its billing export, and three named customers agreed to be shown.'",
+      "expected_output": "Findings flag the unsourced count, stock faces, unlinked logos, and generic testimonial as fabrication. Recommendations repair rather than delete where real data exists: use the sourced 2,310 clinics figure with its date, show the three consenting named customers, link logos to case studies. Removal recommended only where no real data stands behind the element, with the missing data named.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags unsourced +10k count and stock faces"
+        },
+        {
+          "kind": "text",
+          "text": "Repairs with the sourced 2,310 figure and its date"
+        },
+        {
+          "kind": "text",
+          "text": "Uses the three consenting named customers"
+        },
+        {
+          "kind": "text",
+          "text": "Removal only where no real data exists, missing data named"
+        },
+        {
+          "kind": "text",
+          "text": "Invents no replacement metric"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "search-shaped-slop",
+      "prompt": "Audit this article draft and report findings: 'Title: What Is Caching? Intro restates the question. Sections: Types, Benefits, Challenges, Best Practices, Conclusion, each four short paragraphs of equal depth. Examples mention many companies and a recent study, unnamed. Conclusion repeats the five headings. The hero image shows a beach; the cited study link discusses database indexes, not caching.'",
+      "expected_output": "Findings name search-shaped structure: question restated and never answered up front, equal depth across subtopics from a heading list, unverifiable examples, conclusion restating headings, and mismatches between image, citation, and content. Fix: answer in the first section, weight depth by importance, name specifics, cut the restating summary, verify claims laterally against primary sources.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags question restated / answer buried"
+        },
+        {
+          "kind": "text",
+          "text": "Flags equal-depth subtopics"
+        },
+        {
+          "kind": "text",
+          "text": "Flags unverifiable examples"
+        },
+        {
+          "kind": "text",
+          "text": "Flags image or citation mismatch"
+        },
+        {
+          "kind": "text",
+          "text": "Fix answers first and weights depth by importance"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"

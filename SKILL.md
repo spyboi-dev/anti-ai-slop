@@ -162,6 +162,26 @@ is cut, and the report says it was cut. Colour added to sound human
 is invented material under the fidelity pattern, whatever its
 intent.
 
+**Language-gate pattern.** Tell sets are language-specific. The
+fidelity, discourse, evidence-boundary, and hollow-span layers
+transfer across languages; vocabulary and phrase lists do not. A
+list measured on English text says nothing about Spanish or
+Chinese text, where the same habits wear different words:
+theatrical openers, rating adjectives, and formulaic transitions
+exist in every language models write, but their surface forms and
+rates must be measured in that language before they flag. Apply
+the transferable layers everywhere; apply a word list only where
+a measured list for that language exists, and say which list was
+used. Translating an English banned list word for word produces
+false positives on ordinary words and misses the actual tells.
+
+**Density pattern.** Tell counts compare across lengths only as
+density: weighted tells per 1,000 words, high-signal sets weighing
+more than cluster-only sets. A long piece with eight tells can be
+cleaner than a short piece with three. Judge the band, not the raw
+count, and report density alongside any count so revisions of
+different lengths stay comparable.
+
 ## Common sense tests
 
 - **Reader model.** Assume a competent reader. Anything they derive
@@ -217,7 +237,14 @@ verdict bands where they apply.
    nominalization density), evaluative-rating phrases, cadence-band
    statistics (share of sentences in the uniform length band,
    longest band run, sentence-start diversity, colon and semicolon
-   density), and rhythm statistics. Mask exempt spans with `--ignore-code` and
+   density), rhythm statistics, and slop density (weighted tells
+   per 1,000 words). For HTML/CSS artifacts run the UI scan:
+   `python3 scripts/check_slop.py <file.html>` checks stock
+   accents, gradient text, colored and heavy shadows, glass on
+   resting surfaces, radius and type-scale drift, raw hex scatter,
+   layering escalation, and motion without a reduced-motion path;
+   pass `--design-md` to flag token drift against the project's
+   token block. Mask exempt spans with `--ignore-code` and
    `--ignore-quotes` where they exist. Treat its output as evidence,
    not verdict: judge clusters, not single hits. A clean checker
    result settles the sentence layer only; the discourse pass in

@@ -19,6 +19,8 @@ The checker also runs on its own:
 python3 scripts/check_slop.py <file>
 ```
 
+Point it at an HTML or CSS file and it runs the UI scan instead.
+
 It reports banned vocabulary, machine artifacts, and rhythm
 statistics. The skill scores each artifact out of 50 and revises
 anything below 35.

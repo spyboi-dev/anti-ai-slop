@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Deterministic slop checker for text artifacts.
+"""Deterministic slop checker for text and UI artifacts.
 
-Reports banned vocabulary, banned phrases, banned openers, em dash
-density, exclamation density, and sentence-rhythm statistics. Output is
-evidence for the anti-ai-slop skill's cluster judgment, not a verdict.
+Text mode reports banned vocabulary, banned phrases, banned openers,
+em dash density, exclamation density, sentence-rhythm statistics, and
+slop density (weighted tells per 1,000 words, so texts of different
+lengths compare). UI mode scans HTML/CSS for deterministically
+checkable surface tells: stock accents, gradient text, colored and
+heavy shadows, glass on resting surfaces, radius and font-size
+drift, raw hex scatter, layering escalation, motion without a
+reduced-motion path, and token drift against a DESIGN.md token
+block when one is supplied. Output is evidence for the
+anti-ai-slop skill's cluster judgment, not a verdict.
 
 Usage: check_slop.py <file> [--json] [--ignore-code] [--ignore-quotes]
+       check_slop.py <file.html|file.css> [--ui] [--design-md DESIGN.md]
 Exit code: 0 clean-ish, 1 hits found, 2 usage error.
 """
 
@@ -372,6 +380,145 @@ def frontmatter(text):
     return {"present": True, "valid": not issues, "issues": issues}
 
 
+def slop_density(report, words):
+    """Weighted tells per 1,000 words.
+
+    Raw counts punish long texts and flatter short ones. Density
+    compares across lengths: high-signal sets (banned words,
+    phrases, artifacts) weigh double, cluster-only sets weigh one.
+    """
+    if not words:
+        return {"per_1000": 0, "band": "no words"}
+    strong = (len(report["banned_words"]) + len(report["banned_phrases"])
+              + len(report["artifacts"]) + len(report["chatbot_phrases"])
+              + len(report["copula_phrases"]))
+    cluster = (len(report["dialect_words"]) + len(report["abstract_metaphors"])
+               + len(report["importance_phrases"])
+               + len(report["evaluative_phrases"])
+               + len(report["closer_phrases"]))
+    short = words < 300
+    if not short:
+        # Measured-tell rates need length to mean anything; on short
+        # samples one list of three swings the density by double
+        # digits, so they stay out of the weighted figure.
+        cluster += (report["measured_tells"]["rather_than"]
+                    + report["measured_tells"]["lists_of_three"])
+    density = round((strong * 2 + cluster) * 1000 / words, 2)
+    band = ("clean" if density < 2 else "light" if density < 6
+            else "heavy" if density < 14 else "saturated")
+    return {"per_1000": density, "band": band,
+            "strong_tells": strong, "cluster_tells": cluster,
+            "short_sample": short}
+
+
+STOCK_ACCENTS = [
+    "#6366f1", "#818cf8", "#4f46e5", "#8b5cf6", "#a78bfa", "#7c3aed",
+    "#a855f7", "#9333ea", "#d946ef", "#ec4899", "#06b6d4",
+    "indigo-500", "violet-500", "purple-500", "fuchsia-500",
+]
+
+UI_CHECKS = [
+    (r"background-clip:\s*text|text-transparent[^}]*bg-gradient",
+     "gradient headline text"),
+    (r"box-shadow:[^;}]*(#[0-9a-f]{3,8}|rgba?\([^)]*\)|oklch\([^)]*\))",
+     "shadow (check: colored or on a resting surface)"),
+    (r"backdrop-filter:\s*blur", "glass blur (check: resting surface)"),
+    (r"z-index:\s*(999|9999|10000)\b", "layering escalation (z-index 999+)"),
+    (r"transition:\s*all\b", "transition: all"),
+    (r"transition:[^;}]*(?:[5-9]\d\d|\d{4,})ms", "UI transition over 400ms"),
+    (r"border-left:\s*[3-9]px", "colored side-stripe callout"),
+    (r"href=\"#\"", "link to # (unfinished navigation)"),
+    (r"placeholder=\"[^\"]*\"(?![^>]*<label)", "placeholder (check: used as label)"),
+    (r"(?:✨|⚡|🚀|✅|🔥|💡)", "emoji used as iconography"),
+    (r"shadow-(?:2xl|indigo|violet|purple|fuchsia)", "heavy or colored utility shadow"),
+    (r"bg-gradient-to-[a-z]+\s+from-(?:indigo|violet|purple|fuchsia)",
+     "stock purple gradient"),
+    (r"animate-(?:bounce|pulse|ping)\b", "idle loop animation (check: real state)"),
+    (r"tracking-\[0\.\d+em\]|letter-spacing:\s*0\.[2-9]\d*em",
+     "tracked-out micro label"),
+]
+
+
+def ui_scan(text, design_md_text=None):
+    """Deterministic surface checks over HTML/CSS source.
+
+    Counts are cluster evidence: one tell with a product reason
+    stands, three or more on one screen read as unreviewed output.
+    Waivers use /* anti-slop-disable <rule>: reason */ on the same
+    or previous line; stale waivers are reported.
+    """
+    findings = []
+    lines = text.splitlines()
+    waivers = []
+    for i, ln in enumerate(lines):
+        for m in re.finditer(r"anti-slop-disable(?:-file)?\s+([a-z0-9-]+)", ln):
+            waivers.append({"rule": m.group(1), "line": i + 1, "used": False})
+    file_waived = {w["rule"] for w in waivers
+                   if "anti-slop-disable-file" in lines[w["line"] - 1]}
+
+    def waived(rule, line_no):
+        if rule in file_waived:
+            for w in waivers:
+                if w["rule"] == rule:
+                    w["used"] = True
+            return True
+        for w in waivers:
+            if w["rule"] == rule and abs(w["line"] - line_no) <= 1:
+                w["used"] = True
+                return True
+        return False
+
+    low = text.lower()
+    for accent in STOCK_ACCENTS:
+        for m in re.finditer(re.escape(accent), low):
+            line = low.count("\n", 0, m.start()) + 1
+            if not waived("stock-accent", line):
+                findings.append({"rule": "stock-accent", "line": line,
+                                 "evidence": accent})
+    for pat, label in UI_CHECKS:
+        rule = label.split(" (")[0].replace(" ", "-").lower()
+        for m in re.finditer(pat, text, re.I):
+            line = text.count("\n", 0, m.start()) + 1
+            if not waived(rule, line):
+                findings.append({"rule": rule, "line": line,
+                                 "evidence": m.group(0)[:60], "label": label})
+    radii = sorted(set(re.findall(r"border-radius:\s*([0-9.]+(?:px|rem))", text)))
+    sizes = sorted(set(re.findall(r"font-size:\s*([0-9.]+(?:px|rem))", text)))
+    hexes = sorted(set(re.findall(r"#[0-9a-fA-F]{6}\b", text)))
+    families = sorted(set(re.findall(r"font-family:\s*([^;}\n]+)", text)))
+    stats = {
+        "distinct_radii": len(radii), "radii": radii[:12],
+        "distinct_font_sizes": len(sizes), "font_sizes": sizes[:12],
+        "raw_hex_values": len(hexes),
+        "font_families": len(families),
+        "has_reduced_motion": "prefers-reduced-motion" in text,
+        "has_focus_visible": ":focus-visible" in text or "focus:" in text,
+        "animations": len(re.findall(r"@keyframes|animation:", text)),
+    }
+    if stats["distinct_radii"] > 4:
+        findings.append({"rule": "radius-drift", "line": 0,
+                         "evidence": f"{len(radii)} distinct radii"})
+    if stats["distinct_font_sizes"] > 7:
+        findings.append({"rule": "type-scale-drift", "line": 0,
+                         "evidence": f"{len(sizes)} distinct font sizes"})
+    if stats["animations"] and not stats["has_reduced_motion"]:
+        findings.append({"rule": "no-reduced-motion", "line": 0,
+                         "evidence": "animation present, no reduced-motion path"})
+    if design_md_text:
+        block = re.search(r"design-tokens(.*?)```", design_md_text, re.S)
+        if block:
+            allowed = set(h.lower() for h in
+                          re.findall(r"#[0-9a-fA-F]{6}\b", block.group(1)))
+            drift = [h for h in hexes if h.lower() not in allowed]
+            stats["token_drift_hexes"] = drift[:20]
+            if drift:
+                findings.append({"rule": "token-drift", "line": 0,
+                                 "evidence": f"{len(drift)} hex values outside the token block"})
+    stale = [w for w in waivers if not w["used"]]
+    return {"findings": findings, "stats": stats, "stale_waivers": stale,
+            "finding_count": len(findings)}
+
+
 def mask_spans(text, ignore_code, ignore_quotes):
     if ignore_code:
         text = re.sub(r"```.*?```", "", text, flags=re.S)
@@ -389,6 +536,27 @@ def main():
     as_json = "--json" in sys.argv
     with open(path, encoding="utf-8", errors="replace") as f:
         raw = f.read()
+    if "--ui" in sys.argv or path.lower().endswith((".html", ".htm", ".css")):
+        design_text = None
+        if "--design-md" in sys.argv:
+            with open(sys.argv[sys.argv.index("--design-md") + 1],
+                      encoding="utf-8", errors="replace") as f:
+                design_text = f.read()
+        ui = ui_scan(raw, design_text)
+        report = {"file": path, "mode": "ui", **ui}
+        if as_json:
+            print(json.dumps(report, indent=2))
+        else:
+            print(f"{path}: UI scan, {ui['finding_count']} findings")
+            for h in ui["findings"]:
+                print(f"  line {h['line']}: {h['rule']}: {h['evidence']}")
+            print(f"stats: {ui['stats']}")
+            if ui["stale_waivers"]:
+                print(f"stale waivers: {ui['stale_waivers']}")
+            band = ("ship" if ui["finding_count"] <= 1
+                    else "deslop" if ui["finding_count"] <= 3 else "reshape")
+            print(f"first-viewport band: {band} (0-1 ship, 2-3 deslop, 4+ reshape)")
+        return 1 if ui["finding_count"] else 0
     text = mask_spans(raw, "--ignore-code" in sys.argv, "--ignore-quotes" in sys.argv)
 
     words = len(text.split())
@@ -443,6 +611,8 @@ def main():
         "bullet_ratio": round(bullets / len(lines), 2) if lines else 0,
     }
 
+    report["slop_density"] = slop_density(report, words)
+
     total_hits = (
         len(report["banned_words"]) + len(report["banned_phrases"])
         + len(report["banned_openers"]) + len(report["artifacts"])
@@ -489,6 +659,8 @@ def main():
             print(f"frontmatter: {report['frontmatter']}")
         if report["short_sample"]:
             print("short sample: under 40 words, too little signal to score")
+        d = report["slop_density"]
+        print(f"slop density: {d['per_1000']} weighted tells per 1,000 words ({d['band']})")
         print(f"\ntotal banned hits: {total_hits}")
     return 1 if total_hits else 0
 

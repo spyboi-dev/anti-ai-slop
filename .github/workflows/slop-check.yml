@@ -19,5 +19,7 @@ jobs:
           python3 scripts/check_slop.py SKILL.md
       - name: Eval fixtures parse
         run: |
-          python3 -c "import json; d=json.load(open('evals/evals.json')); assert len(d['evals']) >= 14; print(len(d['evals']), 'eval cases')"
+          python3 -c "import json; d=json.load(open('evals/evals.json')); assert len(d['evals']) >= 17; print(len(d['evals']), 'eval cases')"
           python3 -c "import json; d=json.load(open('evals/trigger_queries.json')); print(len(d['should_trigger']), 'should-trigger,', len(d['should_not_trigger']), 'should-not')"
+      - name: Corpus gates
+        run: python3 scripts/run_corpus.py

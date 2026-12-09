@@ -18,6 +18,17 @@ or waived with a stated product reason.
 Replacement: a deliberate palette with one accent, neutral backgrounds,
 solid surfaces with real borders, color defined as tokens.
 
+Depth model: resting surfaces are flat. Depth comes from 1px borders
+and two or three surface tint steps. One neutral shadow token serves
+layers that genuinely float (menus, popovers, dialogs, toasts, drag
+previews); resting cards, buttons, inputs, and images cast none. No
+shadow is colored: shadows are blocked light, and light is not
+purple. Glass blur belongs to modal scrims and native floating
+chrome, never to resting content cards, whose contrast would depend
+on whatever scrolls behind them. Data encodings (heatmap scales,
+chart ramps, map legends) and neutral photo scrims are information,
+not decoration, and stand.
+
 ## Typography tells
 
 - A single default sans for display and body alike, chosen by inertia.
@@ -61,6 +72,19 @@ structure produces a styled template.
 Replacement: custom icons, real product imagery, or typography carrying
 the section without icons.
 
+Graphic coherence: every icon, glyph, divider, marker, and spot
+illustration on a surface speaks one graphic language: one icon
+family at one stroke weight, three icon sizes, colors through
+currentColor so icons follow the theme, motifs derived from the
+product's own materials. Two icon libraries side by side, drifting
+stroke weights, hardcoded hex inside icon SVGs, and stock
+illustration packs are assembled-from-sources tells. The belongs
+test: name the token, motif, or rule in the project's design record
+that licenses each graphic; a graphic the record cannot name does
+not ship. Generated imagery with garbled lettering or a style
+unlike the rest of the product fails the same test; lettering
+belongs in live text, not baked into art.
+
 ## Fabrication tells (blocking, no waiver by taste)
 
 - Fake metrics, testimonials, logos, or user counts.
@@ -69,7 +93,20 @@ the section without icons.
   invented series.
 
 Replacement: real data, or honest placeholders labeled as such. A
-visible placeholder beats an invented specific.
+visible placeholder beats an invented specific. Never replace a
+removed fake with a new fake: deleting an invented user count is
+the fix; inventing a smaller one is the same defect.
+
+Repair before removal: a proof element (badge, avatar row, logo
+strip, testimonial, metric) is not slop by nature. It reads as slop
+when it is untrue, meaningless, or badly made. Recommend the repair
+that makes it true (sourced figure with a date, named customer with
+permission, quote saying something specific), meaningful (it answers
+a question the reader has at that spot), and crafted (built from the
+page's own type and color system). Recommend removal only when no
+real data stands behind it, name the real thing to supply, and
+leave a visible content placeholder in the slot. Deleting real
+proof to silence a finding destroys information the page needs.
 
 ## Microcopy tells
 
@@ -133,10 +170,62 @@ polished. At least one structural, typographic, or color decision
 must be traceable to this product's content or audience, stated in
 one line. Polish on an average structure is still slop.
 
+## Token-layer discipline
+
+Fix at the token or component layer, not per instance: delete the
+glow token instead of editing every shadow line. Drift is the tell
+that components were styled in isolation: more than four corner
+radii, more than seven font sizes, raw hex values scattered through
+components, off-scale spacing values, layering escalation instead
+of a named z-scale, buttons of different heights in one row. Three
+radius tokens plus none and full, one control height, semantic
+color tokens, and a spacing scale cover a surface; anything outside
+the token set is a finding. Where the project keeps a design record
+with a machine-readable token block, values outside the block are
+token drift; where code tokens and the record disagree, report the
+disagreement and which side should change instead of silently
+restyling. Existing tokens and the project record outrank this
+reference on conflict; a catalog match never authorizes replacing
+confirmed brand tokens.
+
+## Surface types and dials
+
+Name what the visitor is on this page to do, then set three dials
+with observable levels and state them: variance (how far the
+composition departs from the template), motion (how much moves),
+density (content per screen). Persuade surfaces (landing, pricing)
+state the offer and show the primary action in working form in the
+first viewport, proof real. Operate surfaces (dashboards, settings,
+editors) open directly into the work; familiar patterns win and
+personality lives in empty states and microcopy. Read surfaces
+(docs, changelogs) put measure, hierarchy, and navigation first and
+carry no full-viewport hero. Showcase surfaces let the work lead.
+A marketing hero on an operate or read surface is the wrong type
+wearing the wrong dials. Change one dial at a time when iterating
+and say which and why; a reviewer checks the output against the
+stated dials, so a dial with no observable effect is decoration.
+
+## First-viewport count
+
+Before calling a surface done, count on the first viewport: a
+gradient, glow, glass panel, or blurred blob; a stock purple accent
+with no brand reason; a pill or eyebrow above the main heading; a
+split hero with a stat strip; any unsourced number, rating, logo,
+or testimonial; shadows on resting cards; a graphic the design
+record cannot name; filler copy; motion the user did not trigger;
+more than three radii or five font sizes. Zero or one: ship. Two or
+three: deslop pass. Four or more: the structure itself is the
+template; reshape before styling. Then run the deterministic UI
+scan (`check_slop.py` on the HTML/CSS) for the mechanical pass.
+
 ## Gate
 
 Run this list after any generated surface. Each tell found is reported
 with its visible symptom and the corrective replacement. Purpose beats
 taste: a tell with a product reason (a status dot, a three-column
 comparison the content genuinely has) stands when the reason is stated.
-Fabrication tells never stand.
+Fabrication tells never stand. A pinned brand decision (a violet
+primary, a committed hard-shadow style) stands through a waiver
+naming the rule and the reason at the line or file it covers;
+waivers are checked for staleness, and a waiver whose tell is gone
+is removed, because a stale waiver hides the next real finding.
