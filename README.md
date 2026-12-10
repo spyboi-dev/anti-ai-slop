@@ -25,13 +25,10 @@ Without an agent, run the checker directly:
 python3 scripts/check_slop.py <file>
 ```
 
-Text files get vocabulary, artifact, rhythm, distributional,
-variance-gap, academic evidence-binding, and cross-language
-habit checks, in English, Spanish, or Chinese,
-plus voice-profile and rewrite-delta reports when a sample or
-source is supplied. HTML and CSS files get the UI scan, with
-computed contrast ratios, layout-animation, heading-order,
-and dark-pattern checks. `check_slop.py --export-rules` emits
+Text files get pattern and measurement checks in English,
+Spanish, or Chinese, plus voice-profile and rewrite-delta
+reports when a sample or source is supplied. HTML and CSS
+files get the UI scan. `check_slop.py --export-rules` emits
 the rule pack as JSON for other tools, and
 `scripts/render_check.py` checks a browser's computed styles at
 each shipped width.

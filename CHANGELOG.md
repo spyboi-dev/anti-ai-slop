@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.1 (2026-12-11)
+
+- README Use section trimmed: check-type catalog replaced with
+  the two check categories; rule-pack version constant synced
+  to the release.
+
 ## 1.11.0 (2026-12-11)
 
 - Variance-gap pattern: model text can match human means

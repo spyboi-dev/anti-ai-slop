@@ -1092,7 +1092,7 @@ def export_rules():
     """
     pack = {
         "schema": "anti-ai-slop-rules/1",
-        "version": "1.10.0",
+        "version": "1.11.1",
         "per_model_weights": {
             "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
             "rather_than_contrast": {"pooled_ratio": 4.26, "held_in": "every model measured (seven 2026 models)", "weight": "high"},
