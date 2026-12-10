@@ -621,9 +621,9 @@ to conversation.
 Applies under the language gate. The fidelity, discourse, hollow-
 span, and cluster layers transfer unchanged. The surface sets
 below are the Spanish forms of the same habits, reported
-convergently across Spanish editing sources; rates are not yet
-frequency-measured against a human baseline, so judge clusters
-and never flag a single word.
+convergently across Spanish editing sources, with rating
+rates frequency-measured in the 2026 seven-language matched
+corpus; judge clusters and never flag a single word.
 
 - **Stock openers and closers.** Sweeping era frames, importance
   announcements, and formulaic summaries that arrive before or
