@@ -353,6 +353,17 @@ out of scope here; slop fails at human utility, not correctness.
   change little; the gain concentrates where the model is
   weakest, so cleanup effort follows measured delta, not a
   uniform schedule.
+- **Issue survival.** Introduced defects outlive the diff
+  that introduced them: in 302,600 verified AI-authored
+  commits across 6,299 repositories, 484,366 issues were
+  introduced and 22.7% still stood at the latest revision
+  (Liu et al., 2026); code smells were 89.3% of the total.
+  A cleanup claim therefore tracks introduced issues to
+  closure, not only delta metrics: re-scan after the fix,
+  report issues introduced, issues closed, and issues
+  surviving, and treat a surviving introduced issue as
+  open slop debt with an owner. Volume down with survival
+  up is churn, not cleanup.
 - **Functional-utility masking.** Pass rates stay in a narrow
   band while slop deltas vary widely, so a green suite never
   certifies the artifact. The review reads the delta metrics

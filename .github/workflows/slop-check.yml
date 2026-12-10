@@ -23,3 +23,32 @@ jobs:
           python3 -c "import json; d=json.load(open('evals/trigger_queries.json')); print(len(d['should_trigger']), 'should-trigger,', len(d['should_not_trigger']), 'should-not')"
       - name: Corpus gates
         run: python3 scripts/run_corpus.py
+
+  rendered:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright Chromium
+        run: |
+          npm init -y >/dev/null
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Live dump producer on clean fixture
+        run: |
+          node scripts/dump_styles.mjs "file://$PWD/evals/corpus/clean-dark-01.html" > /tmp/dump.json
+          python3 scripts/render_check.py /tmp/dump.json
+      - name: Rule pack freshness
+        run: |
+          python3 scripts/check_slop.py --export-rules > /tmp/rules.json
+          python3 - <<'PYEOF'
+          import json
+          new=json.load(open('/tmp/rules.json')); old=json.load(open('rules/slop-rules.json'))
+          assert new==old, 'rule pack stale: regenerate rules/slop-rules.json'
+          print('rule pack current')
+          PYEOF

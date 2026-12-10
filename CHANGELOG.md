@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.11.0 (2026-12-11)
+
+- Variance-gap pattern: model text can match human means
+  while missing human spread (40-metric forensic
+  benchmarking, 2026: lexical metrics converge while
+  structural and punctuation gaps widen). Audits report
+  spread beside every mean; the checker computes length
+  IQR and a variance_gap verdict (mean in band, cov under
+  0.35, IQR at most 6).
+- Claim-evidence pattern and an academic register section
+  in writing.md: assertive claims bind to citation, figure,
+  dataset, or method in the same passage; significance
+  openers cut; venue calibration against the author's
+  accepted work; citation integrity; grant aims bind to
+  feasibility facts with first-page primacy; editing never
+  removes a disclosure. check_slop.py reports academic
+  statistics: citation density, evidence-gap candidates
+  (assertive claims with no citation or number in the
+  sentence), significance openers.
+- Code gains issue survival: introduced issues tracked to
+  closure, not only delta metrics (302,600 AI-authored
+  commits: 22.7% of introduced issues still present at the
+  latest revision). Cleanup reports introduced, closed,
+  and surviving counts.
+- UI scan gains layout-property animation, heading-order
+  skips, div-built modals, and confirmshaming opt-outs,
+  with matching patterns in ui.md.
+- Rule pack gains per_model_weights: measured ratios with
+  the model families each held in, reversed and model-split
+  tells named, refresh rule stated. CI gains a rendered
+  job: Playwright Chromium runs the dump producer live on
+  a fixture and render_check.py gates the result, plus a
+  rule-pack freshness check.
+- Corpus grows to 21 fixtures (academic slop and clean
+  pair, dark-pattern UI pair); gates hold at recall 1.0,
+  precision 1.0, zero false positives. Evals grow to 41
+  cases (academic claim-evidence, variance gap, issue
+  survival, dark-pattern UI). Iteration 11: 184/184
+  assertions pass, new-case assertions 15/15 (self-graded
+  under the self-scorer pattern). Trigger queries: 34
+  should, 11 should-not.
+
 ## 1.10.0 (2026-12-10)
 
 - Chinese rates are now frequency-measured: the 2026 open

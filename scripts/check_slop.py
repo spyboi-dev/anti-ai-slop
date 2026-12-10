@@ -442,10 +442,21 @@ def distributional(text):
         proper += sum(1 for t in toks[1:] if re.match(r"[A-Z][a-z]+", t.strip(".,;:!?()\"'")))
     per1000 = lambda c: round(c * 1000 / n, 2) if n else 0
     ttr = round(len({w.lower() for w in words_list}) / n, 3) if n >= 100 else None
+    srt = sorted(lengths)
+    def _q(frac):
+        return srt[min(len(srt) - 1, max(0, int(frac * len(srt))))]
+    iqr = _q(0.75) - _q(0.25)
+    # Variance gap: means in the human band with collapsed
+    # spread. Glass-box forensic benchmarking (2026) finds
+    # models match human means while missing human
+    # variability; spread, not the average, is the evidence.
+    variance_gap = bool(12 <= mean <= 28 and cov < 0.35 and iqr <= 6)
     return {
         "sentences": len(lengths),
         "commas_per_sentence": round(text.count(",") / len(lengths), 2),
         "length_cov": round(cov, 2),
+        "length_iqr": iqr,
+        "variance_gap": variance_gap,
         "short_sentence_share": short_share,
         "long_sentence_share": long_share,
         "mid_band_share": mid_share,
@@ -678,6 +689,10 @@ UI_CHECKS = [
     (r"outline:\s*(?:none|0)\b(?!.*:focus)", "focus outline removed (check: replacement)"),
     (r"(?:height|min-height):\s*100vh\b|\bh-screen\b", "full viewport height 100vh (check: dvh)"),
     (r"<button[^>]*>\s*(?:<svg|✨|⚡|🚀|✅|🔥|💡)[^<]*</button>", "icon-only control (check: accessible name)"),
+    (r"transition:[^;}]*\b(?:left|top|width|height|margin|padding)\b|@keyframes[^}]*\b(?:left|top|width|height)\s*:",
+     "layout-property animation (check: transform/opacity instead)"),
+    (r"(?:no thanks,? i (?:hate|don't want|do not want)|i hate (?:saving|money|discounts)|no,? i (?:prefer to pay|don't like saving))",
+     "confirmshaming opt-out (dark pattern)"),
 ]
 
 
@@ -861,6 +876,18 @@ def ui_scan(text, design_md_text=None):
                 "evidence": f"{p['selector']}: {p['ratio']}:1 under {p['threshold']}:1"
                             + (f"; nearest passing fg {p['nearest_passing_fg']}"
                                if p.get("nearest_passing_fg") else "")})
+    levels = [int(m.group(1)) for m in re.finditer(r"<h([1-6])\b", text, re.I)]
+    skips = sum(1 for a, b in zip(levels, levels[1:]) if b > a + 1)
+    stats["heading_order_skips"] = skips
+    if skips and not waived("heading-order-skip", 0):
+        findings.append({"rule": "heading-order-skip", "line": 0,
+                         "evidence": f"{skips} heading level skip(s) in document order"})
+    for m in re.finditer(r"<div[^>]*(?:class|id)\s*=\s*[\"'][^\"']*\bmodal\b", text, re.I):
+        if "role=" not in m.group(0) and "<dialog" not in text:
+            line = text.count("\n", 0, m.start()) + 1
+            if not waived("div-modal", line):
+                findings.append({"rule": "div-modal", "line": line,
+                                 "evidence": "div-built modal with no dialog element or role (check: native dialog)"})
     stale = [w for w in waivers if not w["used"]]
     return {"findings": findings, "stats": stats, "stale_waivers": stale,
             "contrast_pairs": pairs,
@@ -890,6 +917,52 @@ ES_FILLER = ["muy", "bastante", "realmente", "simplemente", "básicamente"]
 # articles against 7% of human pages. Cluster evidence only.
 ES_MEASURED_RATING = ["clave", "fundamental", "esencial", "crucial",
                       "fundamentales", "esenciales"]
+
+ASSERTIVE_CLAIMS = [
+    "shows that", "demonstrates that", "establishes that",
+    "confirms that", "proves that", "reveals that",
+    "indicates that", "suggests that", "findings show",
+    "results show", "results demonstrate", "we show that",
+    "we demonstrate", "evidence shows",
+]
+
+SIGNIFICANCE_OPENERS = [
+    "attracted increasing attention", "attracted considerable attention",
+    "growing body of literature", "remarkable success",
+    "significant progress has been made", "widely recognized as",
+    "plays an important role", "important area of research",
+    "increasingly important", "has gained significant attention",
+]
+
+def academic_stats(text):
+    """Evidence-binding statistics for scholarly registers.
+
+    Counts citation markers and flags assertive claims whose
+    sentence carries no citation marker and no number: the
+    claim-evidence pattern's deterministic candidate set. A
+    flagged sentence may bind its evidence in a neighbour;
+    the report names candidates, the audit decides.
+    """
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", text) if x.strip()]
+    words = len(re.findall(r"[A-Za-z']+", text))
+    cite = re.compile(r"\[\d+(?:\s*[-,]\s*\d+)*\]|\([A-Z][A-Za-z-]+(?: et al\.)?,?\s+\d{4}\)|\\cite\{")
+    citations = len(cite.findall(text))
+    gaps = []
+    for s in sentences:
+        low = s.lower()
+        if any(a in low for a in ASSERTIVE_CLAIMS) and not cite.search(s) \
+                and not re.search(r"\d", s):
+            gaps.append(s[:100])
+    low_all = text.lower()
+    openers = [o for o in SIGNIFICANCE_OPENERS if o in low_all]
+    return {
+        "citations": citations,
+        "citations_per_1000": round(citations * 1000 / words, 2) if words else 0,
+        "evidence_gap_candidates": gaps[:8],
+        "evidence_gap_count": len(gaps),
+        "significance_openers": openers,
+    }
+
 
 def spanish_report(text):
     paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
@@ -1020,6 +1093,17 @@ def export_rules():
     pack = {
         "schema": "anti-ai-slop-rules/1",
         "version": "1.10.0",
+        "per_model_weights": {
+            "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
+            "rather_than_contrast": {"pooled_ratio": 4.26, "held_in": "every model measured (seven 2026 models)", "weight": "high"},
+            "lists_of_three": {"pooled_ratio": 3.28, "held_in": "every model measured", "weight": "high"},
+            "nominalization_density": {"pooled_ratio": 1.72, "weight": "low, cluster only"},
+            "evaluative_rating": {"pooled_ratio": "highest current rates in 2026 family profiling (matters-because class 146x, dependable class 23x)", "weight": "high"},
+            "em_dash": {"per_model": "collapsed in the newest Claude release (2.92 to 0.015 per 1000 words) while total tells fell about 4%; over-represented only in English in the seven-language corpus", "weight": "model-split, never alone"},
+            "lexical_diversity": {"per_model": "inverted between 2022 and 2026 generations; current models measure more diverse than matched humans", "weight": "reversed, never flag"},
+            "chinese": {"per_model_spread": "up to 47x across five models; pooled rates are tendencies", "weight": "cluster only"},
+            "refresh": "re-profile on each model-family release and at least quarterly",
+        },
         "tell_metadata": {"measured": "2026", "refresh": "re-profile on each model-family release and at least quarterly; a tell list older than its models is expired evidence", "chinese": "frequency-measured 2026, 629-article corpus, five models; per-model spread up to 47x", "spanish": "frequency-measured 2026, seven-language matched corpus", "english": "matched-human measurement 2026, per model and era"},
         "weights": {"strong": 2, "cluster": 1},
         "thresholds": {"contrast_body": 4.5, "contrast_large": 3.0,
@@ -1122,6 +1206,7 @@ def main():
         "closer_phrases": find_hits(text, CLOSER_PHRASES, word_boundary=False),
         "cadence": cadence(text),
         "distributional": distributional(text),
+        "academic": academic_stats(text),
         "measured_tells": measured_tells(text),
         "cross_language": cross_language(text),
         "artifacts": artifacts(text),
@@ -1251,6 +1336,7 @@ def main():
         print(f"cross-language habits: {report['cross_language']}")
         print(f"cadence: {report['cadence']}")
         print(f"distributional: {report['distributional']}")
+        print(f"academic: {report['academic']}")
         if "voice_profile" in report:
             vp = report["voice_profile"]
             print(f"voice profile: sample {vp['sample_words']} words, "

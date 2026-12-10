@@ -95,6 +95,26 @@
       "label": "clean",
       "mode": "text",
       "lang": "zh"
+    },
+    {
+      "file": "slop-academic-01.txt",
+      "label": "slop",
+      "mode": "text"
+    },
+    {
+      "file": "clean-academic-01.txt",
+      "label": "clean",
+      "mode": "text"
+    },
+    {
+      "file": "slop-dark-01.html",
+      "label": "slop",
+      "mode": "ui"
+    },
+    {
+      "file": "clean-dark-01.html",
+      "label": "clean",
+      "mode": "ui"
     }
   ]
 }

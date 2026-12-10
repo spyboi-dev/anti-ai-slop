@@ -148,7 +148,24 @@ writing reference governs the rest.
   path.
 - Dark patterns: disguised ads, forced continuity, obstructed
   cancellation, hidden costs, scarcity without a real limit, consent
-  harder to refuse than accept.
+  harder to refuse than accept, and confirmshaming: opt-out
+  copy that guilts the refusal instead of naming it. The
+  decline control states the decline plainly.
+- Layout-property animation: transitions or keyframes on
+  left, top, width, height, margin, or padding animate layout
+  every frame and read as generated motion. Animate transform
+  and opacity; a layout property moves only when the layout
+  itself is the state change, stated in the finding.
+- Heading-order skips: heading levels that jump (h1 to h3)
+  break the document outline screen readers navigate.
+  Hierarchy follows content weight at every level, and the
+  checker flags the skip in source.
+- Div-built modals: a modal assembled from generic elements
+  where the native dialog element or a headless primitive
+  fits skips focus trapping, Escape handling, and the
+  accessibility tree. Use the native element or the
+  primitive; a hand-rolled modal carries the burden of
+  proving each behaviour the platform gives free.
 - Deceptive controls: destructive actions without confirmation or
   recovery, ambiguous permission requests, controls implying
   functionality that does not exist.

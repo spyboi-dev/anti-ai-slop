@@ -750,6 +750,57 @@ reversed tells named as never-flag. English lists stay off
 in that mode.
 
 
+## Academic and proposal registers
+
+Scholarly text fails by evidence shape before it fails by
+wording. The register gate keeps scholarly conventions
+(passive methods voice, hedged claims, citation density);
+the patterns below judge what the conventions carry.
+
+- **Claim-evidence binding.** Every assertive sentence
+  (shows, demonstrates, establishes, confirms) carries its
+  support in the sentence or the one beside it: citation,
+  figure, dataset, or method. A claim bound to nothing is
+  flagged as a proof gap with the missing support named;
+  the edit never invents the citation or borrows a figure
+  from a neighbouring claim. The checker reports assertive
+  claims with no citation marker or number in the sentence
+  as evidence-gap candidates.
+- **Significance opener.** The field has attracted attention
+  and achieved success is rating language in scholarly dress:
+  it grades a literature instead of locating the gap. Open
+  on the specific unresolved question, the conflicting
+  measurements, or the population nobody sampled. Keep a
+  significance sentence only when it names the decision the
+  result changes.
+- **Venue calibration.** The target is the author's own
+  accepted work in the venue, not a generic scholarly
+  average: sentence spread, hedge rate, citation habits,
+  and section shapes differ by field and journal. A voice
+  sample from accepted papers outranks this reference on
+  conflict, under the profile-limits pattern.
+- **Citation integrity.** Citations survive editing
+  verbatim: author, year, and the claim each citation
+  supports stay bound. An edit that drops a citation,
+  attaches it to a stronger claim, or merges two citations
+  into one support fails the fidelity pattern regardless of
+  prose quality.
+- **Grant feasibility binding.** In proposals, every aim
+  binds to a feasibility fact: preliminary data, named
+  personnel, equipment, timeline, or prior delivery. An aim
+  with ambition and no feasibility fact is hollow under the
+  hollow-span pattern. The first page carries the claim and
+  its feasibility together; a reviewer who reads one page
+  meets both.
+- **Disclosure boundary.** Editing for clarity and voice
+  never becomes concealment: the audit does not remove
+  AI-assistance disclosures, does not add fake novelty,
+  findings, or citations, and leaves the venue's disclosure
+  obligation to the author, stated once where the venue
+  requires it. Removing tells is craft; removing the
+  disclosure is misconduct, and this skill does the first
+  only.
+
 ## Cross-language habits
 
 Four habits measured in all seven languages of the 2026

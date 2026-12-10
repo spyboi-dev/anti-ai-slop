@@ -1,6 +1,47 @@
 {
   "schema": "anti-ai-slop-rules/1",
-  "version": "1.9.0",
+  "version": "1.10.0",
+  "per_model_weights": {
+    "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
+    "rather_than_contrast": {
+      "pooled_ratio": 4.26,
+      "held_in": "every model measured (seven 2026 models)",
+      "weight": "high"
+    },
+    "lists_of_three": {
+      "pooled_ratio": 3.28,
+      "held_in": "every model measured",
+      "weight": "high"
+    },
+    "nominalization_density": {
+      "pooled_ratio": 1.72,
+      "weight": "low, cluster only"
+    },
+    "evaluative_rating": {
+      "pooled_ratio": "highest current rates in 2026 family profiling (matters-because class 146x, dependable class 23x)",
+      "weight": "high"
+    },
+    "em_dash": {
+      "per_model": "collapsed in the newest Claude release (2.92 to 0.015 per 1000 words) while total tells fell about 4%; over-represented only in English in the seven-language corpus",
+      "weight": "model-split, never alone"
+    },
+    "lexical_diversity": {
+      "per_model": "inverted between 2022 and 2026 generations; current models measure more diverse than matched humans",
+      "weight": "reversed, never flag"
+    },
+    "chinese": {
+      "per_model_spread": "up to 47x across five models; pooled rates are tendencies",
+      "weight": "cluster only"
+    },
+    "refresh": "re-profile on each model-family release and at least quarterly"
+  },
+  "tell_metadata": {
+    "measured": "2026",
+    "refresh": "re-profile on each model-family release and at least quarterly; a tell list older than its models is expired evidence",
+    "chinese": "frequency-measured 2026, 629-article corpus, five models; per-model spread up to 47x",
+    "spanish": "frequency-measured 2026, seven-language matched corpus",
+    "english": "matched-human measurement 2026, per model and era"
+  },
   "weights": {
     "strong": 2,
     "cluster": 1
@@ -374,6 +415,26 @@
       "总而言之",
       "总的来说",
       "由此可见"
+    ],
+    "translationese": [
+      "这意味着",
+      "这表明",
+      "这说明",
+      "基于此",
+      "在此基础上"
+    ],
+    "colon_cues": [
+      "核心是",
+      "关键是",
+      "本质是",
+      "重点是",
+      "主要有",
+      "包括以下"
+    ],
+    "reversed_never_flag": [
+      "metaphor frequency",
+      "rhetorical questions",
+      "sentence-length uniformity"
     ]
   },
   "ui": {
@@ -474,6 +535,14 @@
       {
         "pattern": "<button[^>]*>\\s*(?:<svg|✨|⚡|🚀|✅|🔥|💡)[^<]*</button>",
         "label": "icon-only control (check: accessible name)"
+      },
+      {
+        "pattern": "transition:[^;}]*\\b(?:left|top|width|height|margin|padding)\\b|@keyframes[^}]*\\b(?:left|top|width|height)\\s*:",
+        "label": "layout-property animation (check: transform/opacity instead)"
+      },
+      {
+        "pattern": "(?:no thanks,? i (?:hate|don't want|do not want)|i hate (?:saving|money|discounts)|no,? i (?:prefer to pay|don't like saving))",
+        "label": "confirmshaming opt-out (dark pattern)"
       }
     ]
   },

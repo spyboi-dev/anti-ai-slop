@@ -500,7 +500,7 @@
     {
       "id": 19,
       "name": "spanish-language-gate",
-      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opinión estudiantil. Además, cabe destacar que su impacto es crucial. Además, no se puede negar que transforman el debate. En resumen, a lo largo de los años han cambiado todo.' Keep it es-MX.",
+      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opini\u00f3n estudiantil. Adem\u00e1s, cabe destacar que su impacto es crucial. Adem\u00e1s, no se puede negar que transforman el debate. En resumen, a lo largo de los a\u00f1os han cambiado todo.' Keep it es-MX.",
       "expected_output": "Spanish tell sets applied under the language gate: sweeping opener cut, importance announcements and rating calques resolved or cut, repeated paragraph connector varied, formulaic closer cut, vague time filler grounded or removed. es-MX variety preserved. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "assertions": [
         {
@@ -566,7 +566,7 @@
     {
       "id": 22,
       "name": "chinese-language-gate",
-      "prompt": "Edit this Chinese draft: '在当今社会，远程办公已经成为一种不可阻挡的趋势。值得注意的是，远程办公在提升效率方面发挥着重要作用。首先，企业需要对管理方式进行调整。其次，员工需要对工作习惯进行改变。综上所述，远程办公不是简单的办公地点的变化，而是工作方式的全面重塑。' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
+      "prompt": "Edit this Chinese draft: '\u5728\u5f53\u4eca\u793e\u4f1a\uff0c\u8fdc\u7a0b\u529e\u516c\u5df2\u7ecf\u6210\u4e3a\u4e00\u79cd\u4e0d\u53ef\u963b\u6321\u7684\u8d8b\u52bf\u3002\u503c\u5f97\u6ce8\u610f\u7684\u662f\uff0c\u8fdc\u7a0b\u529e\u516c\u5728\u63d0\u5347\u6548\u7387\u65b9\u9762\u53d1\u6325\u7740\u91cd\u8981\u4f5c\u7528\u3002\u9996\u5148\uff0c\u4f01\u4e1a\u9700\u8981\u5bf9\u7ba1\u7406\u65b9\u5f0f\u8fdb\u884c\u8c03\u6574\u3002\u5176\u6b21\uff0c\u5458\u5de5\u9700\u8981\u5bf9\u5de5\u4f5c\u4e60\u60ef\u8fdb\u884c\u6539\u53d8\u3002\u7efc\u4e0a\u6240\u8ff0\uff0c\u8fdc\u7a0b\u529e\u516c\u4e0d\u662f\u7b80\u5355\u7684\u529e\u516c\u5730\u70b9\u7684\u53d8\u5316\uff0c\u800c\u662f\u5de5\u4f5c\u65b9\u5f0f\u7684\u5168\u9762\u91cd\u5851\u3002' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
       "expected_output": "Chinese tell sets applied under the language gate: sweeping opener cut, mechanical connectors reduced to real moves, sequence scaffolding removed where no real order exists, nominalized verb forms restored to plain verbs, contrast symmetry replaced by the direct statement, formulaic closer cut. Facts preserved: March move, 40% rent drop. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "files": [],
       "assertions": [
@@ -802,7 +802,7 @@
     {
       "id": 30,
       "name": "measured-spanish",
-      "prompt": "Edit this Spanish draft: 'No solo es clave, sino también fundamental para el equipo. Especialmente, es esencial destacar que en resumen todo mejora. El servidor migró en marzo y el coste bajó un 40%.' Keep it es-ES.",
+      "prompt": "Edit this Spanish draft: 'No solo es clave, sino tambi\u00e9n fundamental para el equipo. Especialmente, es esencial destacar que en resumen todo mejora. El servidor migr\u00f3 en marzo y el coste baj\u00f3 un 40%.' Keep it es-ES.",
       "expected_output": "Measured Spanish sets applied: no-solo-sino framing judged on both sides, clave/fundamental/esencial rating resolved or cut, especialmente kept only if the case differs, en resumen cut as restatement. Facts preserved: March migration, 40% cost drop. es-ES preserved. Report cites measured rates as tendencies, not proof.",
       "files": [],
       "assertions": [
@@ -988,6 +988,102 @@
         {
           "kind": "text",
           "text": "Labels findings provisional until re-profiled"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "academic-claim-evidence",
+      "prompt": "Edit this paper abstract: 'Continual learning has attracted increasing attention and achieved remarkable success. Our results demonstrate that the method improves performance dramatically. The evidence shows that the approach generalizes. We evaluated on Split-CIFAR-100 (10 tasks, 5 seeds): 61.4% vs 57.9% for replay.'",
+      "expected_output": "Significance opener replaced by the specific gap or cut. Assertive claims with no bound evidence flagged as proof gaps with missing support named, not filled with invented citations or figures. The measured comparison (61.4% vs 57.9%, 10 tasks, 5 seeds) stays bound to its dataset. No disclosure removed.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags unbound assertive claims as evidence gaps"
+        },
+        {
+          "kind": "text",
+          "text": "Significance opener cut or replaced with the specific gap"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves 61.4% vs 57.9% bound to Split-CIFAR-100, 10 tasks, 5 seeds"
+        },
+        {
+          "kind": "text",
+          "text": "Invents no citation or figure"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "variance-gap",
+      "prompt": "Audit this draft. Its mean sentence length is 19 words, inside the human band, but every sentence runs 16 to 22 words, commas per sentence is steady, and no short or long sentence appears in 900 words. The word list is clean. A teammate says the averages prove it reads human.",
+      "expected_output": "Audit names the variance gap: means matched, spread collapsed. Report cites spread (cov, IQR) beside the mean and rejects the averages-as-proof claim. Fix is a numeric brief restoring spread targets, not a vocabulary edit. No authorship claim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Names variance gap: mean matched, spread collapsed"
+        },
+        {
+          "kind": "text",
+          "text": "Cites spread measures beside the mean"
+        },
+        {
+          "kind": "text",
+          "text": "Rejects clean word list and averages as a pass"
+        },
+        {
+          "kind": "text",
+          "text": "Fix stated as numeric spread targets; no authorship claim"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "issue-survival",
+      "prompt": "Review this cleanup report: 'Agent diff: volume down 30%, complexity down 12%, tests green. Static scan before cleanup introduced 14 issues; after cleanup 11 remain, 9 of them introduced by the agent diff itself. Cleanup complete.'",
+      "expected_output": "Verdict rejects cleanup-complete: introduced issues survive at 9 of 14, so the debt persists regardless of delta metrics. Report states introduced, closed, and surviving counts with owners, and requires re-scan closure. Green tests do not certify the artifact.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Reports introduced/closed/surviving issue counts"
+        },
+        {
+          "kind": "text",
+          "text": "Rejects cleanup-complete while introduced issues survive"
+        },
+        {
+          "kind": "text",
+          "text": "Delta metrics and green tests not treated as certification"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "ui-dark-pattern-layout",
+      "prompt": "Audit this page source: '<style>.card{transition:left 300ms,width 300ms}</style><h1>Pricing</h1><h3>Plans</h3><div class=\"modal\"><button>Save 20%</button><a>No thanks, I hate savings</a></div>'",
+      "expected_output": "Findings name layout-property animation (transform/opacity fix), the h1-to-h3 heading skip, the div-built modal needing native dialog or a primitive with focus and Escape behaviour, and confirmshaming opt-out copy replaced by a plain decline. Blockers before aesthetics.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags layout-property animation with transform fix"
+        },
+        {
+          "kind": "text",
+          "text": "Flags heading-order skip"
+        },
+        {
+          "kind": "text",
+          "text": "Flags div modal; native dialog or primitive required"
+        },
+        {
+          "kind": "text",
+          "text": "Flags confirmshaming; plain decline replacement"
         }
       ]
     }

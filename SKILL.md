@@ -2,7 +2,7 @@
 name: anti-ai-slop
 description: >-
   Detect and remove AI-slop patterns across writing, code, UI, and marketing copy. Use this skill
-  whenever writing or editing a README, docs, release notes, posts, emails, landing copy, or interface
+  whenever writing or editing a README, docs, release notes, posts, emails, papers, grant proposals, landing copy, or interface
   text; whenever reviewing code, comments, or tests for quality; whenever building or critiquing a UI,
   landing page, or dashboard; and whenever the user says text sounds AI-generated, generic, robotic,
   sloppy, or asks to humanize, deslop, sharpen, or make writing sound like a real person, in English, Spanish, or Chinese. Also use it
@@ -312,6 +312,32 @@ their models states the staleness instead of presenting
 them as current. Frozen weights are how a checker keeps
 passing text the current model writes differently.
 
+**Variance-gap pattern.** Model text can match human means
+while missing human spread: sentence lengths, punctuation
+rates, and feature values cluster tighter than matched human
+writing carries them, even where averages agree (40-metric
+forensic benchmarking, 2026: lexical metrics converge while
+information-theoretic, structural, and punctuation gaps widen,
+and the variance gap persists across datasets). An audit
+reports spread beside every mean: coefficient of variation,
+interquartile range, and per-feature spread against the
+matched band. A draft whose means look human and whose
+spread has collapsed has applied the centroid, and the
+checker names that state (variance_gap) instead of passing
+the averages. Spread is cluster evidence under the
+measured-evidence pattern, never authorship proof.
+
+**Claim-evidence pattern.** In evidence-bearing registers
+(papers, proposals, reports, reviews), every assertive claim
+binds to its evidence in the same passage: a citation, a
+figure, a named dataset, or a stated method. A claim whose
+support lives in another section, another paper the text
+does not cite, or nowhere is a proof gap under the
+evidence-boundary pattern, however scholarly the wording.
+Editing never strengthens a claim past its bound evidence,
+never moves a figure to a claim it did not measure, and
+never supplies a citation the source did not carry.
+
 **Context-budget pattern.** Review evidence is budgeted, not
 maximized. A diff read alone misses cross-file invariants;
 the whole repository dumped into context buries them. The
@@ -381,7 +407,7 @@ verdict bands where they apply.
    first-person and proper-noun density, type-token ratio),
    rhythm statistics, rewrite-drift statistics (contraction,
    question, long-word, and passive-construction rates), and
-   slop density (weighted tells per 1,000 words), and cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas). `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
+   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), a variance-gap verdict (means matched, spread collapsed), and academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers). `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
    `--voice-sample <file>` the checker also reports a
    per-author profile deviation: the draft's rates against
    the sample's own spread, metric by metric, with the
@@ -389,7 +415,7 @@ verdict bands where they apply.
    `python3 scripts/check_slop.py <file.html>` checks stock
    accents, gradient text, colored and heavy shadows, glass on
    resting surfaces, radius and type-scale drift, raw hex scatter,
-   layering escalation, and motion without a reduced-motion path;
+   layering escalation, layout-property animation, heading-order skips, div-built modals, confirmshaming opt-outs, and motion without a reduced-motion path;
    pass `--design-md` to flag token drift against the project's
    token block. The scan also computes contrast ratios for
    solid color pairs declared in one rule and flags pairs
@@ -479,7 +505,7 @@ stylometry over 60,786 human texts and their model rewrites
 (TextPulse working paper, 2026: rewrites drift toward longer
 words, nominalizations, passive constructions, and commas while
 contractions, questions, and first person thin out; the drift
-direction is uniform, its size is per model), a seven-language matched-corpus measurement (Hastewire Research, October 2026, technical report November 2026: 2,100 pre-ChatGPT human pages against 2,100 model articles across English, Spanish, Portuguese, Italian, French, German, and Catalan; four habits recur in all seven languages, Spanish rating words at 71% against 7%, the em dash over-represented only in English), vocabulary-free Spanish stylometry (Moyano-Moreno, Linguamática 2026: sentence-length features most discriminative, F1 0.943 without lexical forms), cross-linguistic generation and translation profiles (Style of Machines, StyGenAI 2026: the signature persists into translation, weaker than in generation), a frequency-measured Chinese corpus study (2026: 629 articles, 2.83M characters, five models against human writers; 11 of 26 cited features discriminated, colon filler lists at 9.4x and zero-anaphora paragraph openers at 4.4x, while metaphor, rhetorical questions, and sentence-length uniformity measured reversed or null; per-model spread up to 47x; corpus unpublished, method and scripts public), trajectory code-slop measurement over 2,268 long-horizon agent runs (2026: functional pass rates stayed in a narrow band while code-volume deltas ranged widely; monitor-triggered cleanup beat one final pass and cost less than the strongest periodic schedule), and a 2026
+direction is uniform, its size is per model), a seven-language matched-corpus measurement (Hastewire Research, October 2026, technical report November 2026: 2,100 pre-ChatGPT human pages against 2,100 model articles across English, Spanish, Portuguese, Italian, French, German, and Catalan; four habits recur in all seven languages, Spanish rating words at 71% against 7%, the em dash over-represented only in English), vocabulary-free Spanish stylometry (Moyano-Moreno, Linguamática 2026: sentence-length features most discriminative, F1 0.943 without lexical forms), cross-linguistic generation and translation profiles (Style of Machines, StyGenAI 2026: the signature persists into translation, weaker than in generation), a frequency-measured Chinese corpus study (2026: 629 articles, 2.83M characters, five models against human writers; 11 of 26 cited features discriminated, colon filler lists at 9.4x and zero-anaphora paragraph openers at 4.4x, while metaphor, rhetorical questions, and sentence-length uniformity measured reversed or null; per-model spread up to 47x; corpus unpublished, method and scripts public), trajectory code-slop measurement over 2,268 long-horizon agent runs (2026: functional pass rates stayed in a narrow band while code-volume deltas ranged widely; monitor-triggered cleanup beat one final pass and cost less than the strongest periodic schedule), glass-box forensic stylometry over PAN24 and PAN25 (Srivastava et al., 2026: 40 interpretable metrics in eleven categories; lexical richness converges while information-theoretic, structural, and punctuation gaps widen, and a variance gap persists where models match human means without matching human variability), issue-lifecycle measurement over 302,600 verified AI-authored commits in 6,299 repositories (Liu et al., 2026: 484,366 introduced issues, code smells 89.3%, and 22.7% of introduced issues still present at the latest revision), and a 2026
 matched-corpus measurement (1,154 pre-2023 human answers and 894
 pre-contamination work emails against seven 2026 frontier models
 at matched length: famous constructions measured as noise because

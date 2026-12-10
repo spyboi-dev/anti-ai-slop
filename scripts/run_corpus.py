@@ -57,7 +57,10 @@ def flagged(report):
         and cad.get("band_17_24_share", 0) >= 0.55
         and dist.get("commas_per_sentence", 0) >= 1.8
         and dist.get("length_cov", 1) < 0.35)
-    return (strong > 0 or distributional_hit
+    acad = report.get("academic", {})
+    academic_hit = (acad.get("evidence_gap_count", 0) >= 2
+                    and len(acad.get("significance_openers", [])) >= 1)
+    return (strong > 0 or distributional_hit or academic_hit
             or report["slop_density"]["band"] in ("heavy", "saturated"))
 
 

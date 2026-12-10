@@ -33,9 +33,9 @@
     "This post has no banned words but still reads like a machine wrote it",
     "Audit this PR diff for removable lines and weak tests",
     "Fix my repo description, it just lists the folders",
-    "Este texto en español suena a IA, revísalo",
+    "Este texto en espa\u00f1ol suena a IA, rev\u00edsalo",
     "Add a slop check to CI with annotations on PRs",
-    "这段中文读起来像AI写的，帮我改自然一点",
+    "\u8fd9\u6bb5\u4e2d\u6587\u8bfb\u8d77\u6765\u50cfAI\u5199\u7684\uff0c\u5e2e\u6211\u6539\u81ea\u7136\u4e00\u70b9",
     "Deslop this React component, the effects look generated",
     "The checker passes but every sentence is the same length, audit it",
     "Rewrite this in my voice, here is a sample of my writing",
@@ -43,6 +43,10 @@
     "This page looks clean in the screenshot but the text is hard to read, check it",
     "Review this diff, the change touches an error contract other files rely on",
     "Give me the slop rules as JSON for my Node CI job",
-    "Check the mobile render, the desktop screenshot looks fine but buttons feel broken"
+    "Check the mobile render, the desktop screenshot looks fine but buttons feel broken",
+    "Edit this paper abstract, the claims sound inflated",
+    "This grant proposal reads generic, sharpen the aims",
+    "The averages look human but the rhythm is flat, audit it",
+    "Check whether this cleanup actually closed the issues it introduced"
   ]
 }
