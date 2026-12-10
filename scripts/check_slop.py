@@ -912,10 +912,15 @@ def spanish_report(text):
         "es_especialmente": len(re.findall(r"\bespecialmente\b", text.lower())),
     }
 
-# Chinese tell sets (language gate): convergent reported forms
-# across Chinese editing sources, not yet frequency-measured
-# against a human baseline. Cluster evidence; a single connector
-# or construction is ordinary Chinese and never flags alone.
+# Chinese tell sets (language gate): frequency-measured against
+# a human baseline in the 2026 open corpus study (629 articles,
+# 2.83M characters, five models against human writers; 11 of 26
+# cited features discriminated, several popular tells reversed).
+# Cluster evidence; a single connector or construction is
+# ordinary Chinese and never flags alone. Per-model rates vary
+# by up to 47x, so weights carry model and date (tell expiry).
+ZH_TRANSLATIONESE = ["这意味着", "这表明", "这说明", "基于此", "在此基础上"]
+ZH_COLON_CUES = ["核心是", "关键是", "本质是", "重点是", "主要有", "包括以下"]
 ZH_OPENERS = ["在当今社会", "在当今时代", "在数字化时代", "随着社会的发展",
               "随着科技的发展", "随着时代的发展", "在当今"]
 ZH_CONNECTORS = ["综上所述", "值得注意的是", "由此可见", "不难发现",
@@ -947,6 +952,14 @@ def chinese_report(text):
     sents = [x for x in re.split(r"[。！？]", text) if x.strip()]
     de_max = max((x.count("的") for x in sents), default=0)
     seq = sum(text.count(m) for m in ("首先", "其次", "再次", "最后"))
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    colon_lists = sum(1 for ln in lines if ln.endswith(("：", ":")) and len(ln) <= 40)
+    colon_cues = sum(text.count(c) for c in ZH_COLON_CUES)
+    ordinal_heads = len(re.findall(r"(?m)^#{0,6}\s*第[一二三四五六七八九十]+[章节部分点条]", text)) + len(re.findall(r"(?m)^#{1,6}\s*[一二三四五六七八九十]+[、.．]", text))
+    zero_anaphora = sum(1 for pa in paras[1:] if re.match(r"^(这|该|这种|这一|它)(?!\s*[一二三四五六七八九十0-9])", pa))
+    numbers = len(re.findall(r"\d+(?:\.\d+)?\s*(?:%|％|倍|万|亿|元|年|月|日|个|次|人|小时|分钟|秒|公里|米|kg|GB|MB)?", text))
+    trans = zh_hits(text, ZH_TRANSLATIONESE)
+    trans += [{"item": "当…时", "line": text.count("\n", 0, m.start()) + 1} for m in re.finditer(r"当[^。！？]{1,30}时", text)]
     return {
         "zh_openers": zh_hits(text, ZH_OPENERS),
         "zh_connectors": zh_hits(text, ZH_CONNECTORS),
@@ -957,6 +970,14 @@ def chinese_report(text):
         "zh_sequence_markers": seq,
         "zh_max_de_per_sentence": de_max,
         "zh_repeated_connector_openings": repeated,
+        "zh_colon_list_lines": colon_lists,
+        "zh_colon_cue_phrases": colon_cues,
+        "zh_ordinal_headings": ordinal_heads,
+        "zh_zero_anaphora_openings": zero_anaphora,
+        "zh_concrete_numbers_per_1000_chars": round(numbers * 1000 / chars, 2),
+        "zh_translationese": trans,
+        "zh_em_dash_per_1000_chars": round(text.count("——") * 1000 / chars, 2),
+        "zh_measured_note": "zh sets frequency-measured 2026 (629-article corpus); metaphor, rhetorical questions, and sentence-length uniformity measured reversed or null and never flag",
     }
 
 
@@ -998,7 +1019,8 @@ def export_rules():
     """
     pack = {
         "schema": "anti-ai-slop-rules/1",
-        "version": "1.9.0",
+        "version": "1.10.0",
+        "tell_metadata": {"measured": "2026", "refresh": "re-profile on each model-family release and at least quarterly; a tell list older than its models is expired evidence", "chinese": "frequency-measured 2026, 629-article corpus, five models; per-model spread up to 47x", "spanish": "frequency-measured 2026, seven-language matched corpus", "english": "matched-human measurement 2026, per model and era"},
         "weights": {"strong": 2, "cluster": 1},
         "thresholds": {"contrast_body": 4.5, "contrast_large": 3.0,
                        "tiny_text_px": 12, "density_bands_per_1000":
@@ -1020,7 +1042,10 @@ def export_rules():
                     "measured_rating": ES_MEASURED_RATING,
                     "connectors": ES_CONNECTORS, "filler": ES_FILLER},
         "chinese": {"openers": ZH_OPENERS, "connectors": ZH_CONNECTORS,
-                    "rating": ZH_RATING, "closers": ZH_CLOSERS},
+                    "rating": ZH_RATING, "closers": ZH_CLOSERS,
+                    "translationese": ZH_TRANSLATIONESE,
+                    "colon_cues": ZH_COLON_CUES,
+                    "reversed_never_flag": ["metaphor frequency", "rhetorical questions", "sentence-length uniformity"]},
         "ui": {"stock_accents": STOCK_ACCENTS,
                "checks": [{"pattern": p, "label": l} for p, l in UI_CHECKS]},
         "artifact_patterns": [{"pattern": p, "kind": k} for p, k in ARTIFACT_PATTERNS],

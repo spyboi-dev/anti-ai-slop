@@ -45,6 +45,27 @@ governs claims.
   listicle frames applied to content that has neither.
 - Cross-posted text that ignores the platform's format: markdown in
   plain text, link cards fighting attached images.
+- **First-screen hook failure.** Feed surfaces truncate; the claim
+  lands after the truncation point while the visible opening spends
+  itself on setup. The first visible lines carry the product, the
+  fact, or the tension the post exists for. Check the truncated
+  render, not the full draft.
+- **Emoji density as structure.** Emoji count scales with content or
+  it is decoration: a storm of emoji carrying section breaks,
+  emphasis, and punctuation at once. One deliberate accent stands;
+  emoji doing the layout's job fails the measured-surface test in
+  miniature. Count them; density, not presence, is the finding.
+- **Reveal bridges and staccato stacks.** Short fragment lines
+  building to a reveal the content does not earn, repeated across
+  slides or paragraphs. Fragments earn their place by carrying a
+  fact each; a stack that only delays the claim is cut to the claim.
+- **Forced rhythm.** Deliberately varied sentence lengths applied
+  by quota until the variation itself reads mechanical. Rhythm
+  follows content weight; uniform variation is the cadence band
+  wearing a disguise. Vocabulary in social copy scores by density
+  per hundred words, never by single-word presence: short formats
+  make one flagged word a large share, so the band, not the hit,
+  decides.
 
 ## Interface text
 

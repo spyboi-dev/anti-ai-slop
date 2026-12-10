@@ -654,13 +654,16 @@ repetition. English lists stay off in that mode.
 ## Chinese (zh)
 
 Applies under the language gate. The fidelity, discourse, hollow-
-span, and cluster layers transfer unchanged. The surface sets
-below are the Chinese forms of the same habits, reported
-convergently across Chinese editing sources; rates are not yet
-frequency-measured against a human baseline, so judge clusters
-and never flag a single connector. Patterns are editing clues,
-not prohibited words: each carries a keep condition, and a
-pattern that appears once, attached to a fact, stands.
+span, and cluster layers transfer unchanged. Rates below are
+frequency-measured: the 2026 open corpus study (629 articles,
+2.83 million characters, five models against human writers)
+tested 26 cited features and kept 11. Judge clusters and never
+flag a single connector. Patterns are editing clues, not
+prohibited words: each carries a keep condition, and a pattern
+that appears once, attached to a fact, stands. Per-model rates
+vary by up to 47x on one feature, so no pooled Chinese rate
+describes every model; the report names the measurement, not
+a universal AI tone.
 
 - **Sweeping background openers.** Era and development frames
   that build atmosphere before any claim. Cut the frame and start
@@ -697,9 +700,40 @@ pattern that appears once, attached to a fact, stands.
   business buzzwords carried over from English where Chinese
   uses another construction. Fix to native grammar, not to a
   synonym swap.
-- **Uniform sentence shape.** Every sentence the same length and
-  structure down a page. Vary by content weight, as with the
-  cadence band; quota alternation is the same defect.
+- **Zero-anaphora paragraph openers (measured 4.4x).** A new
+  paragraph opens with a comment whose referent is never named,
+  so the judgment floats free of the thing judged. Name the
+  subject or merge the paragraph into the one it comments on.
+  Keep the opener when the referent is named in the same
+  sentence.
+- **Colon filler lists (measured 9.4x; cue phrases 3.8x).** A
+  boilerplate line ending in a colon, followed by list items
+  that carry the actual content. The colon line adds no claim;
+  cut it and let the items stand, or state the claim the list
+  proves. Keep the colon when the lead-in states a real
+  condition the items depend on.
+- **Ordinal subheadings (measured 3.1x).** Numbered section
+  headings imposed on material with no sequence. Headings name
+  their content; numbers appear only where order matters.
+- **Personified metaphor vehicles (measured 7.3x).** Abstract
+  ideas cast as actors in a metaphor while concrete subjects
+  stay unmetaphorized. Rewrite with the real subject doing the
+  real action. Metaphor itself measured reversed (human
+  writers use it 2.4x more), so metaphor frequency never
+  flags; only the personified-abstract vehicle does, in
+  cluster.
+- **Concrete-number preservation (measured 0.35x).** Human
+  Chinese carries roughly three times the concrete figures.
+  A number in the source is never replaced by a summary
+  phrase in the edit, and a claim with a known figure states
+  it. This is the specificity pattern with a measured rate.
+- **Reversed tells, never flag.** Rhetorical questions in
+  body text measured 0.06x (humans 17x more), metaphor
+  frequency 0.42x, and sentence-length uniformity showed no
+  difference (0.87) once segmentation was fixed. Editing
+  these out of Chinese text moves it toward the machine
+  shape. The checker reports them as reversed and they never
+  count as findings.
 - **Script and register preservation.** Simplified and
   Traditional text keep their script and regional usage; the
   edit never converts one to the other. Technical, official,
@@ -707,10 +741,13 @@ pattern that appears once, attached to a fact, stands.
   never rewrites a formal draft into a chatty one.
 
 Checker: `check_slop.py <file> --lang zh` reports the opener,
-connector, rating, and closer sets, contrast and sequence
-counts, nominalized-verb rate, modifier-chain depth, and
-repeated connector openings. English lists stay off in that
-mode.
+connector, rating, closer, and translationese sets, contrast
+and sequence counts, nominalized-verb rate, modifier-chain
+depth, repeated connector openings, colon-list lines and cue
+phrases, ordinal headings, zero-anaphora openings, concrete
+numbers per 1,000 characters, and em-dash rate, with the
+reversed tells named as never-flag. English lists stay off
+in that mode.
 
 
 ## Cross-language habits

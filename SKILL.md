@@ -301,6 +301,17 @@ or it reports unmeasured. A finding names the width it
 failed at; a pass at desktop width proves nothing about
 mobile.
 
+**Tell-expiry pattern.** Every weighted tell carries the
+model family and date it was measured on, and expires:
+re-profile on each model-family release and at least
+quarterly, because providers change served models in place
+and a list tuned to last year's model misjudges this year's
+in both directions. The rule pack records its measurement
+date and refresh rule; a report citing weights older than
+their models states the staleness instead of presenting
+them as current. Frozen weights are how a checker keeps
+passing text the current model writes differently.
+
 **Context-budget pattern.** Review evidence is budgeted, not
 maximized. A diff read alone misses cross-file invariants;
 the whole repository dumped into context buries them. The
@@ -370,7 +381,7 @@ verdict bands where they apply.
    first-person and proper-noun density, type-token ratio),
    rhythm statistics, rewrite-drift statistics (contraction,
    question, long-word, and passive-construction rates), and
-   slop density (weighted tells per 1,000 words), and cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas). `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, dump computed styles from a browser and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
+   slop density (weighted tells per 1,000 words), and cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas). `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
    `--voice-sample <file>` the checker also reports a
    per-author profile deviation: the draft's rates against
    the sample's own spread, metric by metric, with the
@@ -468,7 +479,7 @@ stylometry over 60,786 human texts and their model rewrites
 (TextPulse working paper, 2026: rewrites drift toward longer
 words, nominalizations, passive constructions, and commas while
 contractions, questions, and first person thin out; the drift
-direction is uniform, its size is per model), a seven-language matched-corpus measurement (Hastewire Research, October 2026, technical report November 2026: 2,100 pre-ChatGPT human pages against 2,100 model articles across English, Spanish, Portuguese, Italian, French, German, and Catalan; four habits recur in all seven languages, Spanish rating words at 71% against 7%, the em dash over-represented only in English), vocabulary-free Spanish stylometry (Moyano-Moreno, Linguamática 2026: sentence-length features most discriminative, F1 0.943 without lexical forms), cross-linguistic generation and translation profiles (Style of Machines, StyGenAI 2026: the signature persists into translation, weaker than in generation), and a 2026
+direction is uniform, its size is per model), a seven-language matched-corpus measurement (Hastewire Research, October 2026, technical report November 2026: 2,100 pre-ChatGPT human pages against 2,100 model articles across English, Spanish, Portuguese, Italian, French, German, and Catalan; four habits recur in all seven languages, Spanish rating words at 71% against 7%, the em dash over-represented only in English), vocabulary-free Spanish stylometry (Moyano-Moreno, Linguamática 2026: sentence-length features most discriminative, F1 0.943 without lexical forms), cross-linguistic generation and translation profiles (Style of Machines, StyGenAI 2026: the signature persists into translation, weaker than in generation), a frequency-measured Chinese corpus study (2026: 629 articles, 2.83M characters, five models against human writers; 11 of 26 cited features discriminated, colon filler lists at 9.4x and zero-anaphora paragraph openers at 4.4x, while metaphor, rhetorical questions, and sentence-length uniformity measured reversed or null; per-model spread up to 47x; corpus unpublished, method and scripts public), trajectory code-slop measurement over 2,268 long-horizon agent runs (2026: functional pass rates stayed in a narrow band while code-volume deltas ranged widely; monitor-triggered cleanup beat one final pass and cost less than the strongest periodic schedule), and a 2026
 matched-corpus measurement (1,154 pre-2023 human answers and 894
 pre-contamination work emails against seven 2026 frontier models
 at matched length: famous constructions measured as noise because

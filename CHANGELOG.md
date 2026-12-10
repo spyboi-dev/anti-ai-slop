@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.10.0 (2026-12-10)
+
+- Chinese rates are now frequency-measured: the 2026 open
+  corpus study (629 articles, 2.83M characters, five models
+  against human writers) tested 26 cited features and kept
+  11. Writing gains zero-anaphora paragraph openers (4.4x),
+  colon filler lists (9.4x; cue phrases 3.8x), ordinal
+  subheadings (3.1x), personified metaphor vehicles (7.3x),
+  and concrete-number preservation (human text carries
+  roughly 3x the figures). Reversed tells named as
+  never-flag: metaphor frequency (0.42x), rhetorical
+  questions (0.06x), sentence-length uniformity (0.87, no
+  difference). Per-model spread up to 47x stated; no pooled
+  rate presented as a universal tone.
+- Tell-expiry pattern: weighted tells carry model family
+  and measurement date, re-profiled on each model-family
+  release and at least quarterly. The rule pack records
+  tell_metadata (measurement basis per language, refresh
+  rule) and the Chinese reversed never-flag set.
+- Code gains trajectory slop: agent work judged by delta
+  in volume, complexity, and maintainability debt against
+  the task requirement (2,268-run measurement: pass rates
+  stayed narrow while deltas ranged widely). One final
+  cleanup pass barely reduces it; monitor-triggered
+  cleanup at breakpoints reduces it most at lower cost.
+- Copy gains social density rules: first-screen hook
+  checked on the truncated render, emoji and vocabulary
+  judged by density band, reveal bridges and staccato
+  stacks, forced rhythm as its own tell.
+- Rendered harness ships its producer: scripts/
+  dump_styles.mjs (Playwright) emits the computed-style
+  dump render_check.py consumes, with effective-background
+  resolution and focus probing. Syntax-checked; the
+  consumer regression passes on a synthetic dump. Live
+  producer run pending a Playwright install.
+- check_slop.py --lang zh gains colon-list lines and cue
+  phrases, ordinal headings, zero-anaphora openings,
+  concrete numbers per 1,000 characters, translationese
+  set, and em-dash rate, with the reversed tells named in
+  output. Corpus grows to 17 fixtures (measured-Chinese
+  slop and a clean pair carrying metaphor, rhetorical
+  questions, and concrete figures); gates hold at recall
+  1.0, precision 1.0, zero false positives. Evals grow to
+  37 cases (measured Chinese, trajectory code slop, social
+  caption density, tell expiry). Iteration 10: 169/169
+  assertions pass, new-case assertions 14/14 (self-graded
+  under the self-scorer pattern).
+
 ## 1.9.0 (2026-12-10)
 
 - Cross-language habit pattern: four habits measured in all

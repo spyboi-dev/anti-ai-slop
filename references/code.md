@@ -334,3 +334,26 @@ Per rule, per file:
 Report as a ledger: file, verdict, top findings, suggested action.
 Severity is reader cost, not detection confidence. Behavior fixes are
 out of scope here; slop fails at human utility, not correctness.
+
+## Trajectory slop
+
+- **Trajectory delta.** Agent work is judged by what the whole
+  trajectory leaves behind, not only whether the task passes:
+  change in code volume, control-flow complexity, and
+  maintainability debt against what the task required. A passing
+  diff that grows all three beyond the requirement carries slop
+  the test result cannot see. Report the delta, not only the
+  verdict.
+- **Cleanup timing.** One cleanup pass at the end barely reduces
+  trajectory slop; periodic passes help at fixed cost, and a
+  monitor-triggered pass at natural breakpoints (after a working
+  fix lands, before the next feature) reduces it most at lower
+  cost. Long agent runs schedule cleanup by trigger, not by
+  hope at the end. Strong models already write compact code and
+  change little; the gain concentrates where the model is
+  weakest, so cleanup effort follows measured delta, not a
+  uniform schedule.
+- **Functional-utility masking.** Pass rates stay in a narrow
+  band while slop deltas vary widely, so a green suite never
+  certifies the artifact. The review reads the delta metrics
+  beside the test result, every time.

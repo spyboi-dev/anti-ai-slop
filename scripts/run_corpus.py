@@ -40,7 +40,11 @@ def flagged(report):
     if report.get("lang") == "zh":
         zr = report["chinese"]
         strong = (len(zr["zh_openers"]) + len(zr["zh_rating"])
-                  + len(zr["zh_repeated_connector_openings"]))
+                  + len(zr["zh_repeated_connector_openings"])
+                  + zr.get("zh_colon_list_lines", 0)
+                  + zr.get("zh_colon_cue_phrases", 0)
+                  + zr.get("zh_ordinal_headings", 0)
+                  + zr.get("zh_zero_anaphora_openings", 0))
     # Distributional detection: clean vocabulary can still carry
     # the aggregate machine shape. Thresholds sit far from the
     # clean fixtures (band share <= 0.2, commas per sentence 0.4)

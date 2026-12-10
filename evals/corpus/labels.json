@@ -83,6 +83,18 @@
       "file": "clean-a11y-01.html",
       "label": "clean",
       "mode": "ui"
+    },
+    {
+      "file": "slop-zh-02.txt",
+      "label": "slop",
+      "mode": "text",
+      "lang": "zh"
+    },
+    {
+      "file": "clean-zh-02.txt",
+      "label": "clean",
+      "mode": "text",
+      "lang": "zh"
     }
   ]
 }

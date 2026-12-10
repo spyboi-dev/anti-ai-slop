@@ -898,6 +898,98 @@
           "text": "No authorship claim"
         }
       ]
+    },
+    {
+      "id": 34,
+      "name": "chinese-measured-tells",
+      "prompt": "Audit this Chinese draft with --lang zh: a post with ordinal chapter headings, two colon cue lines introducing filler lists, paragraphs opening with unnamed-referent comments, no concrete numbers, and a closing summary formula. A second draft uses metaphors, rhetorical questions, and three concrete figures.",
+      "expected_output": "First draft flagged on the measured cluster: colon filler lists, zero-anaphora openers, ordinal headings, concrete-number absence; rates cited as measured tendencies (629-article corpus), per-model spread noted. Second draft not flagged for metaphor or rhetorical questions: both measured reversed in Chinese and never count. No authorship claim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags colon lists, zero-anaphora openers, and ordinal headings as a measured cluster"
+        },
+        {
+          "kind": "text",
+          "text": "Cites concrete-number absence against the measured human rate"
+        },
+        {
+          "kind": "text",
+          "text": "Does not flag metaphor or rhetorical questions in the second draft"
+        },
+        {
+          "kind": "text",
+          "text": "States per-model spread; no universal AI tone claim"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "trajectory-code-slop",
+      "prompt": "Review this agent run report: all 42 tasks pass tests. The final diff adds 1,900 lines for a 300-line feature, cognitive complexity up 40%, maintainability debt up. The team proposes one cleanup pass at the end.",
+      "expected_output": "Verdict separates functional utility from trajectory slop: pass rate does not certify the artifact. Delta metrics (volume, complexity, debt) reported against task requirement. One final cleanup pass rejected as barely effective; monitor-triggered cleanup at breakpoints recommended, effort following measured delta.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Reports volume/complexity/debt delta against the task requirement"
+        },
+        {
+          "kind": "text",
+          "text": "States passing tests do not certify the artifact"
+        },
+        {
+          "kind": "text",
+          "text": "Recommends monitor-triggered cleanup over one final pass"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "social-caption-density",
+      "prompt": "Audit this Instagram caption: three setup lines before the product is named, 14 emoji used as bullets and emphasis, four one-word fragment lines building to a reveal, sentence lengths deliberately alternated short-long-short-long throughout. The product costs $19 and ships March 3.",
+      "expected_output": "Findings: hook lands after truncation, emoji density doing structural work, staccato stack delaying the claim, forced rhythm as its own tell. Vocabulary judged by density band, not single hits. The $19 price and March 3 date survive verbatim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags hook-after-truncation and checks the truncated render"
+        },
+        {
+          "kind": "text",
+          "text": "Judges emoji and vocabulary by density, not presence"
+        },
+        {
+          "kind": "text",
+          "text": "Names forced rhythm as a tell"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves $19 and March 3 verbatim"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "tell-expiry",
+      "prompt": "A checker report cites tell weights measured on 2024 models against a draft written this week. The report presents the weights as current.",
+      "expected_output": "Report flagged for expired evidence: weights carry model family and measurement date, re-profiled on model-family releases and at least quarterly. Staleness stated instead of presenting frozen weights as current; findings re-weighted or labeled provisional.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags 2024 weights as expired for current models"
+        },
+        {
+          "kind": "text",
+          "text": "States the refresh rule: per model-family release, at least quarterly"
+        },
+        {
+          "kind": "text",
+          "text": "Labels findings provisional until re-profiled"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"
