@@ -72,25 +72,39 @@ for (const width of widths) {
     }
     return out;
   }, width);
-  // Probe focus visibility for tabbable elements. A real
-  // Tab press first puts the page in keyboard modality, so
-  // :focus-visible styles apply the way a keyboard user's
-  // focus would paint them; script focus alone does not.
-  await page.keyboard.press("Tab").catch(() => {});
-  for (const row of rows) {
-    if (!row.tabbable) { row.focus_visible = false; continue; }
-    row.focus_visible = await page.evaluate((sel) => {
-      const el = document.querySelector(sel);
-      if (!el) return false;
-      const before = getComputedStyle(el);
-      const b = before.outlineStyle + before.outlineWidth + before.boxShadow + before.borderColor;
-      el.focus({ focusVisible: true });
-      const after = getComputedStyle(el);
-      const a = after.outlineStyle + after.outlineWidth + after.boxShadow + after.borderColor;
-      el.blur();
-      return a !== b && after.outlineStyle !== "none" || after.boxShadow !== before.boxShadow;
-    }, row.selector).catch(() => false);
+  // Probe focus visibility by real Tab traversal: press
+  // Tab through the page the way a keyboard user would and
+  // record the painted outline or shadow on the focused
+  // element. Script focus does not reliably paint
+  // :focus-visible styles, so it proves nothing.
+  const tabbables = rows.filter(r => r.tabbable);
+  for (const row of rows) if (!row.tabbable) row.focus_visible = false;
+  await page.evaluate(() => { document.body.focus(); }).catch(() => {});
+  const seenFocus = new Set();
+  for (let step = 0; step < tabbables.length * 2 + 4; step++) {
+    await page.keyboard.press("Tab").catch(() => {});
+    const hit = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const cs = getComputedStyle(el);
+      let sel = el.tagName.toLowerCase();
+      if (el.id) sel += `#${el.id}`;
+      else if (el.className && typeof el.className === "string" && el.className.trim())
+        sel += "." + el.className.trim().split(/\s+/)[0];
+      const text = el.textContent.trim().slice(0, 30);
+      const visible = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0)
+        || cs.boxShadow !== "none";
+      return { key: sel + "|" + text, visible };
+    }).catch(() => null);
+    if (!hit) continue;
+    seenFocus.add(hit.key);
+    for (const row of tabbables) {
+      if (row.selector + "|" + row.text.slice(0, 30) === hit.key)
+        row.focus_visible = hit.visible;
+    }
+    if (seenFocus.size >= tabbables.length) break;
   }
+  for (const row of tabbables) if (row.focus_visible === null) row.focus_visible = false;
   elements.push(...rows);
   await page.close();
 }
