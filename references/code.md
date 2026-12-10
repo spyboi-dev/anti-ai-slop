@@ -203,6 +203,23 @@ reported with the reliability patterns:
   named. Correctness, maintainability, review cost, security, and
   ownership are judged against the repository's own baseline, not
   against whether the code compiles.
+- **Diff-context blindness:** a review that reads only the diff
+  misses what the diff breaks elsewhere: callers relying on the
+  old contract, invariants enforced in another file, tests
+  asserting the changed behavior. Dumping the whole repository
+  into context buries the same evidence; measured reviewers get
+  worse, not better, as undifferentiated context grows. The
+  working set is named in the report: the change, its callers,
+  its covering tests, and the invariants it touches. A verdict
+  on a diff whose working set was never assembled states that
+  limit instead of implying coverage.
+- **Review-volume substitution:** comment count standing in for
+  review quality. An automated or human review is scored on
+  issue coverage and false positives together; a review that
+  finds nothing real and flags twenty style nits has negative
+  value, because it spends the author's attention and teaches
+  dismissal. Findings carry severity and evidence so coverage
+  can be judged; volume alone is reported as volume.
 
 ## Performance shape
 

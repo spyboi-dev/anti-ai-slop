@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.8.0 (2026-12-10)
+
+- Paired-delta pattern: a rewrite is judged by its delta from
+  the source. Paired measurement shows model rewriting drifts
+  one way (longer words, nominalizations, passive
+  constructions, and commas up; contractions, questions, and
+  first person down); a uniform drift the brief did not ask
+  for gets reverted. Profile-limits pattern: a voice profile
+  extracts only small-sample-supported features (function-word
+  rates, sentence spread, punctuation habits), and the author
+  arbitrates resemblance. Measured-surface pattern: contrast
+  ratios computed from actual pairs, states exercised on the
+  rendered page; a screenshot cannot show a failing ratio.
+  Context-budget pattern: review reads the change plus its
+  callers, tests, and touched invariants, and review quality
+  is coverage with false positives, not comment count.
+- check_slop.py: --voice-sample reports per-author profile
+  deviations against the sample's own spread, with sample-size
+  guards (paragraph and function-word metrics gated on
+  counts that carry signal). --source reports rewrite delta
+  with a formalization-drift verdict across seven axes.
+  Distributional statistics gain contraction, question,
+  long-word, and passive-construction rates. UI scan computes
+  contrast ratios for solid pairs declared in one rule, flags
+  pairs under threshold (4.5:1 body, 3:1 large text), and
+  counts translucent or gradient pairs as unmeasured.
+- Writing: formalization-drift and voice-profile-deviation
+  patterns with keep conditions. UI: measured-contrast and
+  rendered-state evidence under access blockers. Code:
+  diff-context blindness and review-volume substitution.
+- Corpus grows to 13 fixtures (contrast slop and clean pair);
+  gates hold at recall 1.0, precision 1.0, zero false
+  positives. Evals grow to 29 cases (voice profile,
+  formalization drift, measured contrast, diff-context
+  review). Iteration 8: 139/139 assertions pass, new-case
+  assertions 20/20. Trigger queries: 28 should, 11 should-not.
+- README checker line now names voice-profile, rewrite-delta,
+  and computed contrast reports.
+
 ## 1.7.0 (2026-12-10)
 
 - Distributional layer: tells split into rare-and-damning

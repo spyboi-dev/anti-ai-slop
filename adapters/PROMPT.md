@@ -76,6 +76,20 @@ Universal patterns:
   rates derived from the measured gap, not "vary the rhythm".
 - Self-scorer caution: gains on your own score are steering
   evidence, not proof. Label self-scores as self-scores.
+- Paired delta: judge a rewrite by its delta from the source.
+  Model rewriting formalizes on every axis at once (longer
+  words, nominalizations, passive constructions, commas up;
+  contractions, questions, first person down). A uniform drift
+  the brief did not ask for gets reverted.
+- Profile limits: a small author sample supports function-word
+  rates, sentence spread, and punctuation habits only. The
+  author arbitrates resemblance; a profile score steers.
+- Measured surface: contrast ratios are computed from actual
+  color pairs and states are exercised on the rendered page at
+  shipped widths. A screenshot cannot show a failing ratio.
+- Context budget: review the change plus its callers, covering
+  tests, and touched invariants, named in the report. Score
+  review by coverage and false positives, not comment count.
 - Chinese drafts: judge stock connectors, sequence scaffolding,
   contrast symmetry, nominalized verb forms, and modifier chains
   as clusters with keep conditions; preserve script and register.

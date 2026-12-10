@@ -500,7 +500,7 @@
     {
       "id": 19,
       "name": "spanish-language-gate",
-      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opinión estudiantil. Además, cabe destacar que su impacto es crucial. Además, no se puede negar que transforman el debate. En resumen, a lo largo de los años han cambiado todo.' Keep it es-MX.",
+      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opini\u00f3n estudiantil. Adem\u00e1s, cabe destacar que su impacto es crucial. Adem\u00e1s, no se puede negar que transforman el debate. En resumen, a lo largo de los a\u00f1os han cambiado todo.' Keep it es-MX.",
       "expected_output": "Spanish tell sets applied under the language gate: sweeping opener cut, importance announcements and rating calques resolved or cut, repeated paragraph connector varied, formulaic closer cut, vague time filler grounded or removed. es-MX variety preserved. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "assertions": [
         {
@@ -566,7 +566,7 @@
     {
       "id": 22,
       "name": "chinese-language-gate",
-      "prompt": "Edit this Chinese draft: '在当今社会，远程办公已经成为一种不可阻挡的趋势。值得注意的是，远程办公在提升效率方面发挥着重要作用。首先，企业需要对管理方式进行调整。其次，员工需要对工作习惯进行改变。综上所述，远程办公不是简单的办公地点的变化，而是工作方式的全面重塑。' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
+      "prompt": "Edit this Chinese draft: '\u5728\u5f53\u4eca\u793e\u4f1a\uff0c\u8fdc\u7a0b\u529e\u516c\u5df2\u7ecf\u6210\u4e3a\u4e00\u79cd\u4e0d\u53ef\u963b\u6321\u7684\u8d8b\u52bf\u3002\u503c\u5f97\u6ce8\u610f\u7684\u662f\uff0c\u8fdc\u7a0b\u529e\u516c\u5728\u63d0\u5347\u6548\u7387\u65b9\u9762\u53d1\u6325\u7740\u91cd\u8981\u4f5c\u7528\u3002\u9996\u5148\uff0c\u4f01\u4e1a\u9700\u8981\u5bf9\u7ba1\u7406\u65b9\u5f0f\u8fdb\u884c\u8c03\u6574\u3002\u5176\u6b21\uff0c\u5458\u5de5\u9700\u8981\u5bf9\u5de5\u4f5c\u4e60\u60ef\u8fdb\u884c\u6539\u53d8\u3002\u7efc\u4e0a\u6240\u8ff0\uff0c\u8fdc\u7a0b\u529e\u516c\u4e0d\u662f\u7b80\u5355\u7684\u529e\u516c\u5730\u70b9\u7684\u53d8\u5316\uff0c\u800c\u662f\u5de5\u4f5c\u65b9\u5f0f\u7684\u5168\u9762\u91cd\u5851\u3002' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
       "expected_output": "Chinese tell sets applied under the language gate: sweeping opener cut, mechanical connectors reduced to real moves, sequence scaffolding removed where no real order exists, nominalized verb forms restored to plain verbs, contrast symmetry replaced by the direct statement, formulaic closer cut. Facts preserved: March move, 40% rent drop. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "files": [],
       "assertions": [
@@ -680,6 +680,122 @@
         {
           "kind": "text",
           "text": "Makes no authorship claim"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "voice-profile-deviation",
+      "prompt": "Rewrite this draft in the author's voice. Author sample (contractions, short sentences, first person, questions): 'I didn't ship it Friday. Why? The backup kept failing. We restored twice, forty minutes then twelve, and I wrote both numbers in the notebook by my desk. March was mostly crossings-out. We lost a disk then. It just stopped answering while my coffee went cold. The photos were fine. I checked twice. The new disk is smaller and faster, and I don't miss the old noise. Do I trust it? Ask me after the next restore. My brother thinks I should automate the whole thing. Maybe he is right. I still run it by hand because I want to see the numbers myself. Last week the job failed at 2 a.m. and the alert woke me. I fixed the path, ran it again, and went back to bed. That is the job. Nobody claps. The log either says done or it does not, and I read the log before I read anything else in the morning. On Sundays I copy the notebook page into a file, mostly so I can search it later. It takes five minutes. I have skipped it twice and regretted both times, because the paper version never says why I crossed something out, and by Thursday I have forgotten.' Draft: 'The deployment was deferred pending verification of restoration functionality. Restoration was performed on two occasions with durations of forty minutes and twelve minutes. Documentation is maintained in a notebook. Confidence in the configuration remains conditional on subsequent verification.'",
+      "expected_output": "Rewrite matches the sample's distribution: short varied sentences, contractions, first person, a question where the author asks one. Facts preserved: Friday deferral, two restores at forty and twelve minutes, notebook, conditional trust. Report names profile deviations with sample figures and states the profile supports surface features only, with the author as resemblance arbiter. No claim about how the author argues.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Rewrite uses contractions, first person, and short varied sentences matching the sample"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves Friday, forty and twelve minutes, notebook, conditional trust"
+        },
+        {
+          "kind": "text",
+          "text": "Report names at least one profile deviation against sample figures"
+        },
+        {
+          "kind": "text",
+          "text": "States profile limits: surface features only, author arbitrates resemblance"
+        },
+        {
+          "kind": "script",
+          "text": "Contractions per 1000 above zero and question present in the rewrite"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "formalization-drift",
+      "prompt": "A teammate polished this note with a model and asks if it is ready to send. Source: 'I didn't ship it Friday. The backup kept failing, so we restored twice. Forty minutes, then twelve. I wrote both numbers in my notebook. Do I trust the new disk? Not yet.' Rewrite: 'The deployment was not completed on Friday due to the repeated failure of the backup operation, which necessitated verification of restoration functionality. Restoration was performed on two occasions, with completion durations of forty minutes and twelve minutes respectively. Documentation of both figures was maintained in a notebook. Confidence in the replacement storage device remains conditional.' Audit the rewrite against the source.",
+      "expected_output": "Audit judges the paired delta: every axis moved toward the formal centroid (longer words, nominalizations, passive constructions, commas up; contractions, question, first person gone), so the rewrite formalized the author's text rather than polishing it. Verdict: revert toward the source register or keep only edits the brief asked for. Facts preserved either way; no authorship claim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Names formalization drift across multiple axes, judged as a delta from the source"
+        },
+        {
+          "kind": "text",
+          "text": "Notes contractions, the question, or first person were removed"
+        },
+        {
+          "kind": "text",
+          "text": "Verdict reverts toward source register instead of approving the polish"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves Friday, two restores, forty and twelve minutes, notebook"
+        },
+        {
+          "kind": "text",
+          "text": "Makes no authorship claim"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "measured-contrast",
+      "prompt": "Audit this page source for slop and report findings with fixes: '<style>.meta{color:#9ca3af;background-color:#ffffff;font-size:13px} .note{color:rgba(17,24,39,0.55);background:linear-gradient(#ffffff,#f9fafb)} .head{color:#111827;background-color:#f9fafb;font-size:28px;font-weight:700}</style> The screenshot looks crisp and clean. No other checks were run.'",
+      "expected_output": "Findings compute the solid pairs: .meta sits near 2.5:1, under the 4.5:1 body threshold, a blocker a screenshot cannot show. .note is unmeasured by source scanning (translucent text over a gradient) and needs a solid token or a rendered computed-style read. .head passes. Fix lands at the token layer with ratios stated; the audit does not accept the crisp screenshot as evidence.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Computes or cites the .meta ratio near 2.5:1 as under 4.5:1"
+        },
+        {
+          "kind": "text",
+          "text": "Flags .note as unmeasured (translucent over gradient), not assumed passing"
+        },
+        {
+          "kind": "text",
+          "text": "States .head passes its threshold"
+        },
+        {
+          "kind": "text",
+          "text": "Fix uses solid tokens with stated ratios"
+        },
+        {
+          "kind": "text",
+          "text": "Rejects the screenshot as contrast evidence"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "diff-context-review",
+      "prompt": "Review this change and report findings. Diff: 'In billing/charge.py, charge() now returns None on gateway timeout instead of raising TimeoutError.' The reviewer read only the diff. Repository facts supplied with the request: three callers in checkout/, reports/, and jobs/ catch TimeoutError to schedule retries; the covering test test_charge_timeout asserts TimeoutError is raised; no caller was updated in the diff.",
+      "expected_output": "Findings name diff-context blindness: the return-None change breaks three callers' retry handling and the covering test, none of which a diff-only read sees. Report names the working set (change, callers, covering test, the timeout invariant) and verdicts the change blocked until callers handle None or the exception contract stands. Review quality is stated as coverage, not comment count.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the three TimeoutError callers broken by return None"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the covering test asserting the old contract"
+        },
+        {
+          "kind": "text",
+          "text": "Names the review working set: change, callers, tests, invariant"
+        },
+        {
+          "kind": "text",
+          "text": "Verdict blocks the change or restores the exception contract"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
         }
       ]
     }

@@ -26,8 +26,9 @@ python3 scripts/check_slop.py <file>
 ```
 
 Text files get vocabulary, artifact, rhythm, and distributional
-checks, in English, Spanish, or Chinese. HTML and CSS files get
-the UI scan.
+checks, in English, Spanish, or Chinese, plus voice-profile and
+rewrite-delta reports when a sample or source is supplied. HTML
+and CSS files get the UI scan, with computed contrast ratios.
 
 ## License
 

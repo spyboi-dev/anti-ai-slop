@@ -234,6 +234,43 @@ blind comparison, an independent detector, or a human editor's
 verdict recorded before unblinding. Report self-scores as
 self-scores.
 
+**Paired-delta pattern.** A rewrite is judged by its delta from
+the source, not by absolute rates alone. Paired measurement
+shows model rewriting drifts one way: longer words, more
+nominalizations and passive constructions, more commas, while
+contractions, questions, and first person thin out. A rewrite
+that formalizes on every axis at once has applied the model
+centroid to the author's text, however clean each sentence
+reads. Report the delta per axis; a delta the brief did not
+ask for gets reverted, not praised as polish.
+
+**Profile-limits pattern.** A voice profile extracts only what
+small samples support: function-word rates, sentence-length
+spread, punctuation and contraction rates, paragraph length,
+stance markers. It does not extract how the author argues,
+what they intend, or a field-blind personality, because a few
+pages cannot carry those claims. The author arbitrates
+resemblance; a profile score is steering evidence under the
+self-scorer pattern, and a sample the model already edited
+profiles the editor as much as the author, which the report
+states.
+
+**Measured-surface pattern.** A surface ships measured or it
+ships as slop by definition: contrast ratios computed from
+the actual color pairs, computed styles read from the
+rendered page, states exercised at shipped widths. A
+screenshot cannot show a 3.9:1 pair, a hover-only affordance,
+or a layout that breaks one width down. Source scanning
+settles the source layer only; the rendered pass decides.
+
+**Context-budget pattern.** Review evidence is budgeted, not
+maximized. A diff read alone misses cross-file invariants;
+the whole repository dumped into context buries them. The
+working set is the change plus its callers, its tests, and
+the invariants it touches, named in the report. Review
+quality is coverage and false positives together; comment
+count alone measures volume, not review.
+
 ## Common sense tests
 
 - **Reader model.** Assume a competent reader. Anything they derive
@@ -293,14 +330,22 @@ verdict bands where they apply.
    density), distributional statistics (commas per sentence,
    sentence-length variance, short-sentence share, bimodal shape,
    first-person and proper-noun density, type-token ratio),
-   rhythm statistics, and slop density (weighted tells
-   per 1,000 words). For HTML/CSS artifacts run the UI scan:
+   rhythm statistics, rewrite-drift statistics (contraction,
+   question, long-word, and passive-construction rates), and
+   slop density (weighted tells per 1,000 words). With
+   `--voice-sample <file>` the checker also reports a
+   per-author profile deviation: the draft's rates against
+   the sample's own spread, metric by metric, with the
+   sample size stated. For HTML/CSS artifacts run the UI scan:
    `python3 scripts/check_slop.py <file.html>` checks stock
    accents, gradient text, colored and heavy shadows, glass on
    resting surfaces, radius and type-scale drift, raw hex scatter,
    layering escalation, and motion without a reduced-motion path;
    pass `--design-md` to flag token drift against the project's
-   token block. For Spanish text pass `--lang es`: the checker
+   token block. The scan also computes contrast ratios for
+   solid color pairs declared in one rule and flags pairs
+   under 4.5:1; pairs split across rules or over images are
+   reported as unmeasured, never assumed. For Spanish text pass `--lang es`: the checker
    swaps in the Spanish tell sets (stock openers, connector
    pileup, calques, rating phrases) and leaves English lists off.
    For CI, `--sarif` emits SARIF 2.1.0 so findings land as code-
@@ -380,7 +425,12 @@ Russell et al., COLM 2026: structural features alone at 93.2%, and
 surface scrubbing moved detection only 95.5% to 93.9%), generation
 versus editing stylometric traces (Shan et al., EMNLP 2026),
 package-hallucination rates in generated code (USENIX Security 2025,
-2.23M samples), code-quality data (GitClear 2025), and a 2026
+2.23M samples), code-quality data (GitClear 2025), paired-rewrite
+stylometry over 60,786 human texts and their model rewrites
+(TextPulse working paper, 2026: rewrites drift toward longer
+words, nominalizations, passive constructions, and commas while
+contractions, questions, and first person thin out; the drift
+direction is uniform, its size is per model), and a 2026
 matched-corpus measurement (1,154 pre-2023 human answers and 894
 pre-contamination work emails against seven 2026 frontier models
 at matched length: famous constructions measured as noise because

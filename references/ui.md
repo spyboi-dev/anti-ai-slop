@@ -161,6 +161,25 @@ widths the product ships to (narrow phone, tablet, desktop at
 minimum), because template convergence hides at the width the
 template was designed for and breaks at the others.
 
+- Measured contrast: contrast is computed, never eyeballed. A
+  muted pair that reads crisp in a thumbnail can sit at 3.9:1.
+  The checker computes ratios for solid color pairs declared
+  in one rule and flags pairs under 4.5:1 (3:1 for large text
+  and UI components). Pairs split across rules, inherited, or
+  set over images and gradients are unmeasured by source
+  scanning: the rendered pass reads computed styles and
+  reports the ratio, or the audit states the pair went
+  unmeasured. Opacity-reduced text over an unknown background
+  is unmeasured by construction and gets a solid token.
+- Rendered-state evidence: a static screenshot settles the
+  static layer only. Hover, focus, loading, empty, and error
+  states, motion timing, and scroll behavior do not appear in
+  it, and a surface assembled entirely in its first frame with
+  no state decisions behind it has skipped the inventory
+  above, however polished the frame. The audit exercises the
+  states or names them unexercised; absence of animation is
+  not a finding, absence of a state decision is.
+
 ## Convergence test
 
 The swap test for surfaces: cover the logo and the product name. If

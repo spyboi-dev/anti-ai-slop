@@ -402,6 +402,12 @@ def distributional(text):
     long_share = round(sum(1 for x in lengths if x > 28) / len(lengths), 2)
     mid_share = round(sum(1 for x in lengths if 10 <= x <= 24) / len(lengths), 2)
     bimodal = short_share >= 0.25 and long_share >= 0.25 and mid_share <= 0.3
+    contractions = len(re.findall(r"\b\w+'(?:s|re|ve|ll|d|m|t)\b", text, re.I))
+    questions = sum(1 for s in sentences if s.rstrip().endswith("?"))
+    long_words = sum(1 for w in words_list if len(w.strip("'")) >= 7)
+    passive = len(re.findall(
+        r"\b(?:is|are|was|were|be|been|being|gets?|got)\s+(?:\w+ly\s+)?\w+(?:ed|en)\b",
+        text, re.I))
     first_person = len(re.findall(r"\b(I|we|my|our|me|us)\b", text))
     proper = 0
     for sent in sentences:
@@ -419,8 +425,149 @@ def distributional(text):
         "bimodal_shape": bimodal,
         "first_person_per_1000": per1000(first_person),
         "proper_noun_per_1000": per1000(proper),
+        "contractions_per_1000": per1000(contractions),
+        "question_share": round(questions / len(lengths), 2),
+        "long_word_share": round(long_words / n, 3) if n else 0,
+        "passive_per_1000": per1000(passive),
         "type_token_ratio": ttr,
     }
+
+
+FUNCTION_WORDS = ["the", "of", "and", "a", "to", "in", "is", "it", "that",
+                  "was", "for", "on", "are", "with", "as", "i", "his",
+                  "they", "be", "at", "one", "have", "this", "from",
+                  "or", "had", "by", "but", "not", "what", "all",
+                  "were", "we", "when", "your", "can", "said", "there",
+                  "use", "an", "each", "which", "she", "do", "how",
+                  "their", "will", "up", "other", "about", "out"]
+
+
+def _quartiles(values):
+    if not values:
+        return (0, 0, 0)
+    s = sorted(values)
+    def q(p):
+        i = min(len(s) - 1, max(0, round(p * (len(s) - 1))))
+        return s[i]
+    return (q(0.25), q(0.5), q(0.75))
+
+
+def voice_metrics(text):
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", text) if x.strip()]
+    lengths = [len(x.split()) for x in sentences]
+    words = re.findall(r"[A-Za-z']+", text)
+    n = len(words)
+    per1000 = lambda c: round(c * 1000 / n, 2) if n else 0
+    q1, med, q3 = _quartiles(lengths)
+    paras = [len(p.split()) for p in re.split(r"\n\s*\n", text) if p.strip()]
+    _, pmed, _ = _quartiles(paras)
+    low_words = [w.lower() for w in words]
+    fw = {w: round(low_words.count(w) * 1000 / n, 2) if n else 0
+          for w in FUNCTION_WORDS}
+    return {
+        "words": n, "sentences": len(lengths),
+        "sentence_len_q1": q1, "sentence_len_median": med,
+        "sentence_len_q3": q3,
+        "commas_per_sentence": round(text.count(",") / len(lengths), 2) if lengths else 0,
+        "contractions_per_1000": per1000(len(re.findall(
+            r"\b\w+'(?:s|re|ve|ll|d|m|t)\b", text, re.I))),
+        "question_share": round(
+            sum(1 for s in sentences if s.rstrip().endswith("?")) / len(lengths), 2)
+            if lengths else 0,
+        "first_person_per_1000": per1000(len(re.findall(
+            r"\b(I|we|my|our|me|us)\b", text))),
+        "long_word_share": round(
+            sum(1 for w in words if len(w.strip("'")) >= 7) / n, 3) if n else 0,
+        "passive_per_1000": per1000(len(re.findall(
+            r"\b(?:is|are|was|were|be|been|being|gets?|got)\s+(?:\w+ly\s+)?\w+(?:ed|en)\b",
+            text, re.I))),
+        "nominalizations_per_1000": per1000(sum(
+            1 for w in low_words if len(w) > 5 and re.search(
+                r"(tion|sion|ment|ness|ity|ance|ence)$", w))),
+        "paragraph_words_median": pmed,
+        "paragraphs": len(paras),
+        "function_word_rates": fw,
+    }
+
+
+def voice_profile(text, sample_text):
+    """Draft rates against the author sample's own spread.
+
+    A profile from a small sample supports function-word rates,
+    sentence-length spread, punctuation and contraction rates,
+    and paragraph length. It supports no claim about how the
+    author argues. Deviations are steering evidence; the author
+    arbitrates resemblance.
+    """
+    draft = voice_metrics(text)
+    sample = voice_metrics(sample_text)
+    deviations = []
+    if sample["words"] >= 200 and draft["words"] >= 30:
+        if not (sample["sentence_len_q1"] <= draft["sentence_len_median"]
+                <= sample["sentence_len_q3"]):
+            deviations.append({
+                "metric": "sentence_len_median", "draft": draft["sentence_len_median"],
+                "sample_iqr": [sample["sentence_len_q1"], sample["sentence_len_q3"]]})
+        rate_keys = ["commas_per_sentence", "contractions_per_1000",
+                     "question_share", "first_person_per_1000",
+                     "long_word_share", "passive_per_1000",
+                     "nominalizations_per_1000"]
+        # A paragraph median from one or two paragraphs is an
+        # artifact of formatting, not a voice feature.
+        if sample["paragraphs"] >= 3 and draft["paragraphs"] >= 3:
+            rate_keys.append("paragraph_words_median")
+        for key in rate_keys:
+            sv, dv = sample[key], draft[key]
+            if sv > 0 and (dv < sv * 0.5 or dv > sv * 2):
+                deviations.append({"metric": key, "draft": dv, "sample": sv})
+            elif sv == 0 and dv > 0 and key in (
+                    "contractions_per_1000", "question_share",
+                    "first_person_per_1000"):
+                deviations.append({"metric": key, "draft": dv, "sample": 0})
+        fw_dev = []
+        # Function-word rates on a short draft swing on single
+        # occurrences; they carry signal only at length.
+        if draft["words"] >= 120:
+            for w, sv in sample["function_word_rates"].items():
+                dv = draft["function_word_rates"][w]
+                if sv >= 5 and (dv < sv * 0.4 or dv > sv * 2.5):
+                    fw_dev.append({"word": w, "draft_per_1000": dv, "sample_per_1000": sv})
+        if fw_dev:
+            deviations.append({"metric": "function_words", "words": fw_dev[:8]})
+    note = None
+    if sample["words"] < 200:
+        note = "sample under 200 words: profile carries too little signal"
+    elif draft["words"] < 30:
+        note = "draft under 30 words: too little signal to compare"
+    return {"sample_words": sample["words"], "draft": draft,
+            "sample": sample, "deviations": deviations, "note": note}
+
+
+def rewrite_delta(text, source_text):
+    """Formalization drift of a rewrite against its source.
+
+    Paired measurement: model rewriting moves every axis one
+    way (longer words, nominalizations, passive constructions,
+    and commas up; contractions, questions, and first person
+    down). Five or more axes moving that way is the finding;
+    any single axis can be a legitimate edit.
+    """
+    d, s = voice_metrics(text), voice_metrics(source_text)
+    axes = [
+        ("long_word_share", d["long_word_share"] > s["long_word_share"]),
+        ("nominalizations_per_1000", d["nominalizations_per_1000"] > s["nominalizations_per_1000"]),
+        ("passive_per_1000", d["passive_per_1000"] > s["passive_per_1000"]),
+        ("commas_per_sentence", d["commas_per_sentence"] > s["commas_per_sentence"]),
+        ("contractions_per_1000", d["contractions_per_1000"] < s["contractions_per_1000"]),
+        ("question_share", d["question_share"] < s["question_share"]),
+        ("first_person_per_1000", d["first_person_per_1000"] < s["first_person_per_1000"]),
+    ]
+    moved = [name for name, hit in axes if hit]
+    return {"source_words": s["words"], "draft_words": d["words"],
+            "length_ratio": round(d["words"] / s["words"], 2) if s["words"] else None,
+            "axes_moved_toward_formal_centroid": moved,
+            "formalization_drift": len(moved) >= 5,
+            "draft": d, "source": s}
 
 
 def frontmatter(text):
@@ -498,6 +645,68 @@ UI_CHECKS = [
     (r"tracking-\[0\.\d+em\]|letter-spacing:\s*0\.[2-9]\d*em",
      "tracked-out micro label"),
 ]
+
+
+def _parse_color(value):
+    """Solid CSS color to (r, g, b) 0-255, or None if not solid."""
+    v = value.strip().lower().rstrip(";")
+    m = re.match(r"#([0-9a-f]{3}|[0-9a-f]{6})$", v)
+    if m:
+        h = m.group(1)
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    m = re.match(r"rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$", v)
+    if m:
+        alpha = m.group(4)
+        if alpha is not None:
+            a = float(alpha.rstrip("%")) / (100 if alpha.endswith("%") else 1)
+            if a < 1:
+                return None
+        return tuple(int(m.group(i)) for i in (1, 2, 3))
+    return None
+
+
+def _contrast_ratio(fg, bg):
+    def lum(rgb):
+        def chan(c):
+            c = c / 255
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        r, g, b = (chan(c) for c in rgb)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    l1, l2 = sorted((lum(fg), lum(bg)), reverse=True)
+    return round((l1 + 0.05) / (l2 + 0.05), 2)
+
+
+def contrast_pairs(text):
+    """Contrast ratios for solid pairs declared in one CSS rule.
+
+    Contrast is computed, never eyeballed: a pair that reads
+    crisp in a thumbnail can sit under 4.5:1. Pairs over
+    gradients, images, or translucent colors are unmeasured
+    by source scanning and counted, never assumed.
+    """
+    measured, unmeasured = [], 0
+    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", text):
+        selector = m.group(1).strip().splitlines()[-1].strip()[-60:]
+        body = m.group(2)
+        fg_m = re.search(r"(?<![-\w])color\s*:\s*([^;}]+)", body, re.I)
+        bg_m = re.search(r"background(?:-color)?\s*:\s*([^;}]+)", body, re.I)
+        if not fg_m or not bg_m:
+            continue
+        fg, bg = _parse_color(fg_m.group(1)), _parse_color(bg_m.group(1))
+        if fg is None or bg is None:
+            unmeasured += 1
+            continue
+        size_m = re.search(r"font-size\s*:\s*([\d.]+)px", body, re.I)
+        size = float(size_m.group(1)) if size_m else 0
+        bold = bool(re.search(r"font-weight\s*:\s*(bold|[6-9]00)", body, re.I))
+        threshold = 3.0 if (size >= 24 or (size >= 18.66 and bold)) else 4.5
+        ratio = _contrast_ratio(fg, bg)
+        line = text.count("\n", 0, m.start()) + 1
+        measured.append({"selector": selector, "line": line, "ratio": ratio,
+                         "threshold": threshold, "passes": ratio >= threshold})
+    return measured, unmeasured
 
 
 def ui_scan(text, design_md_text=None):
@@ -590,8 +799,18 @@ def ui_scan(text, design_md_text=None):
         if not waived("decorative-blob", line):
             findings.append({"rule": "decorative-blob", "line": line,
                              "evidence": "blurred rounded-full background orb"})
+    pairs, unmeasured = contrast_pairs(text)
+    stats["contrast_pairs_measured"] = len(pairs)
+    stats["contrast_pairs_unmeasured"] = unmeasured
+    stats["contrast_min_ratio"] = min((p["ratio"] for p in pairs), default=None)
+    for p in pairs:
+        if not p["passes"] and not waived("contrast-below-threshold", p["line"]):
+            findings.append({
+                "rule": "contrast-below-threshold", "line": p["line"],
+                "evidence": f"{p['selector']}: {p['ratio']}:1 under {p['threshold']}:1"})
     stale = [w for w in waivers if not w["used"]]
     return {"findings": findings, "stats": stats, "stale_waivers": stale,
+            "contrast_pairs": pairs,
             "finding_count": len(findings)}
 
 
@@ -820,6 +1039,14 @@ def main():
                     "filler_adverbs"):
             report[key] = []
         report["spanish"] = spanish_report(text)
+    if "--voice-sample" in sys.argv:
+        with open(sys.argv[sys.argv.index("--voice-sample") + 1],
+                  encoding="utf-8", errors="replace") as f:
+            report["voice_profile"] = voice_profile(text, f.read())
+    if "--source" in sys.argv:
+        with open(sys.argv[sys.argv.index("--source") + 1],
+                  encoding="utf-8", errors="replace") as f:
+            report["rewrite_delta"] = rewrite_delta(text, f.read())
     report["slop_density"] = slop_density(report, words)
 
     if lang == "zh":
@@ -893,6 +1120,16 @@ def main():
         print(f"measured tells: {report['measured_tells']}")
         print(f"cadence: {report['cadence']}")
         print(f"distributional: {report['distributional']}")
+        if "voice_profile" in report:
+            vp = report["voice_profile"]
+            print(f"voice profile: sample {vp['sample_words']} words, "
+                  f"deviations {vp['deviations']}"
+                  + (f" ({vp['note']})" if vp["note"] else ""))
+        if "rewrite_delta" in report:
+            rd = report["rewrite_delta"]
+            print(f"rewrite delta: length ratio {rd['length_ratio']}, "
+                  f"axes toward formal centroid {rd['axes_moved_toward_formal_centroid']}, "
+                  f"formalization drift {rd['formalization_drift']}")
         print(f"degenerate: {report['degenerate']}")
         if report["fragmented_headers"]:
             print(f"fragmented headers: {report['fragmented_headers']}")

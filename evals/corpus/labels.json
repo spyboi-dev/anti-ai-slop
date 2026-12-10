@@ -63,6 +63,16 @@
       "label": "clean",
       "mode": "text",
       "lang": "zh"
+    },
+    {
+      "file": "slop-contrast-01.html",
+      "label": "slop",
+      "mode": "ui"
+    },
+    {
+      "file": "clean-contrast-01.html",
+      "label": "clean",
+      "mode": "ui"
     }
   ]
 }

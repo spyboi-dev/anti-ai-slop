@@ -308,6 +308,29 @@ Structural:
   humanizing move: cut the performed casualness, restore the
   specifics (who, which system, what amount, by when). Warmth in
   email comes from accurate detail, not from tone markers.
+- Formalization drift: a rewrite whose every axis moves toward
+  the formal centroid at once: words lengthen, nominalizations
+  and passive constructions rise, commas accumulate, while
+  contractions, questions, and first person thin out. Any one
+  axis can be a legitimate edit; the uniform direction is the
+  finding, because paired measurement shows model rewriting
+  drifts that way regardless of the source register. Judge the
+  delta against the source, not the draft against a generic
+  baseline. The checker reports contraction, question,
+  long-word, and passive-construction rates for both sides of
+  the comparison. Keep condition: a brief that asks for a
+  formal register owns the drift, and the report says so.
+- Voice-profile deviation: when the author supplies a sample,
+  the draft is measured against that sample's own spread, not
+  against a human average. Function-word rates, sentence
+  length spread, contraction and question rates, paragraph
+  length, and punctuation habits carry the comparison; a
+  metric outside the sample's range is a finding with the
+  sample figure named. A profile built from a few pages
+  supports those features only: it cannot state how the
+  author argues or intends, and a sample a model already
+  edited profiles the editor too. The author judges
+  resemblance; the numbers steer.
 - Grammatical standardisation: uniformly complete, correct,
   mid-complexity sentences with no fragment, aside, or compression
   a human writer under real constraints produces. Correctness is
