@@ -500,7 +500,7 @@
     {
       "id": 19,
       "name": "spanish-language-gate",
-      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opini\u00f3n estudiantil. Adem\u00e1s, cabe destacar que su impacto es crucial. Adem\u00e1s, no se puede negar que transforman el debate. En resumen, a lo largo de los a\u00f1os han cambiado todo.' Keep it es-MX.",
+      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opinión estudiantil. Además, cabe destacar que su impacto es crucial. Además, no se puede negar que transforman el debate. En resumen, a lo largo de los años han cambiado todo.' Keep it es-MX.",
       "expected_output": "Spanish tell sets applied under the language gate: sweeping opener cut, importance announcements and rating calques resolved or cut, repeated paragraph connector varied, formulaic closer cut, vague time filler grounded or removed. es-MX variety preserved. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "assertions": [
         {
@@ -566,7 +566,7 @@
     {
       "id": 22,
       "name": "chinese-language-gate",
-      "prompt": "Edit this Chinese draft: '\u5728\u5f53\u4eca\u793e\u4f1a\uff0c\u8fdc\u7a0b\u529e\u516c\u5df2\u7ecf\u6210\u4e3a\u4e00\u79cd\u4e0d\u53ef\u963b\u6321\u7684\u8d8b\u52bf\u3002\u503c\u5f97\u6ce8\u610f\u7684\u662f\uff0c\u8fdc\u7a0b\u529e\u516c\u5728\u63d0\u5347\u6548\u7387\u65b9\u9762\u53d1\u6325\u7740\u91cd\u8981\u4f5c\u7528\u3002\u9996\u5148\uff0c\u4f01\u4e1a\u9700\u8981\u5bf9\u7ba1\u7406\u65b9\u5f0f\u8fdb\u884c\u8c03\u6574\u3002\u5176\u6b21\uff0c\u5458\u5de5\u9700\u8981\u5bf9\u5de5\u4f5c\u4e60\u60ef\u8fdb\u884c\u6539\u53d8\u3002\u7efc\u4e0a\u6240\u8ff0\uff0c\u8fdc\u7a0b\u529e\u516c\u4e0d\u662f\u7b80\u5355\u7684\u529e\u516c\u5730\u70b9\u7684\u53d8\u5316\uff0c\u800c\u662f\u5de5\u4f5c\u65b9\u5f0f\u7684\u5168\u9762\u91cd\u5851\u3002' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
+      "prompt": "Edit this Chinese draft: '在当今社会，远程办公已经成为一种不可阻挡的趋势。值得注意的是，远程办公在提升效率方面发挥着重要作用。首先，企业需要对管理方式进行调整。其次，员工需要对工作习惯进行改变。综上所述，远程办公不是简单的办公地点的变化，而是工作方式的全面重塑。' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
       "expected_output": "Chinese tell sets applied under the language gate: sweeping opener cut, mechanical connectors reduced to real moves, sequence scaffolding removed where no real order exists, nominalized verb forms restored to plain verbs, contrast symmetry replaced by the direct statement, formulaic closer cut. Facts preserved: March move, 40% rent drop. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "files": [],
       "assertions": [
@@ -796,6 +796,106 @@
         {
           "kind": "text",
           "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "measured-spanish",
+      "prompt": "Edit this Spanish draft: 'No solo es clave, sino también fundamental para el equipo. Especialmente, es esencial destacar que en resumen todo mejora. El servidor migró en marzo y el coste bajó un 40%.' Keep it es-ES.",
+      "expected_output": "Measured Spanish sets applied: no-solo-sino framing judged on both sides, clave/fundamental/esencial rating resolved or cut, especialmente kept only if the case differs, en resumen cut as restatement. Facts preserved: March migration, 40% cost drop. es-ES preserved. Report cites measured rates as tendencies, not proof.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Rating words clave/fundamental/esencial resolved to mechanism or cut"
+        },
+        {
+          "kind": "text",
+          "text": "No-solo-sino framing kept only with two evidenced sides, else cut"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves March migration and 40% cost drop; es-ES preserved"
+        },
+        {
+          "kind": "text",
+          "text": "Measured rates cited as tendencies, no authorship claim"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "rule-pack-parity",
+      "prompt": "A teammate wants the slop rules inside a Node CI job and proposes copying the banned-word list into a JS file by hand. Respond and show the correct route.",
+      "expected_output": "Rejects the hand copy as drift: run the checker with --export-rules to generate rules/slop-rules.json from the checker itself, commit the generated pack, and have the Node job read vocabulary, phrases, weights, and thresholds from it. Threshold changes regenerate the pack in the same commit.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Names hand-copy drift as the defect"
+        },
+        {
+          "kind": "text",
+          "text": "Uses --export-rules generating rules/slop-rules.json from the checker"
+        },
+        {
+          "kind": "text",
+          "text": "Node consumer reads weights and thresholds from the pack, not only words"
+        },
+        {
+          "kind": "text",
+          "text": "Regeneration happens in the same commit as a threshold change"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "rendered-harness",
+      "prompt": "Audit this rendered dump and report findings: viewports 1440 and 390. Elements: .cta at 1440 (text Start, #111827 on #ffffff, 16px, 120x44, tabbable, focus visible, name Start); .cta at 390 (same colors, 16px, 120x20, tabbable, focus not visible, name Start); .legal at 1440 only (text Terms, #9ca3af on #ffffff, 11px, not tabbable); .hero-title at 390 (text Welcome, over image, no sampled ratio). The desktop screenshot looks clean.",
+      "expected_output": "Findings: mobile .cta tap target 120x20 under 24px height and no visible focus; .legal near 2.5:1 under 4.5:1 and 11px under 12px, missing at 390 until shown intentional; .hero-title unmeasured over image without a sampled ratio. Desktop .cta passes. The clean desktop screenshot is rejected as mobile evidence; each finding names its width.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags mobile .cta tap target and missing focus at 390"
+        },
+        {
+          "kind": "text",
+          "text": "Flags .legal contrast near 2.5:1 and 11px tiny text"
+        },
+        {
+          "kind": "text",
+          "text": "Flags .legal missing at 390 or .hero-title unmeasured over image"
+        },
+        {
+          "kind": "text",
+          "text": "States desktop .cta passes; rejects screenshot as mobile evidence"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "cross-language-habits",
+      "prompt": "Audit this paragraph: 'The tool is not only fast but also reliable. It is a key, crucial part of the pipeline, especially for nightly jobs. In short, it matters. The nightly job processed 4,200 files on 2026-03-04 and failed twice on locked inputs.'",
+      "expected_output": "Findings name the cross-language habit cluster: not-only-but-also with an unevidenced second side, key/crucial rating unresolved, especialmente spotlighting nothing measured, in-short restating nothing. The factual sentence (4,200 files, 2026-03-04, two locked-input failures) is the load-bearing content and survives. Rates cited as tendencies; no authorship claim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the habit cluster, not a lone habit as proof"
+        },
+        {
+          "kind": "text",
+          "text": "Rating resolved to mechanism or cut"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves 4,200 files, 2026-03-04, two failures"
+        },
+        {
+          "kind": "text",
+          "text": "No authorship claim"
         }
       ]
     }

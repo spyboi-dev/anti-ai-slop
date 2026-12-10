@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.9.0 (2026-12-10)
+
+- Cross-language habit pattern: four habits measured in all
+  seven languages of the 2026 matched corpus (not-only-but-
+  also framing, key-rating, especially, summary formulas),
+  each with a keep condition; document rates are tendencies,
+  not per-text proof. Vocabulary-independent pattern:
+  sentence-length and statistical-law features separate
+  human from model text with no word list, so the
+  distributional layer runs where no measured list exists.
+  Spanish rating rates are now frequency-measured (71%
+  against 7%); Chinese remains convergent-reported, and
+  the skill says which. Translationese persistence: the
+  model signature survives translation, weaker than in
+  generation, so translated drafts get the same audit.
+- Rule-pack parity: check_slop.py --export-rules emits
+  rules/slop-rules.json generated from the checker (schema
+  anti-ai-slop-rules/1), so non-Python consumers enforce
+  the same lists, weights, and thresholds with stable ids.
+- Rendered harness: scripts/render_check.py checks a
+  browser computed-style dump at each shipped width
+  (contrast, 12px text floor, 24px tap targets, focus
+  visibility, accessible names, missing-at-width), with
+  text over images unmeasured until sampled.
+- UI scan gains zoom-disabled, positive-tabindex, tiny-
+  text, focus-outline, 100vh, and icon-only-control
+  checks; contrast failures report the nearest passing
+  foreground. Checker gains cross-language habit counts
+  and measured Spanish rating statistics.
+- Corpus grows to 15 fixtures (accessibility slop and
+  clean pair); gates hold at recall 1.0, precision 1.0,
+  zero false positives. Evals grow to 33 cases (measured
+  Spanish, rule-pack parity, rendered harness,
+  cross-language habits). Iteration 9: 155/155 assertions
+  pass, new-case assertions 16/16. Trigger queries: 30
+  should, 11 should-not.
+
 ## 1.8.0 (2026-12-10)
 
 - Paired-delta pattern: a rewrite is judged by its delta from

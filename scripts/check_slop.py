@@ -331,6 +331,33 @@ def measured_tells(text):
     }
 
 
+def cross_language(text):
+    """Habits measured across seven languages (2026 matched corpus).
+
+    Four habits recur in every language measured: not-only-but-also
+    framing, key/crucial/essential rating, especially, and summary
+    formulas. Rates are document-level tendencies, never per-text
+    proof: 21-40% of pre-ChatGPT human pages already use at least
+    one. Counts are cluster evidence.
+    """
+    low = text.lower()
+    words = len(re.findall(r"[a-záéíóúñü']+", low)) or 1
+    per1000 = lambda c: round(c * 1000 / words, 2)
+    not_only = len(re.findall(r"\bnot only\b[^.!?]{0,120}?\bbut also\b", low))
+    not_only += len(re.findall(r"\bno solo\b[^.!?]{0,120}?\bsino (?:también|que)\b", low))
+    especially = len(re.findall(r"\bespecially\b|\bespecialmente\b", low))
+    key_rating = len(re.findall(
+        r"\b(?:key|crucial|essential|clave|fundamental|esencial|cruciales|fundamentales|esenciales)\b", low))
+    summary = len(re.findall(r"\bin short\b|\ben resumen\b|\ben síntesis\b|\bto sum up\b", low))
+    return {
+        "not_only_but_also": not_only,
+        "especially_per_1000": per1000(especially),
+        "key_rating_per_1000": per1000(key_rating),
+        "summary_formulas": summary,
+        "habits_present": sum(1 for c in (not_only, especially, key_rating, summary) if c),
+    }
+
+
 def cadence(text):
     """Cadence-band statistics.
 
@@ -644,6 +671,13 @@ UI_CHECKS = [
     (r"animate-(?:bounce|pulse|ping)\b", "idle loop animation (check: real state)"),
     (r"tracking-\[0\.\d+em\]|letter-spacing:\s*0\.[2-9]\d*em",
      "tracked-out micro label"),
+    (r"user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\.0)?\b",
+     "zoom disabled (low-vision blocker)"),
+    (r"tabindex\s*=\s*\"[1-9]\d*\"", "positive tabindex (keyboard order)"),
+    (r"font-size:\s*(?:[0-9]|1[01])(?:\.\d+)?px", "tiny text under 12px"),
+    (r"outline:\s*(?:none|0)\b(?!.*:focus)", "focus outline removed (check: replacement)"),
+    (r"(?:height|min-height):\s*100vh\b|\bh-screen\b", "full viewport height 100vh (check: dvh)"),
+    (r"<button[^>]*>\s*(?:<svg|✨|⚡|🚀|✅|🔥|💡)[^<]*</button>", "icon-only control (check: accessible name)"),
 ]
 
 
@@ -678,6 +712,21 @@ def _contrast_ratio(fg, bg):
     return round((l1 + 0.05) / (l2 + 0.05), 2)
 
 
+def _nearest_passing(fg, bg, threshold):
+    """Nearest darker/lighter variant of fg reaching threshold."""
+    best = None
+    for step in range(0, 256, 8):
+        for cand in (tuple(max(0, c - step) for c in fg),
+                     tuple(min(255, c + step) for c in fg)):
+            if _contrast_ratio(cand, bg) >= threshold:
+                dist = sum(abs(a - b) for a, b in zip(cand, fg))
+                if best is None or dist < best[0]:
+                    best = (dist, "#%02x%02x%02x" % cand)
+        if best:
+            return best[1]
+    return None
+
+
 def contrast_pairs(text):
     """Contrast ratios for solid pairs declared in one CSS rule.
 
@@ -705,7 +754,9 @@ def contrast_pairs(text):
         ratio = _contrast_ratio(fg, bg)
         line = text.count("\n", 0, m.start()) + 1
         measured.append({"selector": selector, "line": line, "ratio": ratio,
-                         "threshold": threshold, "passes": ratio >= threshold})
+                         "threshold": threshold, "passes": ratio >= threshold,
+                         "nearest_passing_fg": None if ratio >= threshold
+                         else _nearest_passing(fg, bg, threshold)})
     return measured, unmeasured
 
 
@@ -807,7 +858,9 @@ def ui_scan(text, design_md_text=None):
         if not p["passes"] and not waived("contrast-below-threshold", p["line"]):
             findings.append({
                 "rule": "contrast-below-threshold", "line": p["line"],
-                "evidence": f"{p['selector']}: {p['ratio']}:1 under {p['threshold']}:1"})
+                "evidence": f"{p['selector']}: {p['ratio']}:1 under {p['threshold']}:1"
+                            + (f"; nearest passing fg {p['nearest_passing_fg']}"
+                               if p.get("nearest_passing_fg") else "")})
     stale = [w for w in waivers if not w["used"]]
     return {"findings": findings, "stats": stats, "stale_waivers": stale,
             "contrast_pairs": pairs,
@@ -832,6 +885,11 @@ ES_WORDS = ["crucial", "desafíos", "cautivar", "sumergirse", "transformador"]
 ES_CONNECTORS = ["además", "sin embargo", "por lo tanto", "por otro lado",
                  "en primer lugar", "en segundo lugar", "por consiguiente"]
 ES_FILLER = ["muy", "bastante", "realmente", "simplemente", "básicamente"]
+# Frequency-measured in the 2026 seven-language matched corpus:
+# clave/fundamental/esencial appear in 71% of Spanish model
+# articles against 7% of human pages. Cluster evidence only.
+ES_MEASURED_RATING = ["clave", "fundamental", "esencial", "crucial",
+                      "fundamentales", "esenciales"]
 
 def spanish_report(text):
     paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
@@ -849,6 +907,9 @@ def spanish_report(text):
         "es_filler": find_hits(text, ES_FILLER),
         "es_connector_openings": openings,
         "es_repeated_connector_openings": repeated,
+        "es_measured_rating": find_hits(text, ES_MEASURED_RATING),
+        "es_no_solo_sino": len(re.findall(r"\bno solo\b[^.!?]{0,120}?\bsino (?:también|que)\b", text.lower())),
+        "es_especialmente": len(re.findall(r"\bespecialmente\b", text.lower())),
     }
 
 # Chinese tell sets (language gate): convergent reported forms
@@ -927,7 +988,50 @@ def mask_spans(text, ignore_code, ignore_quotes):
     return text
 
 
+def export_rules():
+    """Machine-readable rule pack for non-Python consumers.
+
+    Generated from the same lists the checker enforces, so the
+    pack cannot drift from the checker. Rule-pack parity: any
+    consumer reading this file gets the checker's vocabulary,
+    phrases, weights, and thresholds with stable ids.
+    """
+    pack = {
+        "schema": "anti-ai-slop-rules/1",
+        "version": "1.9.0",
+        "weights": {"strong": 2, "cluster": 1},
+        "thresholds": {"contrast_body": 4.5, "contrast_large": 3.0,
+                       "tiny_text_px": 12, "density_bands_per_1000":
+                       {"clean": 2, "light": 6, "heavy": 14}},
+        "vocabulary": {"banned_words": BANNED_WORDS,
+                       "watch_words": WATCH_WORDS,
+                       "dialect_words": DIALECT_WORDS,
+                       "filler_adverbs": FILLER_ADVERBS,
+                       "abstract_metaphors": ABSTRACT_METAPHORS},
+        "phrases": {"banned": BANNED_PHRASES, "openers": BANNED_OPENERS,
+                    "copula": COPULA_PHRASES, "signpost": SIGNPOST_PHRASES,
+                    "chatbot": CHATBOT_PHRASES, "treadmill": TREADMILL_PHRASES,
+                    "hedged_openers": HEDGED_OPENERS,
+                    "importance": IMPORTANCE_PHRASES,
+                    "evaluative": EVALUATIVE_PHRASES,
+                    "closers": CLOSER_PHRASES,
+                    "announcements": ANNOUNCEMENT_PHRASES},
+        "spanish": {"openers": ES_OPENERS, "rating": ES_RATING,
+                    "measured_rating": ES_MEASURED_RATING,
+                    "connectors": ES_CONNECTORS, "filler": ES_FILLER},
+        "chinese": {"openers": ZH_OPENERS, "connectors": ZH_CONNECTORS,
+                    "rating": ZH_RATING, "closers": ZH_CLOSERS},
+        "ui": {"stock_accents": STOCK_ACCENTS,
+               "checks": [{"pattern": p, "label": l} for p, l in UI_CHECKS]},
+        "artifact_patterns": [{"pattern": p, "kind": k} for p, k in ARTIFACT_PATTERNS],
+    }
+    print(json.dumps(pack, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main():
+    if "--export-rules" in sys.argv:
+        return export_rules()
     if len(sys.argv) < 2:
         print("usage: check_slop.py <file> [--json]", file=sys.stderr)
         return 2
@@ -994,6 +1098,7 @@ def main():
         "cadence": cadence(text),
         "distributional": distributional(text),
         "measured_tells": measured_tells(text),
+        "cross_language": cross_language(text),
         "artifacts": artifacts(text),
         "paragraphs": paragraphs(text),
         "degenerate": degenerate(text),
@@ -1118,6 +1223,7 @@ def main():
                 print(f"  line {h['line']}: {h['kind']}: {h['item']}")
         print(f"\nparagraphs: {report['paragraphs']}")
         print(f"measured tells: {report['measured_tells']}")
+        print(f"cross-language habits: {report['cross_language']}")
         print(f"cadence: {report['cadence']}")
         print(f"distributional: {report['distributional']}")
         if "voice_profile" in report:

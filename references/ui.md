@@ -273,3 +273,38 @@ primary, a committed hard-shadow style) stands through a waiver
 naming the rule and the reason at the line or file it covers;
 waivers are checked for staleness, and a waiver whose tell is gone
 is removed, because a stale waiver hides the next real finding.
+
+
+## Rendered harness
+
+Source scanning settles the source layer. The rendered
+pass decides, and it runs as a harness:
+
+1. Load the page in a real browser at each shipped width
+   (desktop, tablet, mobile at minimum).
+2. Dump computed styles per element: color, background,
+   font size and weight, box size, tabbability, focus
+   visibility, accessible name.
+3. Run `python3 scripts/render_check.py <dump.json>`.
+   It applies the source thresholds to painted values:
+   contrast 4.5:1 body and 3:1 large text, text at 12px
+   or above, tap targets at 24x24px or above, visible
+   focus on every tabbable element, an accessible name
+   on every interactive element.
+4. Text over images or gradients needs a sampled ratio
+   from the painted pixels; without one it reports
+   unmeasured, never passing.
+5. An element absent at one shipped width is a finding
+   until the hide is shown intentional (a nav collapsing
+   into a menu is a state, a CTA vanishing is a defect).
+
+Source-level blockers the harness complements: zoom
+disabled by viewport meta, positive tabindex scrambling
+keyboard order, focus outlines removed without a
+replacement, icon-only controls with no accessible name,
+text under 12px, and 100vh layouts that overflow behind
+mobile browser toolbars (use dvh/svh units). The checker
+flags each in source; the harness proves the painted
+result. A contrast failure reports the nearest passing
+foreground so the fix lands at the token layer in one
+step.

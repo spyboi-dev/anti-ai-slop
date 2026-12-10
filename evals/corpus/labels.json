@@ -73,6 +73,16 @@
       "file": "clean-contrast-01.html",
       "label": "clean",
       "mode": "ui"
+    },
+    {
+      "file": "slop-a11y-01.html",
+      "label": "slop",
+      "mode": "ui"
+    },
+    {
+      "file": "clean-a11y-01.html",
+      "label": "clean",
+      "mode": "ui"
     }
   ]
 }

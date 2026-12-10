@@ -711,3 +711,37 @@ connector, rating, and closer sets, contrast and sequence
 counts, nominalized-verb rate, modifier-chain depth, and
 repeated connector openings. English lists stay off in that
 mode.
+
+
+## Cross-language habits
+
+Four habits measured in all seven languages of the 2026
+matched corpus, each with a keep condition:
+
+- **Not-only-but-also framing.** Present in 43.5% of model
+  articles against 10.8% of human pages. Keep when both
+  sides carry distinct, evidenced claims; cut when the
+  second side restates the first at higher volume.
+- **Key-rating.** Calling things key, crucial, or essential:
+  56.0% against 9.3% pooled; Spanish clave, fundamental,
+  esencial at 71% against 7%. Resolves to mechanism,
+  measurement, or boundary under the rating pattern, or cut.
+- **Especially / especialmente.** 53.3% against 13.0%. Keep
+  when the singled-out case differs measurably from the
+  rest; cut when it spotlights nothing specific.
+- **Summary formulas.** In short, en resumen, en síntesis:
+  23.2% against 3.5%. Keep when the summary adds a judgment
+  the body earned; cut when it restates the headings.
+
+One habit is ordinary writing in every language measured.
+The cluster, at density, is the finding. The checker
+reports these counts under cross_language; Spanish runs
+add the measured rating set and the no-solo-sino count.
+
+**Translationese persistence.** The model signature
+(lexical richness and density up, rarer vocabulary,
+em-dash preference in English) persists when a model
+translates, weaker than when it generates. A translated
+draft gets the same audit as a generated one, with the
+source text as the fidelity reference; keep the source's
+register and locale forms over the translator's defaults.

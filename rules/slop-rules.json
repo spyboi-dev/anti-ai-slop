@@ -1,0 +1,534 @@
+{
+  "schema": "anti-ai-slop-rules/1",
+  "version": "1.9.0",
+  "weights": {
+    "strong": 2,
+    "cluster": 1
+  },
+  "thresholds": {
+    "contrast_body": 4.5,
+    "contrast_large": 3.0,
+    "tiny_text_px": 12,
+    "density_bands_per_1000": {
+      "clean": 2,
+      "light": 6,
+      "heavy": 14
+    }
+  },
+  "vocabulary": {
+    "banned_words": [
+      "delve",
+      "tapestry",
+      "testament",
+      "vibrant",
+      "pivotal",
+      "crucial",
+      "intricate",
+      "meticulous",
+      "bolster",
+      "garner",
+      "underscore",
+      "interplay",
+      "multifaceted",
+      "foster",
+      "leverage",
+      "utilize",
+      "commence",
+      "facilitate",
+      "encompass",
+      "paramount",
+      "groundbreaking",
+      "cutting-edge",
+      "game-changing",
+      "transformative",
+      "revolutionize",
+      "seamless",
+      "endeavor",
+      "aforementioned",
+      "harnessing",
+      "spearheading",
+      "showcasing",
+      "highlighting",
+      "emphasizing",
+      "enhancing",
+      "unprecedented",
+      "remarkable",
+      "stunning",
+      "profound",
+      "synergy",
+      "elevate",
+      "empower",
+      "streamline",
+      "supercharge",
+      "unlock",
+      "realm",
+      "beacon",
+      "ever-evolving",
+      "myriad",
+      "cornerstone",
+      "reimagine",
+      "catalyst",
+      "invaluable",
+      "bustling",
+      "nestled",
+      "unpack",
+      "actionable",
+      "impactful",
+      "learnings",
+      "bandwidth",
+      "value-add",
+      "embark"
+    ],
+    "watch_words": [
+      "robust",
+      "comprehensive",
+      "landscape",
+      "navigate",
+      "journey"
+    ],
+    "dialect_words": [
+      "practical",
+      "prioritize",
+      "quietly",
+      "steady",
+      "dependable",
+      "clearer",
+      "echoed",
+      "universally",
+      "holistic",
+      "nuanced",
+      "elucidate",
+      "poised",
+      "load-bearing"
+    ],
+    "filler_adverbs": [
+      "just",
+      "literally",
+      "honestly",
+      "simply",
+      "actually",
+      "truly",
+      "fundamentally",
+      "importantly",
+      "crucially",
+      "inherently",
+      "inevitably",
+      "really",
+      "very"
+    ],
+    "abstract_metaphors": [
+      "substrate",
+      "wedge",
+      "vector",
+      "flywheel",
+      "moat",
+      "surface area"
+    ]
+  },
+  "phrases": {
+    "banned": [
+      "it's worth noting",
+      "it is worth noting",
+      "it's important to note",
+      "at the end of the day",
+      "when it comes to",
+      "at its core",
+      "in today's world",
+      "in the age of",
+      "in the world of",
+      "the reality is",
+      "the truth is",
+      "in terms of",
+      "with regard to",
+      "in order to",
+      "going forward",
+      "let's dive in",
+      "deep dive",
+      "paradigm shift",
+      "pain points",
+      "moving forward",
+      "rest assured",
+      "this is huge",
+      "this changes everything",
+      "thought leader",
+      "blazing fast",
+      "lightning fast",
+      "next-generation",
+      "best-in-class",
+      "world-class",
+      "production-grade",
+      "battle-tested",
+      "drop-in replacement",
+      "out of the box",
+      "state-of-the-art",
+      "net-net"
+    ],
+    "openers": [
+      "in today's",
+      "in the world of",
+      "in the realm of",
+      "in an era",
+      "in a world where",
+      "have you ever wondered",
+      "picture this",
+      "imagine a world",
+      "when it comes to",
+      "as we navigate",
+      "in the ever-evolving",
+      "in today's fast-paced"
+    ],
+    "copula": [
+      "serves as",
+      "stands as",
+      "boasts",
+      "features a",
+      "offers a",
+      "plays a key role",
+      "plays a crucial role",
+      "marks a shift",
+      "represents a shift",
+      "is a testament",
+      "align with"
+    ],
+    "signpost": [
+      "in this article",
+      "in this section",
+      "let me walk you through",
+      "here's what you need to know",
+      "here is what you need to know",
+      "we will explore",
+      "let's explore",
+      "in this guide",
+      "this section covers",
+      "as mentioned earlier"
+    ],
+    "chatbot": [
+      "i hope this helps",
+      "as an ai",
+      "as of my last",
+      "let me know if",
+      "would you like me to",
+      "shall i continue",
+      "great question",
+      "you're absolutely right",
+      "of course!",
+      "certainly!",
+      "happy to help"
+    ],
+    "treadmill": [
+      "in other words",
+      "put simply",
+      "that is to say",
+      "essentially,",
+      "in summary",
+      "to sum up",
+      "overall,",
+      "in conclusion"
+    ],
+    "hedged_openers": [
+      "there are several ways",
+      "there are a few things",
+      "there are many ways",
+      "generally speaking",
+      "in general,",
+      "it is generally",
+      "when it comes to deciding"
+    ],
+    "importance": [
+      "this matters",
+      "that matters",
+      "here's why it matters",
+      "here is why it matters",
+      "what this means is",
+      "why this matters",
+      "this is important because",
+      "the key takeaway"
+    ],
+    "evaluative": [
+      "matters because",
+      "this matters because",
+      "especially valuable",
+      "builds trust",
+      "taken together",
+      "together these",
+      "another dimension",
+      "what comes next",
+      "looking ahead",
+      "helps to understand",
+      "this guide walks",
+      "clearer picture",
+      "practical tips",
+      "valuable insights"
+    ],
+    "closers": [
+      "in the end,",
+      "ultimately,",
+      "at the end of the day",
+      "all in all",
+      "when all is said and done",
+      "the takeaway is",
+      "the lesson here",
+      "what this shows is",
+      "in short,"
+    ],
+    "announcements": [
+      "also runs on its own",
+      "runs on its own",
+      "point it at",
+      "ask your agent",
+      "ask your assistant",
+      "you can also",
+      "simply run",
+      "just run",
+      "also works",
+      "works on its own"
+    ]
+  },
+  "spanish": {
+    "openers": [
+      "en la era digital",
+      "en el mundo actual",
+      "en la actualidad,",
+      "es importante destacar",
+      "es importante tener en cuenta",
+      "vale la pena señalar",
+      "cabe destacar",
+      "en conclusión",
+      "en resumen,",
+      "en definitiva,"
+    ],
+    "rating": [
+      "juega un papel fundamental",
+      "papel fundamental",
+      "papel crucial",
+      "no se puede negar que",
+      "es crucial",
+      "resulta fundamental",
+      "desbloquea el potencial",
+      "sumergirse en",
+      "a lo largo de los años",
+      "en el panorama actual",
+      "transformador"
+    ],
+    "measured_rating": [
+      "clave",
+      "fundamental",
+      "esencial",
+      "crucial",
+      "fundamentales",
+      "esenciales"
+    ],
+    "connectors": [
+      "además",
+      "sin embargo",
+      "por lo tanto",
+      "por otro lado",
+      "en primer lugar",
+      "en segundo lugar",
+      "por consiguiente"
+    ],
+    "filler": [
+      "muy",
+      "bastante",
+      "realmente",
+      "simplemente",
+      "básicamente"
+    ]
+  },
+  "chinese": {
+    "openers": [
+      "在当今社会",
+      "在当今时代",
+      "在数字化时代",
+      "随着社会的发展",
+      "随着科技的发展",
+      "随着时代的发展",
+      "在当今"
+    ],
+    "connectors": [
+      "综上所述",
+      "值得注意的是",
+      "由此可见",
+      "不难发现",
+      "众所周知",
+      "与此同时",
+      "另一方面",
+      "总而言之",
+      "换言之",
+      "也就是说",
+      "不仅如此",
+      "除此之外"
+    ],
+    "rating": [
+      "至关重要",
+      "不可或缺",
+      "发挥着重要作用",
+      "扮演着重要角色",
+      "具有重要意义",
+      "深远的影响",
+      "不可忽视",
+      "举足轻重"
+    ],
+    "closers": [
+      "综上所述",
+      "总而言之",
+      "总的来说",
+      "由此可见"
+    ]
+  },
+  "ui": {
+    "stock_accents": [
+      "#6366f1",
+      "#818cf8",
+      "#4f46e5",
+      "#8b5cf6",
+      "#a78bfa",
+      "#7c3aed",
+      "#a855f7",
+      "#9333ea",
+      "#d946ef",
+      "#ec4899",
+      "#06b6d4",
+      "indigo-500",
+      "violet-500",
+      "purple-500",
+      "fuchsia-500"
+    ],
+    "checks": [
+      {
+        "pattern": "background-clip:\\s*text|text-transparent[^}]*bg-gradient",
+        "label": "gradient headline text"
+      },
+      {
+        "pattern": "box-shadow:[^;}]*(#[0-9a-f]{3,8}|rgba?\\([^)]*\\)|oklch\\([^)]*\\))",
+        "label": "shadow (check: colored or on a resting surface)"
+      },
+      {
+        "pattern": "backdrop-filter:\\s*blur",
+        "label": "glass blur (check: resting surface)"
+      },
+      {
+        "pattern": "z-index:\\s*(999|9999|10000)\\b",
+        "label": "layering escalation (z-index 999+)"
+      },
+      {
+        "pattern": "transition:\\s*all\\b",
+        "label": "transition: all"
+      },
+      {
+        "pattern": "transition:[^;}]*(?:[5-9]\\d\\d|\\d{4,})ms",
+        "label": "UI transition over 400ms"
+      },
+      {
+        "pattern": "border-left:\\s*[3-9]px",
+        "label": "colored side-stripe callout"
+      },
+      {
+        "pattern": "href=\\\"#\\\"",
+        "label": "link to # (unfinished navigation)"
+      },
+      {
+        "pattern": "placeholder=\\\"[^\\\"]*\\\"(?![^>]*<label)",
+        "label": "placeholder (check: used as label)"
+      },
+      {
+        "pattern": "(?:✨|⚡|🚀|✅|🔥|💡)",
+        "label": "emoji used as iconography"
+      },
+      {
+        "pattern": "shadow-(?:2xl|indigo|violet|purple|fuchsia)",
+        "label": "heavy or colored utility shadow"
+      },
+      {
+        "pattern": "bg-gradient-to-[a-z]+\\s+from-(?:indigo|violet|purple|fuchsia)",
+        "label": "stock purple gradient"
+      },
+      {
+        "pattern": "animate-(?:bounce|pulse|ping)\\b",
+        "label": "idle loop animation (check: real state)"
+      },
+      {
+        "pattern": "tracking-\\[0\\.\\d+em\\]|letter-spacing:\\s*0\\.[2-9]\\d*em",
+        "label": "tracked-out micro label"
+      },
+      {
+        "pattern": "user-scalable\\s*=\\s*no|maximum-scale\\s*=\\s*1(?:\\.0)?\\b",
+        "label": "zoom disabled (low-vision blocker)"
+      },
+      {
+        "pattern": "tabindex\\s*=\\s*\\\"[1-9]\\d*\\\"",
+        "label": "positive tabindex (keyboard order)"
+      },
+      {
+        "pattern": "font-size:\\s*(?:[0-9]|1[01])(?:\\.\\d+)?px",
+        "label": "tiny text under 12px"
+      },
+      {
+        "pattern": "outline:\\s*(?:none|0)\\b(?!.*:focus)",
+        "label": "focus outline removed (check: replacement)"
+      },
+      {
+        "pattern": "(?:height|min-height):\\s*100vh\\b|\\bh-screen\\b",
+        "label": "full viewport height 100vh (check: dvh)"
+      },
+      {
+        "pattern": "<button[^>]*>\\s*(?:<svg|✨|⚡|🚀|✅|🔥|💡)[^<]*</button>",
+        "label": "icon-only control (check: accessible name)"
+      }
+    ]
+  },
+  "artifact_patterns": [
+    {
+      "pattern": "citeturn\\d",
+      "kind": "chat citation token"
+    },
+    {
+      "pattern": "oaicite",
+      "kind": "chat citation token"
+    },
+    {
+      "pattern": "oai_citation",
+      "kind": "chat citation token"
+    },
+    {
+      "pattern": "contentReference\\[",
+      "kind": "chat citation token"
+    },
+    {
+      "pattern": "\\[cite:\\s*\\d",
+      "kind": "chat citation token"
+    },
+    {
+      "pattern": "grok_card|grok_render",
+      "kind": "chat citation token"
+    },
+    {
+      "pattern": "ppl-ai-file-upload|attached_file",
+      "kind": "chat citation token"
+    },
+    {
+      "pattern": "utm_source=(chatgpt|openai|copilot|perplexity)",
+      "kind": "AI tracking param"
+    },
+    {
+      "pattern": "referrer=(grok|chatgpt)\\.com",
+      "kind": "AI tracking param"
+    },
+    {
+      "pattern": "\\[(Your|Insert|INSERT|Name|Company|TODO)[^\\]]*\\]",
+      "kind": "unfilled placeholder"
+    },
+    {
+      "pattern": "\\{\\{[a-z_]+\\}\\}",
+      "kind": "template placeholder"
+    },
+    {
+      "pattern": "202\\d-XX-XX|XX/XX",
+      "kind": "dated blank"
+    },
+    {
+      "pattern": "\\[span_\\d+\\]",
+      "kind": "chat span token"
+    }
+  ]
+}

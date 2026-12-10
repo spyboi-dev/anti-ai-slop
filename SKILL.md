@@ -263,6 +263,44 @@ screenshot cannot show a 3.9:1 pair, a hover-only affordance,
 or a layout that breaks one width down. Source scanning
 settles the source layer only; the rendered pass decides.
 
+**Cross-language habit pattern.** Four habits recur in every
+language measured in the 2026 seven-language matched corpus:
+not-only-but-also framing, key-rating words,
+especially, and summary formulas. The habits transfer; their
+surface forms and rates are per language (Spanish rating words
+appear in 71% of model articles against 7% of human pages).
+Document-level rates are tendencies, not per-text proof: up
+to 40% of pre-ChatGPT human pages already use one habit.
+Flag the cluster in the language measured, never a lone habit.
+
+**Vocabulary-independent pattern.** Sentence-length and
+statistical-language-law features separate human from model
+text without any word list (Spanish scientific prose: the
+full vocabulary-free set matches a lexical baseline at
+F1 0.943, false positives under 4%). Where no measured word
+list exists for a language, the distributional layer still
+runs: sentence-length spread, commas per sentence, and
+specificity rates are the evidence, and the report says the
+vocabulary layer was not applied.
+
+**Rule-pack parity pattern.** The checker's lists, weights,
+and thresholds ship as a machine-readable pack generated
+from the checker itself (`--export-rules`), so a non-Python
+consumer enforces the same rules with the same ids. A
+hand-copied list in another tool drifts within one release;
+a generated pack cannot. Any threshold change regenerates
+the pack in the same commit.
+
+**Rendered-harness pattern.** The measured-surface pass
+runs as a harness, not an eyeball: a computed-style dump
+from a real browser at each shipped width, checked by
+`scripts/render_check.py` for contrast, text size, tap
+targets, focus visibility, accessible names, and elements
+missing at a width. Text over images needs a sampled ratio
+or it reports unmeasured. A finding names the width it
+failed at; a pass at desktop width proves nothing about
+mobile.
+
 **Context-budget pattern.** Review evidence is budgeted, not
 maximized. A diff read alone misses cross-file invariants;
 the whole repository dumped into context buries them. The
@@ -332,7 +370,7 @@ verdict bands where they apply.
    first-person and proper-noun density, type-token ratio),
    rhythm statistics, rewrite-drift statistics (contraction,
    question, long-word, and passive-construction rates), and
-   slop density (weighted tells per 1,000 words). With
+   slop density (weighted tells per 1,000 words), and cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas). `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, dump computed styles from a browser and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
    `--voice-sample <file>` the checker also reports a
    per-author profile deviation: the draft's rates against
    the sample's own spread, metric by metric, with the
@@ -430,7 +468,7 @@ stylometry over 60,786 human texts and their model rewrites
 (TextPulse working paper, 2026: rewrites drift toward longer
 words, nominalizations, passive constructions, and commas while
 contractions, questions, and first person thin out; the drift
-direction is uniform, its size is per model), and a 2026
+direction is uniform, its size is per model), a seven-language matched-corpus measurement (Hastewire Research, October 2026, technical report November 2026: 2,100 pre-ChatGPT human pages against 2,100 model articles across English, Spanish, Portuguese, Italian, French, German, and Catalan; four habits recur in all seven languages, Spanish rating words at 71% against 7%, the em dash over-represented only in English), vocabulary-free Spanish stylometry (Moyano-Moreno, Linguamática 2026: sentence-length features most discriminative, F1 0.943 without lexical forms), cross-linguistic generation and translation profiles (Style of Machines, StyGenAI 2026: the signature persists into translation, weaker than in generation), and a 2026
 matched-corpus measurement (1,154 pre-2023 human answers and 894
 pre-contamination work emails against seven 2026 frontier models
 at matched length: famous constructions measured as noise because
