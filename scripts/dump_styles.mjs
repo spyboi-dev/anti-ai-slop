@@ -84,7 +84,7 @@ for (const width of widths) {
       if (!el) return false;
       const before = getComputedStyle(el);
       const b = before.outlineStyle + before.outlineWidth + before.boxShadow + before.borderColor;
-      el.focus();
+      el.focus({ focusVisible: true });
       const after = getComputedStyle(el);
       const a = after.outlineStyle + after.outlineWidth + after.boxShadow + after.borderColor;
       el.blur();
