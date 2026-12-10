@@ -72,7 +72,11 @@ for (const width of widths) {
     }
     return out;
   }, width);
-  // Probe focus visibility for tabbable elements.
+  // Probe focus visibility for tabbable elements. A real
+  // Tab press first puts the page in keyboard modality, so
+  // :focus-visible styles apply the way a keyboard user's
+  // focus would paint them; script focus alone does not.
+  await page.keyboard.press("Tab").catch(() => {});
   for (const row of rows) {
     if (!row.tabbable) { row.focus_visible = false; continue; }
     row.focus_visible = await page.evaluate((sel) => {
