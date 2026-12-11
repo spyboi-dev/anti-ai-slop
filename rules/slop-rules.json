@@ -1,16 +1,43 @@
 {
   "schema": "anti-ai-slop-rules/1",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "judge_limit": {
     "basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)",
     "rule": "deterministic exit codes gate; model scores steer; severity and confidence stay separate axes"
+  },
+  "base_rate": {
+    "basis": "15,594 pre-ChatGPT student essays vs 600 model essays on matched prompts (2026): at least one core sign in 13.4% of student essays vs 15.0% of model essays; two or more distinct core signs in 0.3% vs 2.0%",
+    "rule": "a tell at the matched population's base rate never flags; count distinct sign classes and require lift over the population baseline"
   },
   "reference_checks": {
     "doi_shape": "10.<4-9 digits>/<suffix>",
     "arxiv_shape": "arXiv:YYMM.NNNNN",
     "isbn13": "checksum validated",
-    "offline_only": true,
-    "note": "shape decides nothing about resolution; resolution and cited-title match are a separate online step"
+    "offline_only": false,
+    "online": {
+      "flag": "--online",
+      "sources": [
+        "crossref (authoritative metadata)",
+        "openalex (coverage, retraction flag)",
+        "doi handle API (existence)",
+        "arxiv API"
+      ],
+      "title_match_thresholds": {
+        "verified": 0.9,
+        "possible_match": 0.75
+      },
+      "statuses": [
+        "verified",
+        "possible_match",
+        "mismatch",
+        "needs_correction",
+        "resolved",
+        "not_found",
+        "check_failed"
+      ],
+      "rule": "a failed source is named and never counts as fabrication; entries without identifiers get no fabrication verdict"
+    },
+    "note": "shape decides nothing about resolution; without --online the report states resolution was not checked"
   },
   "distributional_diagnostics": {
     "mattr_window": 50,

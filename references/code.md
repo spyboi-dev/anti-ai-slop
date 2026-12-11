@@ -368,6 +368,20 @@ out of scope here; slop fails at human utility, not correctness.
   band while slop deltas vary widely, so a green suite never
   certifies the artifact. The review reads the delta metrics
   beside the test result, every time.
+- **Volume-quality pattern.** Code volume predicts structural
+  degradation in agent output: as models grow more capable
+  they generate more bloated, more coupled code, and volume
+  tracks the decay closely enough to serve as its proxy (Zhu,
+  Tsantalis and Rigby, ASE 2026). Neither a passing suite nor
+  a more detailed prompt mitigates it. The control is set
+  before generation, not after: module boundaries, a coupling
+  budget, and a volume budget per task, with the volume delta
+  gated like a test. A review that asks only "does it work"
+  and "was the prompt detailed" has checked the two things
+  measurement says do not protect the structure. Leave it
+  when: volume grows because the task's real surface grew,
+  with the new modules carrying their own boundaries and
+  tests.
 
 ## Gate placement and mirrors
 

@@ -37,7 +37,11 @@ revises.
       binding test
 - [ ] References verified before style: identifier shapes
       checked, resolution state reported, cited titles
-      matched where resolution ran
+      matched where resolution ran; a failed source named,
+      never counted as fabrication; retracted works flagged
+- [ ] Base rate named: findings weighed against the matched
+      population's baseline, distinct sign classes counted,
+      no single class at base rate flagged alone
 - [ ] Findings carry severity and confidence as separate
       axes, each with its artifact
 

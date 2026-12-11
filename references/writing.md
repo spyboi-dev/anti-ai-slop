@@ -784,7 +784,15 @@ the patterns below judge what the conventions carry.
   supports stay bound. An edit that drops a citation,
   attaches it to a stronger claim, or merges two citations
   into one support fails the fidelity pattern regardless of
-  prose quality.
+  prose quality. Where identifiers exist, resolution runs
+  before the style pass (`--online`): a DOI that resolves to
+  a different work than the cited title is a mismatch, not a
+  pass; a retracted work or a conflicting year is
+  needs-correction with the resolved record named; a source
+  that errored is check-failed, never fabrication; an entry
+  with no identifier gets no fabrication verdict. The
+  corrected record is reported beside the citation; the
+  source text changes only by the author's hand.
 - **Grant feasibility binding.** In proposals, every aim
   binds to a feasibility fact: preliminary data, named
   personnel, equipment, timeline, or prior delivery. An aim

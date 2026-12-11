@@ -51,6 +51,10 @@
     "Verify these DOIs and references before I submit the paper",
     "This discussion was LLM-drafted and line edits still sound machine-written, rebuild it",
     "Our weekly AI audit flags a different set of issues every run, check whether it converges",
-    "The agent split files to just under the size cap and the docs still show the old value, review it"
+    "The agent split files to just under the size cap and the docs still show the old value, review it",
+    "Verify these citations actually resolve to the papers they name",
+    "Check whether this DOI matches the title in my reference list",
+    "Is one AI-sounding phrase enough to flag this student essay?",
+    "The agent's PR passes tests but added 2,000 lines, review it for bloat"
   ]
 }

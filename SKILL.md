@@ -127,6 +127,23 @@ size. Editing against an inverted tell pushes text toward the
 current machine shape, so a fixed list applied without
 re-measurement can make a draft worse while its score improves.
 
+**Base-rate pattern.** A tell's weight is its lift over the
+matched population's base rate, not its presence. In 15,594
+pre-ChatGPT student essays against 600 model essays on the
+same prompts (2026), at least one core sign appears in 13.4%
+of student essays and 15.0% of model essays: near noise. Two
+or more distinct core signs appear in 0.3% against 2.0%:
+signal. Count distinct sign classes before judging a cluster,
+name the population the baseline came from (students,
+non-native writers, a genre, a venue), and never flag a sign
+sitting at that population's base rate. A pooled "human"
+baseline applied to a population with a higher natural rate
+manufactures findings. The checker reports distinct sign
+classes beside density for this judgment. Counting rules are
+fixed before the count runs, and an independent recount from
+the written rules alone is the check that the count means
+what it claims.
+
 **Voice-sample pattern.** When the author supplies a sample of their
 own writing, the rewrite matches that sample's rhythm, word choices,
 and quirks instead of a neutral clean register. Removing tells toward
@@ -370,7 +387,22 @@ resolution or registry existence; a report states which layer
 ran, and an offline pass is never reported as verified. A
 cited title must match the title its identifier resolves to;
 that comparison is an attribution test with a named artifact,
-not a scanner output.
+not a scanner output. The online step resolves each DOI and
+arXiv identifier against independent indexes and compares
+field by field: title against the resolved title, year
+against the resolved year, retraction state where an index
+carries it. Outcomes stay distinct: verified, possible match
+(the author checks), mismatch (the identifier belongs to a
+different work, the most dangerous fabrication because it
+resolves), needs correction (the work exists, a field
+conflicts or it stands retracted), resolved with no cited
+title to compare, not found, and check failed with the
+source named. A failed source is never reported as
+fabrication, and an entry with no identifier (a blog post, a
+docs page, a repository) receives no fabrication verdict:
+absence from an index is a coverage fact, not a lie.
+Corrections are reported beside the source, never written
+over it without the author's hand.
 
 **Audit-convergence pattern.** An audit that never converges
 is generating, not detecting: when two runs over the same
@@ -478,7 +510,7 @@ verdict bands where they apply.
    first-person and proper-noun density, type-token ratio),
    rhythm statistics, rewrite-drift statistics (contraction,
    question, long-word, and passive-construction rates), and
-   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), a variance-gap verdict (means matched, spread collapsed), academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers, flattened-evidence candidates, clause-chaining candidates, over-repeated non-term phrases, reporting-verb repeats), and offline reference-shape checks (DOI and arXiv identifier shape, ISBN-13 checksum, malformed reference candidates; shape only, resolution is a separate online step the report names). `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
+   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), a variance-gap verdict (means matched, spread collapsed), academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers, flattened-evidence candidates, clause-chaining candidates, over-repeated non-term phrases, reporting-verb repeats), and offline reference-shape checks (DOI and arXiv identifier shape, ISBN-13 checksum, malformed reference candidates; shape only, resolution is a separate online step the report names). With `--online` the checker resolves each DOI and arXiv identifier (Crossref for publisher metadata, OpenAlex for coverage and retraction state, the DOI handle API for existence, the arXiv API for preprints), compares any cited title beside the identifier with the resolved title (0.90 and above verified, 0.75 to 0.90 possible match, below that mismatch), flags year conflicts and retracted works as needs-correction, and reports a failed source by name instead of counting it as fabrication. The density report also carries distinct sign classes for the base-rate judgment. `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
    `--voice-sample <file>` the checker also reports a
    per-author profile deviation: the draft's rates against
    the sample's own spread, metric by metric, with the
@@ -610,5 +642,19 @@ about a third of sentences with a connective against about
 6% for models, and write each cited claim in the form its
 evidence supports; a frozen rebuild procedure judged human
 on 10 of 13 model-drafted sections in one-run tests with
-no detector feedback). The universal
+no detector feedback), a student-essay base-rate measurement
+(15,594 pre-ChatGPT student essays against 600 model essays
+on matched prompts, 2026: one core sign in 13.4% of student
+essays against 15.0% of model essays, two or more distinct
+core signs in 0.3% against 2.0%, counting rules fingerprinted
+before the count and an independent recount matching every
+number), an architectural-smell audit of LLM and agent code
+(Zhu, Tsantalis and Rigby, ASE 2026: more capable models
+produce more bloated, more coupled code, code volume predicts
+structural degradation, and neither functional correctness
+nor detailed prompting mitigates it), and reference-verification
+practice against Crossref and OpenAlex (field-by-field
+comparison of cited against resolved metadata, retraction
+flags, DOI-to-other-work mismatches as the fabrication class
+resolution alone misses). The universal
 patterns above govern where any reference disagrees.

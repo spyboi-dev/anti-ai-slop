@@ -13,16 +13,25 @@ block when one is supplied. Output is evidence for the
 anti-ai-slop skill's cluster judgment, not a verdict.
 
 Usage: check_slop.py <file> [--json] [--ignore-code] [--ignore-quotes]
-       check_slop.py <file> [--lang es|zh] [--sarif]
+       check_slop.py <file> [--lang es|zh] [--sarif] [--online]
        check_slop.py <file.html|file.css> [--ui] [--design-md DESIGN.md]
 --lang es|zh swaps English tell sets for that language's sets.
 --sarif emits SARIF 2.1.0 for GitHub code scanning.
+--online resolves DOI and arXiv identifiers against Crossref,
+OpenAlex, the DOI handle API, and the arXiv API, compares any
+cited title found beside the identifier with the resolved title,
+and flags retracted works. Without it, reference checks are
+offline shape only and resolution stays unchecked.
 Exit code: 0 clean-ish, 1 hits found, 2 usage error.
 """
 
+import difflib
 import json
 import re
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 import zlib
 
 BANNED_WORDS = [
@@ -694,9 +703,33 @@ def slop_density(report, words):
     density = round((strong * 2 + cluster) * 1000 / words, 2)
     band = ("clean" if density < 2 else "light" if density < 6
             else "heavy" if density < 14 else "saturated")
+    # Base-rate evidence: distinct sign classes present. One
+    # class sits near the human base rate in matched corpora
+    # (13.4% of pre-ChatGPT student essays carry a core sign);
+    # two or more distinct classes separate (0.3% vs 2.0%).
+    # Count classes, not hits, before judging a cluster.
+    classes = []
+    for key in ("banned_words", "banned_phrases", "chatbot_phrases",
+                "copula_phrases", "evaluative_phrases",
+                "importance_phrases", "closer_phrases", "artifacts"):
+        if report.get(key):
+            classes.append(key)
+    if report["em_dash_per_500"] > 1:
+        classes.append("em_dash_density")
+    if report["measured_tells"]["rather_than"]:
+        classes.append("rather_than")
+    if report["measured_tells"]["lists_of_three"]:
+        classes.append("lists_of_three")
+    if report["references"]["malformed_reference_count"]:
+        classes.append("malformed_references")
     return {"per_1000": density, "band": band,
             "strong_tells": strong, "cluster_tells": cluster,
-            "short_sample": short}
+            "short_sample": short,
+            "distinct_sign_classes": classes,
+            "distinct_sign_class_count": len(classes),
+            "base_rate_note": ("one sign class is near the matched human "
+                               "base rate and never flags alone; two or "
+                               "more distinct classes carry the signal")}
 
 
 STOCK_ACCENTS = [
@@ -1107,15 +1140,237 @@ def _isbn13_valid(digits):
     return (10 - total % 10) % 10 == int(digits[12])
 
 
-def reference_stats(text):
-    """Offline reference-shape checks.
+def _norm_title(title):
+    return re.sub(r"[^a-z0-9 ]+", " ", (title or "").lower()).split()
 
-    Validates identifier shape only: DOI form, arXiv form,
-    ISBN-13 checksum. Shape decides nothing about
+
+def title_similarity(cited, resolved):
+    """0-1 title match: token overlap blended with sequence ratio.
+
+    A fabricated title reusing real keywords must not match, so
+    both the token set and the word sequence count.
+    """
+    a, b = _norm_title(cited), _norm_title(resolved)
+    if not a or not b:
+        return 0.0
+    sa, sb = set(a), set(b)
+    jaccard = len(sa & sb) / max(1, len(sa | sb))
+    ratio = difflib.SequenceMatcher(None, " ".join(a), " ".join(b)).ratio()
+    return round(max(jaccard, ratio), 3)
+
+
+def _cited_title_near(text, start, end):
+    """Best cited-title candidate beside an identifier, or None.
+
+    Looks at the identifier's line, then the 400 characters
+    before it: a BibTeX title field, a quoted string of four or
+    more words, or Markdown link text. No candidate means the
+    resolution reports the resolved title without a comparison;
+    absence of a title to compare is never a mismatch.
+    """
+    line_start = text.rfind("\n", 0, start) + 1
+    line_end = text.find("\n", end)
+    line = text[line_start:line_end if line_end >= 0 else len(text)]
+    # Bound the search at the previous identifier: a quoted title
+    # belonging to an earlier reference must not be compared
+    # against this identifier.
+    prev_end = 0
+    for pm in re.finditer(r"10\.\d{4,9}/[^\s\"'<>)\]]+|arXiv:\s*\d{4}\.\d{4,5}",
+                          text[:start]):
+        prev_end = pm.end()
+    seg_start = max(prev_end, start - 400)
+    window = text[seg_start:end]
+    bib = re.search(r"title\s*=\s*[{]([^{}]{10,})[}]", window, re.I)
+    if bib:
+        return bib.group(1).strip()
+    link = re.search(r"\[([^\]]{15,})\]\([^)]*$", text[seg_start:start])
+    if link:
+        return link.group(1).strip()
+    for span in (line, window):
+        quoted = [q for q in re.findall(r'["\u201c]([^"\u201d]{15,})["\u201d]', span)
+                  if len(q.split()) >= 4]
+        if quoted:
+            return quoted[-1].strip()
+    return None
+
+
+def _fetch_json(url, timeout=10):
+    req = urllib.request.Request(
+        url, headers={"User-Agent": "anti-ai-slop-checker/1.13.0",
+                      "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", "replace"))
+
+
+def _resolve_doi(doi):
+    """Resolve one DOI. Returns a record dict or a status dict.
+
+    Crossref is authoritative for publisher metadata. OpenAlex
+    adds coverage and the retraction flag. The DOI handle API
+    answers existence for DOIs neither index knows (DataCite and
+    other agencies). A network failure names its source and is
+    never reported as not found.
+    """
+    record = {"doi": doi, "sources": []}
+    quoted = urllib.parse.quote(doi, safe="")
+    try:
+        msg = _fetch_json(f"https://api.crossref.org/works/{quoted}").get("message", {})
+        record["sources"].append("crossref")
+        titles = msg.get("title") or []
+        record["resolved_title"] = titles[0] if titles else None
+        record["authors"] = [a.get("family") for a in msg.get("author", [])
+                             if a.get("family")]
+        parts = ((msg.get("issued") or {}).get("date-parts") or [[None]])
+        record["year"] = parts[0][0] if parts and parts[0] else None
+        containers = msg.get("container-title") or []
+        record["venue"] = containers[0] if containers else None
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            record["check_failed"] = f"crossref HTTP {e.code}"
+    except Exception as e:  # network, timeout, malformed JSON
+        record["check_failed"] = f"crossref {type(e).__name__}"
+    try:
+        oa = _fetch_json(f"https://api.openalex.org/works/doi:{quoted}")
+        record["sources"].append("openalex")
+        record.setdefault("resolved_title", oa.get("title") or oa.get("display_name"))
+        record["retracted"] = bool(oa.get("is_retracted"))
+        record.setdefault("year", oa.get("publication_year"))
+    except urllib.error.HTTPError as e:
+        if e.code != 404 and "check_failed" not in record:
+            record["check_failed"] = f"openalex HTTP {e.code}"
+    except Exception as e:
+        if "check_failed" not in record:
+            record["check_failed"] = f"openalex {type(e).__name__}"
+    if record["sources"]:
+        return record
+    if "check_failed" in record:
+        return record
+    try:
+        handle = _fetch_json(f"https://doi.org/api/handles/{quoted}")
+        if handle.get("responseCode") == 1:
+            record["sources"].append("doi-handle")
+            record["exists_unindexed"] = True
+            return record
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            record["check_failed"] = f"doi-handle HTTP {e.code}"
+            return record
+        # 404 from the handle API: no agency has registered it.
+    except Exception as e:
+        record["check_failed"] = f"doi-handle {type(e).__name__}"
+        return record
+    record["not_found"] = True
+    return record
+
+
+def _resolve_arxiv(arxiv_id):
+    record = {"arxiv": arxiv_id, "sources": []}
+    try:
+        req = urllib.request.Request(
+            f"https://export.arxiv.org/api/query?id_list={arxiv_id}",
+            headers={"User-Agent": "anti-ai-slop-checker/1.13.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            body = resp.read().decode("utf-8", "replace")
+    except Exception as e:
+        record["check_failed"] = f"arxiv {type(e).__name__}"
+        return record
+    titles = re.findall(r"<title>(.*?)</title>", body, re.S)
+    # First title is the feed title; the entry title follows.
+    entry = [re.sub(r"\s+", " ", t).strip() for t in titles[1:]]
+    if not entry:
+        record["not_found"] = True
+        return record
+    record["sources"].append("arxiv")
+    record["resolved_title"] = entry[0]
+    return record
+
+
+def _online_reference_checks(text):
+    """Resolve every DOI and arXiv id; compare cited titles.
+
+    Statuses: verified (resolved title matches the cited title
+    at 0.90 or above), possible_match (0.75-0.90; the author
+    checks), mismatch (the identifier resolves to a different
+    work), needs_correction (the work exists but a field
+    conflicts, or it is retracted), resolved (identifier exists,
+    no cited title beside it to compare), not_found (no index
+    knows it), check_failed (a source errored; named, never
+    counted as fabrication). Entries with no identifier get no
+    fabrication verdict: blogs, docs, and repos legitimately
+    have no DOI.
+    """
+    checks = []
+    for m in re.finditer(r"10\.\d{4,9}/[^\s\"'<>)\]]+", text):
+        doi = m.group(0).rstrip(".,;")
+        rec = _resolve_doi(doi)
+        cited = _cited_title_near(text, m.start(), m.end())
+        checks.append(_grade_resolution(rec, cited, m, text))
+    for m in re.finditer(r"arXiv:\s*(\d{4}\.\d{4,5})(?:v\d+)?", text):
+        rec = _resolve_arxiv(m.group(1))
+        cited = _cited_title_near(text, m.start(), m.end())
+        checks.append(_grade_resolution(rec, cited, m, text))
+    findings = [c for c in checks if c["status"] in
+                ("mismatch", "needs_correction", "not_found")]
+    return {
+        "online_checks": checks,
+        "online_finding_count": len(findings),
+        "online_incomplete": any(c["status"] == "check_failed" for c in checks),
+        "online_note": ("statuses: verified, possible_match, mismatch, "
+                        "needs_correction, resolved, not_found, check_failed; "
+                        "a check_failed source is named and never counts as "
+                        "fabrication; entries without identifiers get no "
+                        "fabrication verdict"),
+    }
+
+
+def _grade_resolution(rec, cited, match, text):
+    out = dict(rec)
+    out["line"] = text.count("\n", 0, match.start()) + 1
+    out["cited_title"] = cited
+    if rec.get("check_failed"):
+        out["status"] = "check_failed"
+        return out
+    if rec.get("not_found"):
+        out["status"] = "not_found"
+        return out
+    if rec.get("retracted"):
+        out["status"] = "needs_correction"
+        out["field_conflicts"] = ["retracted"]
+        return out
+    resolved = rec.get("resolved_title")
+    if not cited or not resolved:
+        out["status"] = "resolved"
+        return out
+    sim = title_similarity(cited, resolved)
+    out["title_similarity"] = sim
+    if sim >= 0.90:
+        out["status"] = "verified"
+    elif sim >= 0.75:
+        out["status"] = "possible_match"
+    else:
+        out["status"] = "mismatch"
+    if out["status"] in ("verified", "possible_match") and rec.get("year"):
+        line_start = text.rfind("\n", 0, match.start()) + 1
+        line_end = text.find("\n", match.end())
+        line = text[line_start:line_end if line_end >= 0 else len(text)]
+        years = [int(y) for y in re.findall(r"\b(19\d{2}|20\d{2})\b", line)]
+        if years and all(abs(y - rec["year"]) > 1 for y in years):
+            out["status"] = "needs_correction"
+            out["field_conflicts"] = [f"cited year {years} vs resolved {rec['year']}"]
+    return out
+
+
+def reference_stats(text, online=False):
+    """Reference checks: offline shape, plus resolution online.
+
+    Offline validates identifier shape only: DOI form, arXiv
+    form, ISBN-13 checksum. Shape decides nothing about
     resolution or existence; the report says so, and an
     offline pass is never a verified reference. Malformed
     candidates are tokens that claim to be identifiers
-    (doi:, arXiv:, ISBN) and fail their shape.
+    (doi:, arXiv:, ISBN) and fail their shape. With online=True
+    each identifier is resolved and any cited title beside it
+    is compared with the resolved title.
     """
     dois = re.findall(r"10\.\d{4,9}/[^\s\"'<>)\]]+", text)
     arxiv = re.findall(r"arXiv:\s*(\d{4}\.\d{4,5})(?:v\d+)?", text)
@@ -1143,15 +1398,21 @@ def reference_stats(text):
             isbn_bad.append(m.group(1).strip()[:40])
     for token in isbn_bad:
         malformed.append({"kind": "isbn", "token": token})
-    return {
+    result = {
         "doi_count": len(dois),
         "arxiv_count": len(arxiv),
         "isbn_valid_count": isbn_ok,
         "malformed_references": malformed[:12],
         "malformed_reference_count": len(malformed),
-        "resolution_checked": False,
-        "note": "offline shape only; resolution and title match are a separate online step",
+        "resolution_checked": bool(online),
+        "online_finding_count": 0,
+        "note": ("online resolution ran; see online_checks"
+                 if online else
+                 "offline shape only; resolution and title match are a separate online step (--online)"),
     }
+    if online:
+        result.update(_online_reference_checks(text))
+    return result
 
 
 def spanish_report(text):
@@ -1282,9 +1543,10 @@ def export_rules():
     """
     pack = {
         "schema": "anti-ai-slop-rules/1",
-        "version": "1.12.0",
+        "version": "1.13.0",
         "judge_limit": {"basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)", "rule": "deterministic exit codes gate; model scores steer; severity and confidence stay separate axes"},
-        "reference_checks": {"doi_shape": "10.<4-9 digits>/<suffix>", "arxiv_shape": "arXiv:YYMM.NNNNN", "isbn13": "checksum validated", "offline_only": True, "note": "shape decides nothing about resolution; resolution and cited-title match are a separate online step"},
+        "base_rate": {"basis": "15,594 pre-ChatGPT student essays vs 600 model essays on matched prompts (2026): at least one core sign in 13.4% of student essays vs 15.0% of model essays; two or more distinct core signs in 0.3% vs 2.0%", "rule": "a tell at the matched population's base rate never flags; count distinct sign classes and require lift over the population baseline"},
+        "reference_checks": {"doi_shape": "10.<4-9 digits>/<suffix>", "arxiv_shape": "arXiv:YYMM.NNNNN", "isbn13": "checksum validated", "offline_only": False, "online": {"flag": "--online", "sources": ["crossref (authoritative metadata)", "openalex (coverage, retraction flag)", "doi handle API (existence)", "arxiv API"], "title_match_thresholds": {"verified": 0.90, "possible_match": 0.75}, "statuses": ["verified", "possible_match", "mismatch", "needs_correction", "resolved", "not_found", "check_failed"], "rule": "a failed source is named and never counts as fabrication; entries without identifiers get no fabrication verdict"}, "note": "shape decides nothing about resolution; without --online the report states resolution was not checked"},
         "distributional_diagnostics": {"mattr_window": 50, "metrics": ["mattr_50", "adjacent_delta_mean", "compression_ratio"], "rule": "diagnostics, never targets; manufactured spread is cap-gaming"},
         "per_model_weights": {
             "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
@@ -1400,7 +1662,7 @@ def main():
         "cadence": cadence(text),
         "distributional": distributional(text),
         "academic": academic_stats(text),
-        "references": reference_stats(text),
+        "references": reference_stats(text, online="--online" in sys.argv),
         "measured_tells": measured_tells(text),
         "cross_language": cross_language(text),
         "artifacts": artifacts(text),
@@ -1474,6 +1736,7 @@ def main():
             + len(report["banned_openers"]) + len(report["artifacts"])
             + len(report["chatbot_phrases"])
             + report["references"]["malformed_reference_count"]
+            + report["references"].get("online_finding_count", 0)
         )
 
     if as_sarif:
@@ -1496,6 +1759,14 @@ def main():
                     results.append((key.replace("_", "-"), h["line"], f"{key}: {h['item']}"))
         for h in report["artifacts"]:
             results.append(("machine-artifact", h["line"], f"{h['kind']}: {h['item']}"))
+        for c in report["references"].get("online_checks", []):
+            if c["status"] in ("mismatch", "needs_correction", "not_found"):
+                ident = c.get("doi") or c.get("arxiv") or "reference"
+                results.append((f"reference-{c['status'].replace('_', '-')}",
+                                c["line"],
+                                f"{ident}: {c['status']}"
+                                + (f"; resolved title: {c['resolved_title']}"
+                                   if c.get("resolved_title") else "")))
         print(json.dumps(sarif_report(path, results), indent=2))
     elif as_json:
         print(json.dumps(report, indent=2))

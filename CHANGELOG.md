@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.13.0 (2026-12-11)
+
+- Online reference resolution ships: check_slop.py --online
+  resolves each DOI and arXiv identifier (Crossref for
+  publisher metadata, OpenAlex for coverage and retraction
+  state, the DOI handle API for existence, the arXiv API
+  for preprints) and compares any cited title beside the
+  identifier with the resolved title. Statuses stay
+  distinct: verified (similarity 0.90+), possible_match
+  (0.75-0.90, author checks), mismatch (the identifier
+  belongs to a different work), needs_correction (field
+  conflict or retracted), resolved (no cited title to
+  compare), not_found, check_failed with the source named.
+  A failed source never counts as fabrication; an entry
+  with no identifier gets no fabrication verdict. Online
+  findings gate the exit code and land in SARIF as
+  reference-mismatch, reference-needs-correction, and
+  reference-not-found. Live run on four identifiers:
+  verified, mismatch, not_found, resolved all correct;
+  two bugs found and fixed in the run (handle-API 404,
+  cross-reference title bleed).
+- Base-rate pattern: a tell's weight is its lift over the
+  matched population's base rate. In 15,594 pre-ChatGPT
+  student essays against 600 model essays (2026), one core
+  sign appears in 13.4% against 15.0%; two or more
+  distinct core signs in 0.3% against 2.0%. The checker
+  reports distinct sign classes beside density; counting
+  rules fixed before the count, with an independent
+  recount, join the measurement discipline.
+- Code gains the volume-quality pattern: volume predicts
+  structural degradation in agent output, more capable
+  models produce more bloated and coupled code, and
+  neither passing tests nor detailed prompting mitigates
+  it (Zhu, Tsantalis and Rigby, ASE 2026). The control is
+  a pre-generation budget: module boundaries, coupling,
+  volume per task.
+- Verification-order and citation-integrity text now
+  describe the shipped online step. README names it. The
+  rule pack records the online sources, thresholds, and
+  statuses plus the base-rate rule, at version 1.13.0.
+- Evals grow to 49 cases (online reference resolution,
+  base-rate single sign, volume-quality code, retracted
+  citation). Iteration 13: 227/227 assertions pass,
+  new-case assertions 20/20 (self-graded under the
+  self-scorer pattern); the online evidence itself comes
+  from independent indexes. Trigger queries: 42 should,
+  11 should-not. Corpus gates hold at recall 1.0,
+  precision 1.0, zero false positives.
+
 ## 1.12.0 (2026-12-11)
 
 - Judge-limit pattern: model judges agree with human slop

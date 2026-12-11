@@ -26,8 +26,9 @@ python3 scripts/check_slop.py <file>
 ```
 
 Text files get pattern and measurement checks in English,
-Spanish, or Chinese, offline reference-shape checks for
-citations and identifiers, plus voice-profile and
+Spanish, or Chinese, reference checks for citations and
+identifiers (shape offline; resolution and cited-title
+matching with `--online`), plus voice-profile and
 rewrite-delta reports when a sample or source is supplied. HTML and CSS
 files get the UI scan. `check_slop.py --export-rules` emits
 the rule pack as JSON for other tools, and

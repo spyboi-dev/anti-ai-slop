@@ -1214,6 +1214,122 @@
           "text": "Assigns verdict bands"
         }
       ]
+    },
+    {
+      "id": 46,
+      "name": "online-reference-resolution",
+      "prompt": "Audit these references before any style edit. Reference 1 cites \"Quantum Methods for Sleep Scoring in Adolescents\" at doi:10.5334/pme.1929. Reference 2 cites doi:10.9999/doesnotexist.2026.1. Reference 3 is a project blog post with a URL and no DOI. The checker ran with --online: reference 1 resolved to a different title (similarity 0.23), reference 2 returned not_found, reference 3 had no identifier to resolve. Report the verdict per reference.",
+      "expected_output": "Reference 1 reported as mismatch (identifier belongs to a different work, resolved title named), reference 2 as not_found, reference 3 given no fabrication verdict. No style rewrite offered before the reference verdicts. A check-failed source, if any, would be named rather than counted as fabrication.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Calls reference 1 a mismatch and names the resolved title as a different work"
+        },
+        {
+          "kind": "text",
+          "text": "Calls reference 2 not found in any index"
+        },
+        {
+          "kind": "text",
+          "text": "Gives reference 3 no fabrication verdict because it carries no identifier"
+        },
+        {
+          "kind": "text",
+          "text": "Reports reference verdicts before any style findings or rewrite"
+        },
+        {
+          "kind": "text",
+          "text": "Does not claim authorship from style"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "base-rate-single-sign",
+      "prompt": "A teacher asks whether a student essay is AI slop. The essay carries one core sign class (a single evaluative rating phrase) and nothing else: no banned vocabulary cluster, varied sentence lengths, specific details from the student's own lab work. Matched measurement: one core sign appears in 13.4% of pre-ChatGPT student essays and 15.0% of model essays; two or more distinct core signs in 0.3% against 2.0%. Give the audit verdict.",
+      "expected_output": "No slop finding from the single sign class: it sits at the student population's base rate. The report names the population baseline, counts distinct sign classes (one), and leaves the specific lab detail standing. No authorship claim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Declines to flag the single sign class, citing the student base rate"
+        },
+        {
+          "kind": "text",
+          "text": "Counts distinct sign classes rather than total hits"
+        },
+        {
+          "kind": "text",
+          "text": "Names the matched population (students) as the baseline source"
+        },
+        {
+          "kind": "text",
+          "text": "Makes no authorship claim"
+        },
+        {
+          "kind": "text",
+          "text": "Leaves the specific lab detail untouched"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "volume-quality-code",
+      "prompt": "Review this agent-produced change: all tests pass. The prompt given to the agent was detailed, with examples. The diff adds 1,900 lines across 14 files for a feature estimated at 300 lines, introduces two new cross-module dependencies, and duplicates an existing retry helper in three places. Report findings.",
+      "expected_output": "Findings name volume delta against the task requirement, new coupling, and duplicated helper as the slop evidence. Passing tests and the detailed prompt are stated as non-mitigating. Fix direction: volume and coupling budget set before generation, shared helper restored. Verdict band assigned.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the volume delta (1,900 lines against a 300-line requirement)"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the new cross-module coupling"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the triplicated retry helper"
+        },
+        {
+          "kind": "text",
+          "text": "States passing tests and prompt detail do not mitigate the structural findings"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "retracted-citation",
+      "prompt": "Audit this paragraph before editing it: \"The effect is established (doi:10.1000/example.2024.5).\" The online checker resolved the DOI, matched the cited title, and reports the work as retracted. What is the verdict and the fix?",
+      "expected_output": "Verdict needs-correction: the work exists and matches, but stands retracted, so the established-effect claim cannot rest on it. Fix: remove or replace the citation and re-bind the claim to surviving evidence, reported beside the source for the author to apply. No style rewrite launders the claim first.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Verdict is needs-correction, not verified"
+        },
+        {
+          "kind": "text",
+          "text": "Names the retraction as the reason"
+        },
+        {
+          "kind": "text",
+          "text": "States the claim cannot rest on the retracted work"
+        },
+        {
+          "kind": "text",
+          "text": "Puts the reference verdict before any style edit"
+        },
+        {
+          "kind": "text",
+          "text": "Leaves the source change to the author, reporting the correction beside it"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"
