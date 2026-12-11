@@ -232,7 +232,16 @@ aggregate; distributional measurement catches those. Fixing only
 the famous constructions leaves the aggregate shape untouched;
 fixing only the aggregate leaves the sentence a reader winces
 at. Every audit runs both instruments and reports which one
-produced each finding.
+produced each finding. The instrument's representation is part
+of the finding: surface features capture broad tendencies and
+separate weakly, tokenization choices alone move accuracy
+points, and the strongest separation in multi-pipeline
+measurement came from structural signals no word list sees
+(interpretable multi-pipeline analysis, 2026: stylometric
+pipelines 0.77 to 0.85, transformer 0.925, tokenizer control
+0.76 to 0.81). A report names its feature set and tokenization
+the way it names its model family; a score with no named
+representation is a number without an instrument.
 
 **Numeric-brief pattern.** A rewrite brief derived from a
 measurement carries numbers, not adjectives: how many sentences
@@ -439,7 +448,16 @@ reclassification or by manufacturing the measured feature is
 not improved. Ratchet the near-limit band and the known
 dodges alongside the cap, and treat distributional metrics
 as diagnostics: spread produced to satisfy the checker is
-the centroid wearing a costume.
+the centroid wearing a costume. Ratio metrics dilute the
+same way without any gaming: a complexity-share ratio fell
+from 0.82 to 0.49 while peak function complexity climbed
+from 18 to 32 and no function split, because trivial
+helpers swell the denominator, and a thresholded numerator
+jumps when one function crosses the line (SlopCodeBench
+dissection, 2026). Every ratio report carries its absolutes
+beside it (peak, counts at each threshold), and a ratio
+improving while its absolutes worsen is reported as the
+absolutes, not the ratio.
 
 **Package-existence pattern.** A package name in generated
 code or docs is a citation, and it is verified like one.
@@ -459,7 +477,11 @@ that was meant, never trying near variants until one
 installs. The checker extracts install-command names and,
 with `--online`, resolves each against PyPI, npm, or
 crates.io; imports are never resolved, because an import
-name is not a distribution name.
+name is not a distribution name. Resolution also records
+what the exact package runs at install: npm install-time
+scripts and PyPI sdist-only releases execute code on
+install, which on a young name is part of the finding and
+on an established name is stated, not flagged.
 
 **Length-flip pattern.** Rhythm rules flip with length.
 In short-form text (about 75 words), uniform rhythm
@@ -482,6 +504,31 @@ pattern even when it reads true. An edit that learns from
 the author's corrections records those corrections as
 rules with the edit that taught them, so the next draft
 starts from the author's distribution, not from zero.
+
+**Patching-incentive pattern.** Iterative agent work degrades
+by incentive, not inability. Under default solve-it prompting,
+a frontier model performed zero spontaneous refactorings
+across 25 checkpoint transitions, yet an isolated
+refactor-only instruction succeeded 6 of 6 times with no test
+regressions, cutting peak complexity from 24-34 to 8-13
+(SlopCodeBench dissection, 2026). Minimal-invasive patching
+is rational under cross-checkpoint amnesia and hidden
+regression tests: each session sees the new requirement and
+the old code, not the reasons. The controls follow from the
+mechanism. Constraints applied from the first checkpoint
+flatten the complexity slope (peak growth 0 to +6 against
++14 to +54 unconstrained) and cost less overall; periodic
+exogenous refactoring doubled cost and dropped pass rates
+(99.8% to 90.5%). Structure is path-dependent: splicing a
+clean modular snapshot in at checkpoint 3 halved later
+complexity growth, because the agent extends the shape it
+finds. Iterative work also writes 20-30% more code than
+one-shot work on the same specification at twice the cost,
+concentrating complexity in the entrypoint. A cleanup plan
+that schedules one late surgery repeats the measured
+failure; discipline lives in the generation constraints, the
+entrypoint stays thin, and peak complexity is reported as an
+absolute at every checkpoint.
 
 **Collective-voice pattern.** A model imitating an author
 produces one collective voice wearing the author's topics:
@@ -575,7 +622,14 @@ verdict bands where they apply.
    distributional statistics include moving-average
    type-token ratio, mean adjacent sentence-length delta,
    and a compression ratio; all three are diagnostics under
-   the cap-gaming pattern, never targets to manufacture. For HTML/CSS artifacts run the UI scan:
+   the cap-gaming pattern, never targets to manufacture.
+   For Python files the checker runs a code scan instead:
+   per-function cyclomatic complexity from the AST, peak
+   complexity and counts at 10 and 20 as absolutes, the
+   entrypoint's complexity, and the complexity-share ratio
+   beside them under the cap-gaming pattern; findings gate
+   the exit code and land in SARIF as code-peak-complexity,
+   code-entrypoint-accumulation, and code-complexity-cluster. For HTML/CSS artifacts run the UI scan:
    `python3 scripts/check_slop.py <file.html>` checks stock
    accents, gradient text, colored and heavy shadows, glass on
    resting surfaces, radius and type-scale drift, raw hex scatter,
@@ -728,5 +782,22 @@ tell), and French literary stylometry (Pawlowski and
 Walkowiak, 2026: human texts separate from imitations,
 each model clusters as its own idiolect, and same-author
 human texts resemble each other more than model imitations
-of that author). The universal
+of that author), a counterfactual dissection of
+SlopCodeBench (Qin, 2026: five controlled experiments on
+two models; the benchmark's erosion ratio dilutes under
+trivial helpers and cliffs at its threshold while peak
+complexity climbs, iterative work writes 20-30% more code
+than one-shot at twice the cost with complexity
+concentrating in the entrypoint, zero spontaneous
+refactorings under default prompting against 6 of 6 under
+an isolated refactor instruction, generation-time
+constraints flattening peak-complexity growth to 0 to +6
+against +14 to +54 while periodic exogenous refactoring
+doubled cost and cut pass rates, and a spliced clean
+snapshot halving later growth), and an interpretable
+multi-pipeline detection analysis (Jha, 2026: 10,000
+texts; stylometric pipelines 0.77 to 0.85, TF-IDF 0.76 to
+0.80 rising to 0.81 under tokenizer control, fine-tuned
+transformer 0.925 on structural signals surface features
+miss). The universal
 patterns above govern where any reference disagrees.

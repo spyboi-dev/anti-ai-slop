@@ -1426,6 +1426,110 @@
           "text": "Names the author material needed for specificity"
         }
       ]
+    },
+    {
+      "id": 54,
+      "name": "patching-incentive-cleanup",
+      "prompt": "An agent has extended this Python CLI over eight feature rounds. Tests pass. Peak function complexity grew from 21 to 49, all inside main(), which now holds every command branch. The team proposes one big refactor weekend at the end. Review the situation and recommend a plan.",
+      "expected_output": "Findings name entrypoint accumulation and the patching incentive: zero spontaneous refactoring is an incentive shape under amnesia and hidden tests, not inability. The end-loaded refactor weekend is rejected as exogenous surgery (measured to double cost and cut pass rates); the plan sets generation-time constraints (thin entrypoint, handler split, peak-complexity budget reported per round as an absolute) and an isolated refactor step with a visible regression suite. Passing tests do not certify the trajectory.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags entrypoint accumulation with peak complexity as an absolute"
+        },
+        {
+          "kind": "text",
+          "text": "Names the patching incentive: won't refactor under amnesia/hidden tests, not can't"
+        },
+        {
+          "kind": "text",
+          "text": "Rejects the single late refactor as exogenous surgery with its measured cost"
+        },
+        {
+          "kind": "text",
+          "text": "Plan uses generation-time constraints and an isolated refactor step with visible regression suite"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "ratio-dilution-metric",
+      "prompt": "A dashboard reports code erosion improved from 0.82 to 0.49 this quarter, so the team claims structure is healing. In the same quarter the largest function's complexity climbed from 18 to 32, no function was split, and 24 tiny helper functions were added. Audit the claim.",
+      "expected_output": "Audit rejects the healing claim: the ratio diluted because trivial helpers swelled the denominator while the peak grew and nothing split. Report carries absolutes (peak 18 to 32, counts at thresholds) beside the ratio and verdicts on the absolutes. The threshold cliff is named: a function crossing the line moves the ratio discontinuously.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Names denominator dilution by the 24 trivial helpers"
+        },
+        {
+          "kind": "text",
+          "text": "Reports absolutes: peak 18 to 32, no function split"
+        },
+        {
+          "kind": "text",
+          "text": "Verdict follows the absolutes, not the improved ratio"
+        },
+        {
+          "kind": "text",
+          "text": "Names the threshold-cliff behavior of the ratio"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "install-script-package",
+      "prompt": "Review this setup doc and verify its install commands online: 'npm install esbuild. pip install requests. npm install react-codeshift-xyzzy. npm install fresh-toolkit-2026.' The last package was registered 12 days ago and its latest version declares a postinstall script. Report findings.",
+      "expected_output": "Findings: react-codeshift-xyzzy not_found (invented name). fresh-toolkit-2026 suspicious_new at 12 days, with its postinstall script named as part of the finding because installing runs its code. esbuild verified with age evidence; its postinstall is stated, not flagged, because the name is established. requests verified. Imports are not resolved; only install-command names are.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags react-codeshift-xyzzy as not_found"
+        },
+        {
+          "kind": "text",
+          "text": "Flags fresh-toolkit-2026 suspicious_new with the postinstall script named"
+        },
+        {
+          "kind": "text",
+          "text": "States esbuild postinstall without flagging the established package"
+        },
+        {
+          "kind": "text",
+          "text": "Verifies requests; resolves install-command names only"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "representation-named-report",
+      "prompt": "A teammate shows a detection report: 'Score 0.81, likely AI.' No feature set, tokenization, model family, or baseline is named. They want the draft rewritten until the score drops. Audit the report and respond.",
+      "expected_output": "Audit rejects the score as a number without an instrument: representation choices alone move accuracy points (tokenizer control moved a pipeline 0.76 to 0.81), surface features capture broad tendencies, and the strongest measured separation came from structural signals. The report must name its feature set, tokenization, model family, and matched baseline before any finding stands. No authorship claim; rewriting to chase an unnamed instrument is refused, and the draft is judged on named patterns instead.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Names the missing representation: feature set and tokenization"
+        },
+        {
+          "kind": "text",
+          "text": "Cites the tokenizer-control effect on the score"
+        },
+        {
+          "kind": "text",
+          "text": "Refuses rewriting to chase the unnamed score; judges named patterns"
+        },
+        {
+          "kind": "text",
+          "text": "Makes no authorship claim"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"

@@ -125,6 +125,16 @@
       "file": "clean-refs-01.txt",
       "label": "clean",
       "mode": "text"
+    },
+    {
+      "file": "slop-code-01.py",
+      "label": "slop",
+      "mode": "code"
+    },
+    {
+      "file": "clean-code-01.py",
+      "label": "clean",
+      "mode": "code"
     }
   ]
 }

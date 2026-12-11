@@ -30,7 +30,7 @@ def check(path, lang=None):
 
 
 def flagged(report):
-    if report.get("mode") == "ui":
+    if report.get("mode") in ("ui", "code"):
         return report["finding_count"] > 0
     strong = (len(report["banned_words"]) + len(report["banned_phrases"])
               + len(report["artifacts"]) + len(report["chatbot_phrases"]))

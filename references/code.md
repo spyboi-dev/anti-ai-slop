@@ -383,6 +383,55 @@ out of scope here; slop fails at human utility, not correctness.
   with the new modules carrying their own boundaries and
   tests.
 
+## Patching incentive
+
+- **Won't refactor, not can't.** Across 25 checkpoint
+  transitions under default solve-it prompting, a frontier
+  model refactored spontaneously zero times; given an
+  isolated refactor-only instruction it succeeded 6 of 6
+  with no regressions, cutting peak function complexity
+  from 24-34 to 8-13 (SlopCodeBench dissection, 2026).
+  Degradation is a minimal-invasive patching strategy
+  under cross-checkpoint amnesia and hidden regression
+  tests, so the fix changes the incentive, not the model:
+  an explicit refactor step with its own instruction and
+  a regression suite the agent can see.
+- **Endogenous constraints over exogenous surgery.**
+  Quality constraints applied from the first checkpoint
+  flattened peak-complexity growth across eight
+  checkpoints to 0 to +6 against +14 to +54 unconstrained,
+  at lower total cost; periodic external refactoring
+  doubled cost and cut the pass rate from 99.8% to 90.5%.
+  Cleanup timing therefore starts at generation: the
+  budget and boundaries from the volume-quality pattern
+  are generation constraints, and a scheduled late cleanup
+  is the measured failure shape, not the remedy.
+- **Entrypoint accumulation.** Iterative work writes
+  20-30% more code than one-shot work on the same
+  specification at twice the cost, and the excess
+  concentrates in the entrypoint: in iterative runs the
+  single most complex function was main(), while one-shot
+  runs kept main() tiny with complexity in handlers. The
+  checker reports entrypoint complexity beside the peak;
+  a main() at 20 or more is a finding with the handler
+  split as its fix.
+- **Broken windows.** Structure is path-dependent:
+  splicing a clean modular snapshot in at checkpoint 3
+  halved later complexity growth (+5.7 against +11.3) and
+  finished level with the human reference, because the
+  agent extends the shape it finds. Early structural
+  shortcuts compound; early modularity protects. The
+  first checkpoint's shape is a design decision with
+  trajectory consequences, reviewed like one.
+- **Absolute peak metrics.** Ratio metrics dilute and
+  cliff: the benchmark's erosion ratio fell 0.82 to 0.49
+  while peak complexity climbed 18 to 32 and no function
+  split, because 24 trivial helpers swelled the
+  denominator. Trajectory reports carry absolutes (peak
+  complexity, counts at 10 and 20) and let the ratio ride
+  beside them; a ratio improving while absolutes worsen
+  reports the absolutes.
+
 ## Gate placement and mirrors
 
 Verification has a location, not only a strength. Fleet

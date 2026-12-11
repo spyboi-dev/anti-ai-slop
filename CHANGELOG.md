@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.15.0 (2026-12-12)
+
+- Code scan ships: check_slop.py runs Python files through
+  an AST complexity scan (per-function cyclomatic
+  complexity, nested functions scored separately).
+  Findings: code-peak-complexity (peak at 20 or more),
+  code-entrypoint-accumulation (main holds the peak),
+  code-complexity-cluster (three or more at 20 or more).
+  Absolutes decide; the complexity-share ratio rides
+  beside them, because trivial helpers dilute it while
+  the peak grows (measured: ratio 0.82 to 0.49 while peak
+  climbed 18 to 32, no function split). Findings gate
+  the exit code and land in SARIF. Corpus gains a code
+  pair (25 fixtures, gates hold at recall 1.0, precision
+  1.0, zero false positives).
+- Patching-incentive pattern: iterative degradation is
+  an incentive shape, not an ability gap (zero
+  spontaneous refactorings across 25 checkpoint
+  transitions under default prompting; 6 of 6 under an
+  isolated refactor instruction). Constraints from the
+  first checkpoint flatten the complexity slope at lower
+  cost; periodic external refactoring doubled cost and
+  cut pass rates. Code gains the patching-incentive
+  section: entrypoint accumulation, broken-windows path
+  dependence, absolute peak metrics.
+- Cap-gaming gains ratio dilution and the threshold
+  cliff. Two-instrument gains the representation rule:
+  a score names its feature set and tokenization
+  (tokenizer control alone moved a measured pipeline
+  0.76 to 0.81; surface features capture tendencies,
+  structural signals separated strongest).
+- Package resolution records install behavior: npm
+  install-time scripts and PyPI sdist-only latest
+  releases, stated per package; on a suspicious_new
+  name the install code is part of the finding. Live
+  run: an established package verified with its
+  postinstall stated, an invented name not_found.
+- Terminal install route: pyproject.toml packages the
+  checker as anti-ai-slop-check, so uvx runs it from
+  the repo with no clone. Verified by installing into
+  a clean venv and running both modes.
+- Evals grow to 57 cases (patching incentive, ratio
+  dilution, install-script package, representation
+  report). Iteration 15: 259 assertions total, new-case
+  17/17 (self-graded under the self-scorer pattern);
+  complexity and registry evidence comes from the AST
+  and the registries. Trigger queries: 46 should, 11
+  should-not. The rule pack records the code checks
+  and install behavior at version 1.15.0.
+
 ## 1.14.0 (2026-12-11)
 
 - Package resolution ships: check_slop.py extracts package

@@ -57,6 +57,8 @@
     "Is one AI-sounding phrase enough to flag this student essay?",
     "The agent's PR passes tests but added 2,000 lines, review it for bloat",
     "Check whether the packages in this setup guide are real",
-    "This short post sounds forced, fix the rhythm"
+    "This short post sounds forced, fix the rhythm",
+    "This Python file's main function keeps growing every round, review it for code slop",
+    "The erosion ratio improved but the biggest function got worse, audit this metric claim"
   ]
 }

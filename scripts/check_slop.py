@@ -25,6 +25,7 @@ offline shape only and resolution stays unchecked.
 Exit code: 0 clean-ish, 1 hits found, 2 usage error.
 """
 
+import ast
 import difflib
 import json
 import math
@@ -1505,7 +1506,8 @@ def _resolve_package(pkg):
     """
     eco, name = pkg["ecosystem"], pkg["name"]
     rec = {**pkg, "status": "check_failed", "age_days": None,
-           "repository": None, "weekly_downloads": None, "source": eco}
+           "repository": None, "weekly_downloads": None, "source": eco,
+           "install_behavior": None}
 
     def fetch(url):
         try:
@@ -1531,6 +1533,12 @@ def _resolve_package(pkg):
             urls = (data.get("info") or {}).get("project_urls") or {}
             rec["repository"] = next((v for k, v in urls.items()
                                       if "github" in (v or "")), None) or (data.get("info") or {}).get("home_page")
+            latest = (data.get("info") or {}).get("version")
+            files = (data.get("releases") or {}).get(latest) or []
+            kinds = {f.get("packagetype") for f in files}
+            if files and "bdist_wheel" not in kinds:
+                rec["install_behavior"] = ("sdist only for the latest release: "
+                                           "installing runs the package's build code")
         elif eco == "npm":
             from urllib.parse import quote
             data, err = fetch(f"https://registry.npmjs.org/{quote(name, safe='@')}")
@@ -1545,6 +1553,13 @@ def _resolve_package(pkg):
             dl, _ = fetch(f"https://api.npmjs.org/downloads/point/last-week/{quote(name, safe='@')}")
             if dl:
                 rec["weekly_downloads"] = dl.get("downloads")
+            latest = ((data.get("dist-tags") or {}).get("latest"))
+            scripts = ((data.get("versions") or {}).get(latest) or {}).get("scripts") or {}
+            hooks = [h for h in ("preinstall", "install", "postinstall", "prepare")
+                     if scripts.get(h)]
+            if hooks:
+                rec["install_behavior"] = ("install-time scripts run on install: "
+                                           + ", ".join(hooks))
         elif eco == "crates":
             data, err = fetch(f"https://crates.io/api/v1/crates/{name}")
             if err == "not_found":
@@ -1689,6 +1704,97 @@ def chinese_report(text):
     }
 
 
+def _function_cc(node):
+    """Cyclomatic complexity of one Python function node.
+
+    Counts decision points: branches, loops, boolean
+    operators, ternary expressions, comprehension
+    conditions, and exception handlers. Nested functions
+    are scored on their own; their bodies do not inflate
+    the outer function.
+    """
+    cc = 1
+    stack = list(node.body)
+    while stack:
+        child = stack.pop()
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        if isinstance(child, (ast.If, ast.For, ast.AsyncFor, ast.While,
+                              ast.ExceptHandler, ast.IfExp)):
+            cc += 1
+        elif isinstance(child, ast.BoolOp):
+            cc += len(child.values) - 1
+        elif isinstance(child, ast.comprehension):
+            cc += len(child.ifs)
+        elif isinstance(child, ast.match_case):
+            cc += 1
+        stack.extend(ast.iter_child_nodes(child))
+    return cc
+
+
+def code_scan(text):
+    """Python complexity scan: absolute peak metrics first.
+
+    Ratio metrics dilute: adding trivial helpers lowers a
+    complexity-share ratio while the largest function keeps
+    growing, and a thresholded numerator jumps when one
+    function crosses the line (SlopCodeBench dissection,
+    2026: the erosion ratio fell 0.82 to 0.49 while peak
+    complexity climbed 18 to 32, no function split). The
+    scan therefore reports absolutes (peak complexity,
+    counts at 10 and 20, entrypoint complexity) and carries
+    the ratio only beside them. Findings: a peak at 20 or
+    more, complexity concentrated in the entrypoint, and
+    three or more functions at 20 or more.
+    """
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as e:
+        return {"mode": "code", "parse_error": f"line {e.lineno}: {e.msg}",
+                "findings": [], "finding_count": 0, "stats": {}}
+    functions = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            sloc = (node.end_lineno or node.lineno) - node.lineno + 1
+            functions.append({"name": node.name, "line": node.lineno,
+                              "cc": _function_cc(node), "sloc": sloc})
+    functions.sort(key=lambda f: -f["cc"])
+    peak = functions[0] if functions else None
+    at10 = sum(1 for f in functions if f["cc"] >= 10)
+    at20 = sum(1 for f in functions if f["cc"] >= 20)
+    entry = next((f for f in functions if f["name"] == "main"), None)
+    mass = {f["name"]: f["cc"] * (f["sloc"] ** 0.5) for f in functions}
+    total_mass = sum(mass.values())
+    erosion = (round(sum(m for f, m in zip(functions, mass.values())
+                         if f["cc"] > 10) / total_mass, 3)
+               if total_mass else 0.0)
+    findings = []
+    if peak and peak["cc"] >= 20:
+        findings.append({"rule": "code-peak-complexity", "line": peak["line"],
+                         "evidence": f"{peak['name']} complexity {peak['cc']} "
+                                     f"({peak['sloc']} lines); split by responsibility, "
+                                     "not by line count"})
+    if entry and peak and entry["name"] == peak["name"] and entry["cc"] >= 20:
+        findings.append({"rule": "code-entrypoint-accumulation", "line": entry["line"],
+                         "evidence": f"main holds the peak complexity {entry['cc']}; "
+                                     "complexity belongs in handlers behind a thin entrypoint"})
+    if at20 >= 3:
+        findings.append({"rule": "code-complexity-cluster", "line": functions[2]["line"],
+                         "evidence": f"{at20} functions at complexity 20 or more; "
+                                     "the shape, not one function, is the finding"})
+    stats = {"functions": len(functions),
+             "peak_cc": peak["cc"] if peak else 0,
+             "peak_function": peak["name"] if peak else None,
+             "functions_cc_ge_10": at10, "functions_cc_ge_20": at20,
+             "entrypoint_cc": entry["cc"] if entry else None,
+             "erosion_ratio": erosion,
+             "ratio_note": "ratio beside absolutes only: trivial helpers dilute it "
+                           "while the peak grows",
+             "top_functions": functions[:8]}
+    return {"mode": "code", "findings": findings,
+            "finding_count": len(findings), "stats": stats}
+
+
 def sarif_report(path, results):
     """results: list of (rule_id, line, message). SARIF 2.1.0."""
     rules = {}
@@ -1727,12 +1833,13 @@ def export_rules():
     """
     pack = {
         "schema": "anti-ai-slop-rules/1",
-        "version": "1.14.0",
+        "version": "1.15.0",
+        "code_checks": {"mode": "python files or --code; AST cyclomatic complexity per function, nested functions scored separately", "findings": [{"rule": "code-peak-complexity", "threshold": "peak function complexity 20 or more"}, {"rule": "code-entrypoint-accumulation", "threshold": "main holds the peak at 20 or more"}, {"rule": "code-complexity-cluster", "threshold": "three or more functions at 20 or more"}], "ratio_rule": "complexity-share ratios dilute when trivial helpers are added and jump at the threshold line; absolutes (peak, counts at 10 and 20, entrypoint) decide, the ratio rides beside them", "basis": "SlopCodeBench dissection 2026: erosion ratio fell 0.82 to 0.49 while peak complexity climbed 18 to 32 with no function split; iterative runs write 20-30% more code at 2x cost, concentrating complexity in the entrypoint"},
         "judge_limit": {"basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)", "rule": "deterministic exit codes gate; model scores steer; severity and confidence stay separate axes"},
         "base_rate": {"basis": "15,594 pre-ChatGPT student essays vs 600 model essays on matched prompts (2026): at least one core sign in 13.4% of student essays vs 15.0% of model essays; two or more distinct core signs in 0.3% vs 2.0%", "rule": "a tell at the matched population's base rate never flags; count distinct sign classes and require lift over the population baseline"},
         "reference_checks": {"doi_shape": "10.<4-9 digits>/<suffix>", "arxiv_shape": "arXiv:YYMM.NNNNN", "isbn13": "checksum validated", "offline_only": False, "online": {"flag": "--online", "sources": ["crossref (authoritative metadata)", "openalex (coverage, retraction flag)", "doi handle API (existence)", "arxiv API"], "title_match_thresholds": {"verified": 0.90, "possible_match": 0.75}, "statuses": ["verified", "possible_match", "mismatch", "needs_correction", "resolved", "not_found", "check_failed"], "rule": "a failed source is named and never counts as fabrication; entries without identifiers get no fabrication verdict"}, "note": "shape decides nothing about resolution; without --online the report states resolution was not checked"},
         "distributional_diagnostics": {"mattr_window": 50, "metrics": ["mattr_50", "adjacent_delta_mean", "compression_ratio", "hapax_ratio", "word_entropy", "nonstopword_ratio"], "rule": "diagnostics, never targets; manufactured spread is cap-gaming; lexical diagnostics carry a measured 22% false-positive rate on independent writing and never verdict alone"},
-        "package_checks": {"basis": "USENIX Security 2025 (19.7% of 2.23M samples); 2026 five-model replication 4.62-6.10% with 127 names all five models invent identically; most invented names are conflations of two real names, not misspellings", "online": {"flag": "--online", "sources": ["pypi", "npm registry + downloads API", "crates.io"], "statuses": ["verified (age 365d+)", "exists", "suspicious_new (age under 90d)", "not_found", "check_failed"], "rule": "existence proves nothing once a hallucinated name is registered; age, repository, and downloads carry the verdict; a failed source is named and never counts as fabrication; imports are never resolved because import name is not distribution name"}},
+        "package_checks": {"basis": "USENIX Security 2025 (19.7% of 2.23M samples); 2026 five-model replication 4.62-6.10% with 127 names all five models invent identically; most invented names are conflations of two real names, not misspellings", "online": {"flag": "--online", "sources": ["pypi", "npm registry + downloads API", "crates.io"], "statuses": ["verified (age 365d+)", "exists", "suspicious_new (age under 90d)", "not_found", "check_failed"], "rule": "existence proves nothing once a hallucinated name is registered; age, repository, and downloads carry the verdict; a failed source is named and never counts as fabrication; imports are never resolved because import name is not distribution name", "install_behavior": "npm install-time scripts (preinstall/install/postinstall/prepare) and PyPI sdist-only latest releases are recorded per package; install code on a suspicious_new name is part of the finding, on an established name it is stated, not flagged"}},
         "per_model_weights": {
             "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
             "rather_than_contrast": {"pooled_ratio": 4.26, "held_in": "every model measured (seven 2026 models)", "weight": "high"},
@@ -1790,6 +1897,19 @@ def main():
     lang = sys.argv[sys.argv.index("--lang") + 1] if "--lang" in sys.argv else "en"
     with open(path, encoding="utf-8", errors="replace") as f:
         raw = f.read()
+    if "--code" in sys.argv or path.lower().endswith(".py"):
+        cs = code_scan(raw)
+        report = {"file": path, **cs}
+        if as_sarif:
+            print(json.dumps(sarif_report(path, [(h["rule"], h["line"], h["evidence"]) for h in cs["findings"]]), indent=2))
+        elif as_json:
+            print(json.dumps(report, indent=2))
+        else:
+            print(f"{path}: code scan, {cs['finding_count']} findings")
+            for h in cs["findings"]:
+                print(f"  line {h['line']}: {h['rule']}: {h['evidence']}")
+            print(f"stats: {cs['stats']}")
+        return 1 if cs["finding_count"] else 0
     if "--ui" in sys.argv or path.lower().endswith((".html", ".htm", ".css")):
         design_text = None
         if "--design-md" in sys.argv:
@@ -1960,7 +2080,9 @@ def main():
                                 c["line"],
                                 f"{c['ecosystem']} package {c['name']}: {c['status']}"
                                 + (f"; age {c['age_days']} days"
-                                   if c.get("age_days") is not None else "")))
+                                   if c.get("age_days") is not None else "")
+                                + (f"; {c['install_behavior']}"
+                                   if c.get("install_behavior") else "")))
         print(json.dumps(sarif_report(path, results), indent=2))
     elif as_json:
         print(json.dumps(report, indent=2))
