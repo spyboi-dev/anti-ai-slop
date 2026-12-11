@@ -1,6 +1,26 @@
 {
   "schema": "anti-ai-slop-rules/1",
-  "version": "1.11.1",
+  "version": "1.12.0",
+  "judge_limit": {
+    "basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)",
+    "rule": "deterministic exit codes gate; model scores steer; severity and confidence stay separate axes"
+  },
+  "reference_checks": {
+    "doi_shape": "10.<4-9 digits>/<suffix>",
+    "arxiv_shape": "arXiv:YYMM.NNNNN",
+    "isbn13": "checksum validated",
+    "offline_only": true,
+    "note": "shape decides nothing about resolution; resolution and cited-title match are a separate online step"
+  },
+  "distributional_diagnostics": {
+    "mattr_window": 50,
+    "metrics": [
+      "mattr_50",
+      "adjacent_delta_mean",
+      "compression_ratio"
+    ],
+    "rule": "diagnostics, never targets; manufactured spread is cap-gaming"
+  },
   "per_model_weights": {
     "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
     "rather_than_contrast": {

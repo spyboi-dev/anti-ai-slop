@@ -800,6 +800,109 @@ the patterns below judge what the conventions carry.
   requires it. Removing tells is craft; removing the
   disclosure is misconduct, and this skill does the first
   only.
+- **Evidence-status form.** A cited claim is written in the
+  grammatical form its evidence supports. Established
+  knowledge stands as plain fact; a body of studies takes a
+  plural reporting form; one study takes a singular subject
+  in the past tense; conflicting reports are set against
+  each other; a mechanism takes a modal. Model drafts
+  flatten every tier into established fact, including a
+  plural attribution hung on a single citation. The checker
+  flags plural-attribution sentences carrying at most one
+  citation marker as flattened-evidence candidates; the
+  audit reads the citation count behind the claim before
+  choosing the form, and where the status is not recorded
+  it uses a neutral reporting form rather than guessing.
+- **Defined-term stability.** A defined term (exposure,
+  outcome, scale, named group, statistical quantity, and
+  words that differ in technical meaning) keeps one name
+  through the whole text. The test is reader confusion:
+  wording a reader could take for a different entity is
+  fixed; wording that passes the test stays free, because
+  forced uniformity is its own mechanical tell. The mirror
+  failure is over-repeated non-term phrases: avoiding a
+  stock phrase by locking onto one replacement and repeating
+  it across paragraphs. The checker lists 3- to 4-word
+  phrases appearing four or more times across paragraphs
+  as candidates; defined terms and long noun phrases
+  repeated in full are exempt.
+- **Reporting-verb choice.** Each reporting verb is chosen
+  from what the study measured (self-report takes a
+  reporting verb, a measured result takes a result verb),
+  never unified across parallel clauses for smoothness and
+  never varied only to differ. The checker lists a
+  reporting verb used twice in one sentence or in three
+  consecutive sentences as a candidate; the repeat stands
+  when the results rest on the same kind of evidence.
+- **Connective preservation.** Transitions are never
+  bare-deleted. Logical markers that make a relation
+  explicit survive editing, varied by relation (result,
+  contrast, concession) only against mechanical repetition.
+  Human authors open about a third of sentences with a
+  connective where models open about 6%, so stripping
+  connectives to sound lean moves text toward the machine
+  shape. The final pass checks old-to-new flow: each
+  sentence links to the previous one, and contrast or
+  continuity openers survive. Functional intensifiers that
+  carry measurement (slightly, consistently, approximately)
+  stay; ornamental ones go.
+- **Clause chaining.** Independent clauses joined by a
+  comma and a conjunction hide the relation between them.
+  Name the relation: a causal or concessive subordinator,
+  a contrast joiner for facts set side by side, or two
+  sentences. The same failure stacks three or more
+  predicates on one subject, splits predicates around a
+  citation block, nests lists inside lists, and leaves a
+  comparison's second side as two loose items after a
+  "between" opener. The checker lists chained-clause
+  candidates; a clean checker run does not end the read,
+  so paragraph-opening sentences and sentences over 40
+  words are read by hand.
+- **Paraphrastic repetition.** The same claim restated in
+  other words, sometimes twice, with each restatement
+  vaguer than the first. State each claim once and keep
+  the most specific version. A restatement that adds a
+  number, comparison, condition, hedge, or citation is
+  content, not repetition, and stays.
+- **Empty preview sentences.** Standalone verdicts and
+  throat-clearing previews that announce a consideration
+  without stating it. Delete the preview and let the next
+  sentence carry the point, or state the concrete reason
+  the preview was gesturing at.
+- **Reader-expectation final check.** Run once over the
+  finished text, including the author's own sentences:
+  the reader reaches the main verb quickly (subject-verb
+  distance), the sentence opens with known information and
+  ends on the new point, no action is buried in a noun
+  where a verb belongs, and paired items stay paired
+  rather than separated across the sentence. Shortening
+  removes low-priority or repetitive sentences; it never
+  compresses essential meaning or merges the author's
+  short claim sentences to chase rhythm.
+- **Preserved academic forms.** Standard scholarly forms
+  are not tells: transitional phrases, logical discourse
+  markers, functional intensifiers, interrogative sentence
+  openers, a stock connector once per paragraph, and
+  attribution phrases carrying citations. They flag only
+  in excessive clusters or without supporting data, under
+  the cluster pattern.
+- **Rebuild procedure.** For an Introduction or Discussion
+  a model drafted from scratch, in-place editing keeps the
+  model's content and arrangement; rebuild (opt-in, author
+  accepts deletions) runs the rebuild pattern's steps with
+  two academic guards: later repeats of the study's own
+  results delete only when the repeat adds no number,
+  comparison, condition, hedge, or citation, with the
+  first statement of each result protected and every
+  deletion listed for restore; and the rebuilt section
+  stays within 105% of the input length, builds longer
+  sentences by joining predicates of one subject and
+  fronting clauses rather than one claim per sentence, and
+  cites a source again when a later sentence returns to
+  it. Numbers, citations, abbreviations, and proper names
+  are verified against the protected list, and the
+  checker's shared-wording share is reported with the
+  change list.
 
 ## Cross-language habits
 

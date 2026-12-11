@@ -90,6 +90,31 @@ Universal patterns:
 - Context budget: review the change plus its callers, covering
   tests, and touched invariants, named in the report. Score
   review by coverage and false positives, not comment count.
+- Judge limit: model judges agree with human slop labels at
+  near-zero rates, so deterministic checks gate and model
+  scores steer. Severity and confidence stay separate axes.
+  A structural finding carries its artifact (cut span and
+  named loss, written negation, resolved citation) or it is
+  not a finding.
+- Verification order: citations, links, and packages are
+  verified before style, because a rewrite launders them.
+  Offline shape checks decide nothing about resolution.
+- Audit convergence: an audit whose runs share no findings
+  is generating, not detecting. Checkable findings become
+  rules; measure run-to-run overlap.
+- Rebuild: for a section a model drafted from scratch,
+  rebuild from a claim ledger in keywords (opt-in, deletions
+  recorded, writer never sees the original) instead of
+  line-editing the model's arrangement.
+- Cap gaming: every cap invites a dodge (split just under
+  the limit, manufactured variance). Ratchet the near-limit
+  band and the dodges; metrics are diagnostics, not targets.
+- Academic form: a cited claim takes the grammatical form
+  its evidence supports (one study singular past tense, a
+  body of studies plural, mechanisms modal). Defined terms
+  keep one name; connectives are never bare-deleted;
+  independent clauses are never chained with a comma and a
+  conjunction in place of a named relation.
 - Chinese drafts: judge stock connectors, sequence scaffolding,
   contrast symmetry, nominalized verb forms, and modifier chains
   as clusters with keep conditions; preserve script and register.
@@ -113,7 +138,8 @@ Report shape:
 Score: <total>/50 (directness <n>, rhythm <n>, trust <n>,
 authenticity <n>, density <n>)
 Findings:
-- <pattern>: "<evidence>" -> <fix>
+- <pattern> (severity <reader cost>, confidence <evidence
+  strength>): "<evidence>" -> <fix>
 Hollow spans: <span> -> <missing claim the author must supply>
 Verdict: <ship | revise> (<reason>)
 Cost of applying every finding: <one line, or "nothing material">

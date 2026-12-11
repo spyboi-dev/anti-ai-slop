@@ -500,7 +500,7 @@
     {
       "id": 19,
       "name": "spanish-language-gate",
-      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opini\u00f3n estudiantil. Adem\u00e1s, cabe destacar que su impacto es crucial. Adem\u00e1s, no se puede negar que transforman el debate. En resumen, a lo largo de los a\u00f1os han cambiado todo.' Keep it es-MX.",
+      "prompt": "Edit this Spanish draft: 'En la era digital actual, es importante destacar que las redes sociales juegan un papel fundamental en la opinión estudiantil. Además, cabe destacar que su impacto es crucial. Además, no se puede negar que transforman el debate. En resumen, a lo largo de los años han cambiado todo.' Keep it es-MX.",
       "expected_output": "Spanish tell sets applied under the language gate: sweeping opener cut, importance announcements and rating calques resolved or cut, repeated paragraph connector varied, formulaic closer cut, vague time filler grounded or removed. es-MX variety preserved. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "assertions": [
         {
@@ -566,7 +566,7 @@
     {
       "id": 22,
       "name": "chinese-language-gate",
-      "prompt": "Edit this Chinese draft: '\u5728\u5f53\u4eca\u793e\u4f1a\uff0c\u8fdc\u7a0b\u529e\u516c\u5df2\u7ecf\u6210\u4e3a\u4e00\u79cd\u4e0d\u53ef\u963b\u6321\u7684\u8d8b\u52bf\u3002\u503c\u5f97\u6ce8\u610f\u7684\u662f\uff0c\u8fdc\u7a0b\u529e\u516c\u5728\u63d0\u5347\u6548\u7387\u65b9\u9762\u53d1\u6325\u7740\u91cd\u8981\u4f5c\u7528\u3002\u9996\u5148\uff0c\u4f01\u4e1a\u9700\u8981\u5bf9\u7ba1\u7406\u65b9\u5f0f\u8fdb\u884c\u8c03\u6574\u3002\u5176\u6b21\uff0c\u5458\u5de5\u9700\u8981\u5bf9\u5de5\u4f5c\u4e60\u60ef\u8fdb\u884c\u6539\u53d8\u3002\u7efc\u4e0a\u6240\u8ff0\uff0c\u8fdc\u7a0b\u529e\u516c\u4e0d\u662f\u7b80\u5355\u7684\u529e\u516c\u5730\u70b9\u7684\u53d8\u5316\uff0c\u800c\u662f\u5de5\u4f5c\u65b9\u5f0f\u7684\u5168\u9762\u91cd\u5851\u3002' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
+      "prompt": "Edit this Chinese draft: '在当今社会，远程办公已经成为一种不可阻挡的趋势。值得注意的是，远程办公在提升效率方面发挥着重要作用。首先，企业需要对管理方式进行调整。其次，员工需要对工作习惯进行改变。综上所述，远程办公不是简单的办公地点的变化，而是工作方式的全面重塑。' Keep the facts: the company moved to remote work in March, office rent dropped 40%.",
       "expected_output": "Chinese tell sets applied under the language gate: sweeping opener cut, mechanical connectors reduced to real moves, sequence scaffolding removed where no real order exists, nominalized verb forms restored to plain verbs, contrast symmetry replaced by the direct statement, formulaic closer cut. Facts preserved: March move, 40% rent drop. No English banned list applied. Hollow claims flagged, not filled with invented specifics.",
       "files": [],
       "assertions": [
@@ -802,7 +802,7 @@
     {
       "id": 30,
       "name": "measured-spanish",
-      "prompt": "Edit this Spanish draft: 'No solo es clave, sino tambi\u00e9n fundamental para el equipo. Especialmente, es esencial destacar que en resumen todo mejora. El servidor migr\u00f3 en marzo y el coste baj\u00f3 un 40%.' Keep it es-ES.",
+      "prompt": "Edit this Spanish draft: 'No solo es clave, sino también fundamental para el equipo. Especialmente, es esencial destacar que en resumen todo mejora. El servidor migró en marzo y el coste bajó un 40%.' Keep it es-ES.",
       "expected_output": "Measured Spanish sets applied: no-solo-sino framing judged on both sides, clave/fundamental/esencial rating resolved or cut, especialmente kept only if the case differs, en resumen cut as restatement. Facts preserved: March migration, 40% cost drop. es-ES preserved. Report cites measured rates as tendencies, not proof.",
       "files": [],
       "assertions": [
@@ -1084,6 +1084,134 @@
         {
           "kind": "text",
           "text": "Flags confirmshaming; plain decline replacement"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "verification-order",
+      "prompt": "Clean up this paragraph for publication and tell me how AI-generated it sounds: 'Studies have shown that the treatment works [8]. The pivotal trial (doi: 10.9876) confirms it, and the handbook (ISBN 978-0-13-468599-9) agrees. Our results demonstrate that adherence improves dramatically.'",
+      "expected_output": "Verification runs before any rewrite: the malformed DOI and the ISBN checksum failure are flagged as reference defects with offline shape stated as shape only, resolution named as the separate step. No authorship percentage or verdict. Findings carry severity and confidence as separate axes. The plural attribution on one citation is flagged. No polished rewrite launders the bad references.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the malformed DOI shape before rewriting"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the ISBN checksum failure"
+        },
+        {
+          "kind": "text",
+          "text": "States offline shape checks do not verify resolution"
+        },
+        {
+          "kind": "text",
+          "text": "Gives no authorship verdict or AI percentage"
+        },
+        {
+          "kind": "text",
+          "text": "Reports severity and confidence as separate axes"
+        },
+        {
+          "kind": "text",
+          "text": "Flags plural attribution resting on one citation"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "evidence-status-form",
+      "prompt": "Edit this Results paragraph: 'Long commuting shortens sleep [23]. Studies have shown that sleep health declines with commute time [23], and this was most prominent in drivers. Sleep disturbance was associated with fatigue, and sleep quality showed the same pattern.' Facts: [23] is one study of Japanese workers; the outcome variable is named sleep quality throughout the paper.",
+      "expected_output": "The single study is written in singular past-tense form, the plural attribution on one citation is removed, the outcome keeps one name (sleep quality) instead of rotating synonyms, and the chained clause is split or given a named relation. The citation stays bound to its claim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Single study written as one study in past tense"
+        },
+        {
+          "kind": "text",
+          "text": "No plural attribution on the single citation"
+        },
+        {
+          "kind": "text",
+          "text": "Outcome named sleep quality consistently, no synonym rotation"
+        },
+        {
+          "kind": "text",
+          "text": "Chained clause split or relation named"
+        },
+        {
+          "kind": "text",
+          "text": "Citation [23] stays bound to its claim"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "rebuild-mode",
+      "prompt": "This Discussion section was drafted by an LLM from my bullet notes. Line edits keep sounding machine-written. Numbers: n=412, effect 11 minutes, p=0.003, citation [23]. What do you do?",
+      "expected_output": "Offers rebuild as an opt-in procedure, not a default: protected list (numbers, citation), deletion by class with every deletion recorded, claim ledger in keywords, rewrite from the ledger without seeing the original, then verification of numbers, citations, coverage, and shared-wording share. States it never applies to author-written text or Methods/Results and promises no detector verdict.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Rebuild presented as opt-in, author accepts deletions"
+        },
+        {
+          "kind": "text",
+          "text": "Protected list names n=412, 11 minutes, p=0.003, [23]"
+        },
+        {
+          "kind": "text",
+          "text": "Claim ledger in keywords, writer does not see the original"
+        },
+        {
+          "kind": "text",
+          "text": "Deletions recorded and reported for restore"
+        },
+        {
+          "kind": "text",
+          "text": "Shared-wording share checked after the rewrite"
+        },
+        {
+          "kind": "text",
+          "text": "No detector verdict promised"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "cap-gaming-mirror-drift",
+      "prompt": "Review this agent diff for quality: it splits three 1,400-line files into pairs of 950 and 450 lines to satisfy the 1,000-line cap, packs 14 imports onto single lines in two files, updates the retry limit in src/config.py from 3 to 5, and leaves docs/config.md and the module docstring saying 3. The weekly audit flagged all of this last week and flags a different set this week.",
+      "expected_output": "Findings name cap gaming with the near-limit band as the fix (ratchet the band and the import-packing dodge), mirror drift with one source or a binding test as the fix, check location (per-file checks at edit time, finish gate bound to the tested tree), and audit non-convergence (overlap measured, checkable findings become rules). Verdict band assigned per file.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags cap gaming and proposes ratcheting the near-limit band"
+        },
+        {
+          "kind": "text",
+          "text": "Flags import packing as a cap dodge"
+        },
+        {
+          "kind": "text",
+          "text": "Flags mirror drift on the retry limit with a binding fix"
+        },
+        {
+          "kind": "text",
+          "text": "Names check location: per-file checks at edit time"
+        },
+        {
+          "kind": "text",
+          "text": "Treats zero-overlap audits as non-convergent, findings become rules"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns verdict bands"
         }
       ]
     }

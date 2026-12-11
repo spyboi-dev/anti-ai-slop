@@ -174,7 +174,7 @@ suspended.
 
 **Addition-trace pattern.** Every addition in a rewrite traces to
 the draft, the thread, or supplied data. An addition with no source
-is cut, and the report says it was cut. Colour added to sound human
+is cut; the report says it was cut. Colour added to sound human
 is invented material under the fidelity pattern, whatever its
 intent.
 
@@ -322,9 +322,9 @@ and the variance gap persists across datasets). An audit
 reports spread beside every mean: coefficient of variation,
 interquartile range, and per-feature spread against the
 matched band. A draft whose means look human and whose
-spread has collapsed has applied the centroid, and the
-checker names that state (variance_gap) instead of passing
-the averages. Spread is cluster evidence under the
+spread has collapsed has applied the centroid. The checker
+names that state (variance_gap) instead of passing the
+averages. Spread is cluster evidence under the
 measured-evidence pattern, never authorship proof.
 
 **Claim-evidence pattern.** In evidence-bearing registers
@@ -346,6 +346,69 @@ the invariants it touches, named in the report. Review
 quality is coverage and false positives together; comment
 count alone measures volume, not review.
 
+**Judge-limit pattern.** A model judging slop, its own or
+another's, agrees with human labels at near-zero rates
+(measured kappa 0.01 to 0.03 across three frontier judges,
+2026; span-level extraction precision 0.14, recall 0.11, and
+models under-flag roughly fivefold). Model judgment therefore
+never gates a rewrite: deterministic checker exit codes decide
+what is decidable, and every structural finding carries a
+checkable artifact (the cut span with its named loss, the
+written negation, the resolved citation) or it is not a
+finding. Severity (reader cost) and confidence (evidence
+strength) are separate axes and never merge into one number;
+a high-severity, low-confidence finding routes to a structural
+test, not to a rewrite. A statistic quoted in a report traces
+to a reference the report names, or the number is omitted.
+
+**Verification-order pattern.** Fabricated citations, dead
+links, and hallucinated packages are verified before any
+style pass, because a rewrite launders them: polished prose
+around an invented reference reads as checked. Offline shape
+checks (identifier format, checksum) decide nothing about
+resolution or registry existence; a report states which layer
+ran, and an offline pass is never reported as verified. A
+cited title must match the title its identifier resolves to;
+that comparison is an attribution test with a named artifact,
+not a scanner output.
+
+**Audit-convergence pattern.** An audit that never converges
+is generating, not detecting: when two runs over the same
+artifact share no findings, neither run is a measurement
+(fleet data, 2026: weekly model audits produced 224 issues
+with zero week-to-week overlap). Convergence is measured,
+not assumed: repeat runs report their overlap. A finding
+that can be checked mechanically becomes a deterministic
+rule or ratchet proposal instead of recurring work. The
+audit also keeps a rejection path, because an audit whose
+every finding becomes work has no false-positive control.
+
+**Rebuild pattern.** In-place editing fixes sentences and
+preserves arrangement. For a section a model drafted from
+scratch, the arrangement is the tell, and line edits leave
+it standing. Rebuild is the opt-in alternative: list what
+must not change (numbers, citations, names), delete by class
+(restatements, announcements, uncited speculation, summary
+one-liners) with every deletion recorded, reduce the rest to
+a claim ledger in keywords rather than the input's phrases,
+have the section written from the ledger by a writer that
+never sees the original, then verify numbers, citations,
+coverage, and the share of wording still shared with the
+input. Rebuild never applies to text the author wrote, to
+Methods or Results, or without the author accepting the
+deletions. It promises no detector verdict; its evidence is
+the change report.
+
+**Cap-gaming pattern.** Every cap invites a dodge: code
+split until it sits just under a size limit, imports packed
+onto one line to beat a line cap, prose padded with short
+sentences to raise a variance score. A metric improved by
+reclassification or by manufacturing the measured feature is
+not improved. Ratchet the near-limit band and the known
+dodges alongside the cap, and treat distributional metrics
+as diagnostics: spread produced to satisfy the checker is
+the centroid wearing a costume.
+
 ## Common sense tests
 
 - **Reader model.** Assume a competent reader. Anything they derive
@@ -359,6 +422,10 @@ count alone measures volume, not review.
 - **One fact, one place.** Nothing stated twice.
 - **Numbers over adjectives.** Where a quantity exists, it appears and
   the adjective does not.
+- **Inversion test.** Negate the claim in writing. If nobody would
+  assert the negation, the claim carries no information.
+- **Mirror test.** Every fact living in two places has one source;
+  the other copy is generated, included, or bound by a test.
 
 ## Routing
 
@@ -395,7 +462,11 @@ verdict bands where they apply.
    layers: sentence-level patterns and discourse shape (opening,
    thread structure, closure). Triage weak spans as rewordable or
    hollow before rewriting any of them.
-3. For text artifacts, run the deterministic checker first:
+3. Verify references before style: run the reference-shape
+   checks and, where resolution matters, the online step, and
+   fix or flag fabricated citations and packages before any
+   rewrite touches the text around them. Then, for text
+   artifacts, run the deterministic checker:
    `python3 scripts/check_slop.py <file>` reports banned vocabulary,
    banned phrases, machine artifacts, em dash density, measured-tell
    statistics ("rather than" contrasts, lists of three,
@@ -407,11 +478,18 @@ verdict bands where they apply.
    first-person and proper-noun density, type-token ratio),
    rhythm statistics, rewrite-drift statistics (contraction,
    question, long-word, and passive-construction rates), and
-   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), a variance-gap verdict (means matched, spread collapsed), and academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers). `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
+   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), a variance-gap verdict (means matched, spread collapsed), academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers, flattened-evidence candidates, clause-chaining candidates, over-repeated non-term phrases, reporting-verb repeats), and offline reference-shape checks (DOI and arXiv identifier shape, ISBN-13 checksum, malformed reference candidates; shape only, resolution is a separate online step the report names). `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
    `--voice-sample <file>` the checker also reports a
    per-author profile deviation: the draft's rates against
    the sample's own spread, metric by metric, with the
-   sample size stated. For HTML/CSS artifacts run the UI scan:
+   sample size stated. With `--source <file>` it reports the
+   rewrite delta, numbers present in the draft but not the
+   source, and the share of four-word sequences the draft
+   still shares with the source (the rebuild check). The
+   distributional statistics include moving-average
+   type-token ratio, mean adjacent sentence-length delta,
+   and a compression ratio; all three are diagnostics under
+   the cap-gaming pattern, never targets to manufacture. For HTML/CSS artifacts run the UI scan:
    `python3 scripts/check_slop.py <file.html>` checks stock
    accents, gradient text, colored and heavy shadows, glass on
    resting surfaces, radius and type-scale drift, raw hex scatter,
@@ -456,7 +534,8 @@ Use this shape for audit and edit reports:
 Score: <total>/50 (directness <n>, rhythm <n>, trust <n>,
 authenticity <n>, density <n>)
 Findings:
-- <pattern>: "<evidence>" -> <fix>
+- <pattern> (severity <reader cost>, confidence <evidence
+  strength>): "<evidence>" -> <fix>
 Hollow spans: <span> -> <missing claim the author must supply>
 Verdict: <ship | revise> (<reason>)
 Cost of applying every finding: <one line on what the artifact
@@ -512,5 +591,24 @@ at matched length: famous constructions measured as noise because
 they are rare, lexical diversity and self-repetition inverted
 since 2022, and sentence-length variance, commas per sentence,
 specificity absence, and list constructions held direction
-across both eras). The universal
+across both eras), model-judge agreement with human slop
+labels at near-zero kappa with fivefold under-flagging and
+span extraction at precision 0.14 and recall 0.11 (Shaib,
+Chakrabarty, Garcia-Olano and Wallace, arXiv:2509.19163,
+rev. 2026-01-24), a four-week fleet census of agent-built
+software (2,810 issues across 48 repositories, November to
+December 2026: weekly model audits with zero run-to-run
+overlap, 59% of traced findings introduced by the same
+window's own pull requests, one copy changed without its
+mirror as the largest class, and near-limit bands growing
+33 to 58 files under a 1,000-line cap while over-cap files
+fell), and a medical-manuscript editing corpus (22
+pre-2022 Introduction and Discussion sections against model
+versions of the same content, 466 prior-literature
+sentences coded by evidence status: human authors open
+about a third of sentences with a connective against about
+6% for models, and write each cited claim in the form its
+evidence supports; a frozen rebuild procedure judged human
+on 10 of 13 model-drafted sections in one-run tests with
+no detector feedback). The universal
 patterns above govern where any reference disagrees.

@@ -1,5 +1,68 @@
 # Changelog
 
+## 1.12.0 (2026-12-11)
+
+- Judge-limit pattern: model judges agree with human slop
+  labels at kappa 0.01-0.03, under-flag about fivefold,
+  and extract spans at precision 0.14 and recall 0.11
+  (Shaib et al., arXiv:2509.19163, rev. 2026-01-24).
+  Deterministic exit codes gate; model scores steer;
+  severity and confidence report as separate axes; a
+  structural finding carries its artifact or is not a
+  finding. Inversion and mirror tests join the common
+  sense tests.
+- Verification-order pattern and offline reference-shape
+  checks in check_slop.py: DOI and arXiv identifier
+  shape, ISBN-13 checksum, malformed reference
+  candidates. Shape decides nothing about resolution;
+  the report states resolution was not checked, and a
+  cited title must match its resolved title.
+- Audit-convergence and cap-gaming patterns: a
+  non-convergent audit is generating, not detecting
+  (four-week fleet census, 2,810 issues: weekly model
+  audits with zero run-to-run overlap, near-limit bands
+  growing under structure caps, one copy changed without
+  its mirror as the largest class). Code gains gate
+  placement, near-limit band ratchets, mirror drift with
+  a four-question pre-PR check, and reviewer-brief axes.
+- Rebuild pattern: opt-in rebuild of model-drafted
+  sections from a keyword claim ledger by a writer that
+  never sees the original, deletions recorded, protected
+  numbers and citations verified, shared-wording share
+  reported. Never for author-written text or Methods and
+  Results. --source now reports new numbers and the
+  shared four-word-sequence share.
+- Academic register gains evidence-status form (one
+  study singular past tense, a body plural, mechanisms
+  modal; 466 prior-literature sentences coded by
+  evidence status), defined-term stability with the
+  reader-confusion test, reporting-verb choice from what
+  was measured, connective preservation (human authors
+  open about a third of sentences with a connective,
+  models about 6%), clause chaining, paraphrastic
+  repetition, empty preview sentences, a
+  reader-expectation final check, and preserved academic
+  forms. The checker reports flattened-evidence,
+  clause-chaining, repeated-phrase, and reporting-verb
+  candidates.
+- Distributional statistics gain moving-average
+  type-token ratio (window 50), mean adjacent
+  sentence-length delta, and compression ratio, all
+  labeled diagnostics under the cap-gaming pattern. The
+  rule pack records the judge-limit basis, the reference
+  checks, and the diagnostic rule.
+- Corpus grows to 23 fixtures (reference-shape slop and
+  clean pair); gates hold at recall 1.0, precision 1.0,
+  zero false positives. Evals grow to 45 cases
+  (verification order, evidence-status form, rebuild,
+  cap gaming and mirror drift). Iteration 12: 207/207
+  assertions pass, new-case assertions 23/23
+  (self-graded under the self-scorer pattern). External
+  comparison on three tasks: tells-left ties clean for
+  baseline and skill; claims changed separates them
+  (baseline 3 of 3 tasks, skill 0 of 3). Trigger
+  queries: 38 should, 11 should-not.
+
 ## 1.11.1 (2026-12-11)
 
 - README Use section trimmed: check-type catalog replaced with

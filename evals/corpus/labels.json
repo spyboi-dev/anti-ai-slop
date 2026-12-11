@@ -115,6 +115,16 @@
       "file": "clean-dark-01.html",
       "label": "clean",
       "mode": "ui"
+    },
+    {
+      "file": "slop-refs-01.txt",
+      "label": "slop",
+      "mode": "text"
+    },
+    {
+      "file": "clean-refs-01.txt",
+      "label": "clean",
+      "mode": "text"
     }
   ]
 }

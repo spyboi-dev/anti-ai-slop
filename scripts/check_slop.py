@@ -23,6 +23,7 @@ Exit code: 0 clean-ish, 1 hits found, 2 usage error.
 import json
 import re
 import sys
+import zlib
 
 BANNED_WORDS = [
     "delve", "tapestry", "testament", "vibrant", "pivotal", "crucial",
@@ -451,6 +452,27 @@ def distributional(text):
     # models match human means while missing human
     # variability; spread, not the average, is the evidence.
     variance_gap = bool(12 <= mean <= 28 and cov < 0.35 and iqr <= 6)
+    # Moving-average type-token ratio (window 50): plain TTR
+    # falls with length, so cross-length comparisons use the
+    # windowed form. Adjacent delta measures local rhythm
+    # change sentence to sentence; compression ratio measures
+    # redundancy. All three are diagnostics, never targets:
+    # manufacturing spread to raise a number is cap-gaming.
+    lower = [w.lower() for w in words_list]
+    if n >= 50:
+        window = 50
+        ratios = [len(set(lower[i:i + window])) / window
+                  for i in range(n - window + 1)]
+        mattr = round(sum(ratios) / len(ratios), 3)
+    else:
+        mattr = None
+    adjacent_delta = (round(sum(abs(lengths[i + 1] - lengths[i])
+                                 for i in range(len(lengths) - 1))
+                            / (len(lengths) - 1), 2)
+                      if len(lengths) > 1 else 0)
+    raw = text.encode("utf-8", "ignore")
+    compression_ratio = (round(len(zlib.compress(raw)) / len(raw), 3)
+                         if raw else None)
     return {
         "sentences": len(lengths),
         "commas_per_sentence": round(text.count(",") / len(lengths), 2),
@@ -468,6 +490,9 @@ def distributional(text):
         "long_word_share": round(long_words / n, 3) if n else 0,
         "passive_per_1000": per1000(passive),
         "type_token_ratio": ttr,
+        "mattr_50": mattr,
+        "adjacent_delta_mean": adjacent_delta,
+        "compression_ratio": compression_ratio,
     }
 
 
@@ -601,10 +626,27 @@ def rewrite_delta(text, source_text):
         ("first_person_per_1000", d["first_person_per_1000"] < s["first_person_per_1000"]),
     ]
     moved = [name for name, hit in axes if hit]
+    # Fidelity candidates: numbers in the draft with no
+    # counterpart in the source are invented specifics
+    # until traced. Shared-wording share is the rebuild
+    # check: the fraction of the draft's four-word
+    # sequences that also occur in the source.
+    num_re = re.compile(r"\d+(?:[.,]\d+)?%?")
+    source_numbers = set(num_re.findall(source_text))
+    new_numbers = sorted(set(num_re.findall(text)) - source_numbers)
+    def fourgrams(t):
+        toks = re.findall(r"[a-z']+", t.lower())
+        return {" ".join(toks[i:i + 4]) for i in range(len(toks) - 3)}
+    draft_grams, source_grams = fourgrams(text), fourgrams(source_text)
+    shared_share = (round(len(draft_grams & source_grams) / len(draft_grams), 3)
+                    if draft_grams else None)
     return {"source_words": s["words"], "draft_words": d["words"],
             "length_ratio": round(d["words"] / s["words"], 2) if s["words"] else None,
             "axes_moved_toward_formal_centroid": moved,
             "formalization_drift": len(moved) >= 5,
+            "new_numbers": new_numbers[:20],
+            "new_number_count": len(new_numbers),
+            "shared_wording_share": shared_share,
             "draft": d, "source": s}
 
 
@@ -934,6 +976,21 @@ SIGNIFICANCE_OPENERS = [
     "increasingly important", "has gained significant attention",
 ]
 
+PLURAL_ATTRIBUTIONS = [
+    "studies have shown", "studies show", "research has shown",
+    "research shows", "evidence suggests", "evidence shows",
+    "it is well established", "it is well known",
+    "several studies", "multiple studies", "numerous studies",
+    "prior studies have", "previous studies have",
+    "studies have demonstrated", "research demonstrates",
+]
+
+REPORTING_VERBS = [
+    "reported", "showed", "found", "observed", "demonstrated",
+    "indicated", "suggested", "revealed", "noted", "described",
+]
+
+
 def academic_stats(text):
     """Evidence-binding statistics for scholarly registers.
 
@@ -942,17 +999,89 @@ def academic_stats(text):
     claim-evidence pattern's deterministic candidate set. A
     flagged sentence may bind its evidence in a neighbour;
     the report names candidates, the audit decides.
+
+    Also reports flattened-evidence candidates (plural
+    attribution on at most one citation marker),
+    clause-chaining candidates (independent clauses joined
+    by comma-plus-conjunction, stacked conjunctions, loose
+    comparison seconds), over-repeated non-term phrases
+    (3- to 4-word phrases four or more times across
+    paragraphs), and reporting-verb repeats. Candidates
+    only: defined terms, parallel evidence, and named
+    relations are the audit's call.
     """
     sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", text) if x.strip()]
     words = len(re.findall(r"[A-Za-z']+", text))
     cite = re.compile(r"\[\d+(?:\s*[-,]\s*\d+)*\]|\([A-Z][A-Za-z-]+(?: et al\.)?,?\s+\d{4}\)|\\cite\{")
     citations = len(cite.findall(text))
     gaps = []
+    flattened = []
+    chaining = []
     for s in sentences:
         low = s.lower()
         if any(a in low for a in ASSERTIVE_CLAIMS) and not cite.search(s) \
                 and not re.search(r"\d", s):
             gaps.append(s[:100])
+        # Count cited works, not marker groups: [4, 9, 17]
+        # is three citations behind one bracket.
+        cited_works = 0
+        for group in re.findall(r"\[([\d\s,\-]+)\]", s):
+            cited_works += len([x for x in re.split(r"[,\-]", group)
+                                if x.strip().isdigit()])
+        cited_works += len(re.findall(
+            r"\([A-Z][A-Za-z-]+(?: et al\.)?,?\s+\d{4}\)", s))
+        if any(p in low for p in PLURAL_ATTRIBUTIONS) and cited_works <= 1:
+            flattened.append(s[:100])
+        n_words = len(s.split())
+        chained = (
+            re.search(r",\s+and\s+(?:this|it|they|he|she|we|the|these|those)\b", low)
+            or re.search(r"\]\s*,\s+and\s+(?:with|to|in|among|for)\b", s)
+            or re.search(r"\)\s*,\s+and\s+(?:with|to|in|among|for)\b", s)
+            or (n_words >= 30 and len(re.findall(r"\band\b", low)) >= 3)
+            or re.search(r"\bbetween\s+\w+(?:\s+\w+)?\s+and\s+\w+\s+and\s+\w+", low))
+        if chained:
+            chaining.append(s[:100])
+    # Over-repeated non-term phrases: 3-4 word sequences,
+    # four or more occurrences spanning at least two
+    # paragraphs, stopword-only spans excluded.
+    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    phrase_paras = {}
+    for pi, para in enumerate(paras):
+        toks = re.findall(r"[a-z']+", para.lower())
+        for size in (3, 4):
+            for i in range(len(toks) - size + 1):
+                gram = toks[i:i + size]
+                if all(w in FUNCTION_WORDS for w in gram):
+                    continue
+                if gram[0] in FUNCTION_WORDS and gram[-1] in FUNCTION_WORDS:
+                    continue
+                key = " ".join(gram)
+                phrase_paras.setdefault(key, []).append(pi)
+    repeated_phrases = sorted(
+        ({"phrase": k, "count": len(v), "paragraphs": len(set(v))}
+         for k, v in phrase_paras.items()
+         if len(v) >= 4 and len(set(v)) >= 2),
+        key=lambda d: -d["count"])[:8]
+    # Reporting-verb repeats: same verb twice in one
+    # sentence, or in three consecutive sentences.
+    verb_repeats = []
+    sent_verbs = []
+    for s in sentences:
+        low = s.lower()
+        found = [v for v in REPORTING_VERBS
+                 if re.search(r"\b" + v + r"\b", low)]
+        sent_verbs.append(found)
+        for v in found:
+            if len(re.findall(r"\b" + v + r"\b", low)) >= 2:
+                verb_repeats.append({"verb": v, "form": "twice in one sentence",
+                                     "sentence": s[:100]})
+    for i in range(len(sent_verbs) - 2):
+        common = (set(sent_verbs[i]) & set(sent_verbs[i + 1])
+                  & set(sent_verbs[i + 2]))
+        for v in sorted(common):
+            verb_repeats.append({"verb": v,
+                                 "form": "three consecutive sentences",
+                                 "sentence": sentences[i][:100]})
     low_all = text.lower()
     openers = [o for o in SIGNIFICANCE_OPENERS if o in low_all]
     return {
@@ -961,6 +1090,67 @@ def academic_stats(text):
         "evidence_gap_candidates": gaps[:8],
         "evidence_gap_count": len(gaps),
         "significance_openers": openers,
+        "flattened_evidence_candidates": flattened[:8],
+        "flattened_evidence_count": len(flattened),
+        "clause_chaining_candidates": chaining[:8],
+        "clause_chaining_count": len(chaining),
+        "repeated_phrases": repeated_phrases,
+        "reporting_verb_repeats": verb_repeats[:8],
+    }
+
+
+def _isbn13_valid(digits):
+    if len(digits) != 13 or not digits.isdigit():
+        return False
+    total = sum(int(d) * (1 if i % 2 == 0 else 3)
+                for i, d in enumerate(digits[:12]))
+    return (10 - total % 10) % 10 == int(digits[12])
+
+
+def reference_stats(text):
+    """Offline reference-shape checks.
+
+    Validates identifier shape only: DOI form, arXiv form,
+    ISBN-13 checksum. Shape decides nothing about
+    resolution or existence; the report says so, and an
+    offline pass is never a verified reference. Malformed
+    candidates are tokens that claim to be identifiers
+    (doi:, arXiv:, ISBN) and fail their shape.
+    """
+    dois = re.findall(r"10\.\d{4,9}/[^\s\"'<>)\]]+", text)
+    arxiv = re.findall(r"arXiv:\s*(\d{4}\.\d{4,5})(?:v\d+)?", text)
+    malformed = []
+    for m in re.finditer(r"doi:\s*(\S+)", text, re.I):
+        token = m.group(1).rstrip(".,;)")
+        if not re.fullmatch(r"10\.\d{4,9}/\S+", token):
+            malformed.append({"kind": "doi", "token": token[:80]})
+    for m in re.finditer(r"arXiv:\s*(\S+)", text):
+        token = m.group(1).rstrip(".,;)")
+        if not re.fullmatch(r"\d{4}\.\d{4,5}(?:v\d+)?", token):
+            malformed.append({"kind": "arxiv", "token": token[:80]})
+    isbn_bad = []
+    isbn_ok = 0
+    for m in re.finditer(r"ISBN(?:-13)?:?\s*([0-9][0-9\- ]{11,}[0-9Xx])", text, re.I):
+        digits = re.sub(r"[^0-9]", "", m.group(1))
+        if len(digits) == 13:
+            if _isbn13_valid(digits):
+                isbn_ok += 1
+            else:
+                isbn_bad.append(m.group(1).strip()[:40])
+        elif len(digits) == 10:
+            isbn_ok += 1
+        else:
+            isbn_bad.append(m.group(1).strip()[:40])
+    for token in isbn_bad:
+        malformed.append({"kind": "isbn", "token": token})
+    return {
+        "doi_count": len(dois),
+        "arxiv_count": len(arxiv),
+        "isbn_valid_count": isbn_ok,
+        "malformed_references": malformed[:12],
+        "malformed_reference_count": len(malformed),
+        "resolution_checked": False,
+        "note": "offline shape only; resolution and title match are a separate online step",
     }
 
 
@@ -1092,7 +1282,10 @@ def export_rules():
     """
     pack = {
         "schema": "anti-ai-slop-rules/1",
-        "version": "1.11.1",
+        "version": "1.12.0",
+        "judge_limit": {"basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)", "rule": "deterministic exit codes gate; model scores steer; severity and confidence stay separate axes"},
+        "reference_checks": {"doi_shape": "10.<4-9 digits>/<suffix>", "arxiv_shape": "arXiv:YYMM.NNNNN", "isbn13": "checksum validated", "offline_only": True, "note": "shape decides nothing about resolution; resolution and cited-title match are a separate online step"},
+        "distributional_diagnostics": {"mattr_window": 50, "metrics": ["mattr_50", "adjacent_delta_mean", "compression_ratio"], "rule": "diagnostics, never targets; manufactured spread is cap-gaming"},
         "per_model_weights": {
             "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
             "rather_than_contrast": {"pooled_ratio": 4.26, "held_in": "every model measured (seven 2026 models)", "weight": "high"},
@@ -1207,6 +1400,7 @@ def main():
         "cadence": cadence(text),
         "distributional": distributional(text),
         "academic": academic_stats(text),
+        "references": reference_stats(text),
         "measured_tells": measured_tells(text),
         "cross_language": cross_language(text),
         "artifacts": artifacts(text),
@@ -1279,6 +1473,7 @@ def main():
             len(report["banned_words"]) + len(report["banned_phrases"])
             + len(report["banned_openers"]) + len(report["artifacts"])
             + len(report["chatbot_phrases"])
+            + report["references"]["malformed_reference_count"]
         )
 
     if as_sarif:
@@ -1337,6 +1532,7 @@ def main():
         print(f"cadence: {report['cadence']}")
         print(f"distributional: {report['distributional']}")
         print(f"academic: {report['academic']}")
+        print(f"references: {report['references']}")
         if "voice_profile" in report:
             vp = report["voice_profile"]
             print(f"voice profile: sample {vp['sample_words']} words, "
@@ -1346,7 +1542,9 @@ def main():
             rd = report["rewrite_delta"]
             print(f"rewrite delta: length ratio {rd['length_ratio']}, "
                   f"axes toward formal centroid {rd['axes_moved_toward_formal_centroid']}, "
-                  f"formalization drift {rd['formalization_drift']}")
+                  f"formalization drift {rd['formalization_drift']}, "
+                  f"new numbers {rd['new_numbers']}, "
+                  f"shared wording share {rd['shared_wording_share']}")
         print(f"degenerate: {report['degenerate']}")
         if report["fragmented_headers"]:
             print(f"fragmented headers: {report['fragmented_headers']}")

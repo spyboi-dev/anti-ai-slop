@@ -32,6 +32,14 @@ revises.
 - [ ] Length test: no shorter correct version exists
 - [ ] One fact, one place: nothing stated twice
 - [ ] Numbers over adjectives wherever a quantity exists
+- [ ] Inversion test: every claim's negation is assertable
+- [ ] Mirror test: duplicated facts have one source or a
+      binding test
+- [ ] References verified before style: identifier shapes
+      checked, resolution state reported, cited titles
+      matched where resolution ran
+- [ ] Findings carry severity and confidence as separate
+      axes, each with its artifact
 
 ## Field checks
 
@@ -90,3 +98,27 @@ where:
 Scope gate: both candidates must answer the same task. A
 candidate that adds unrequested sections loses on scope before
 style is compared.
+
+## External comparison protocol
+
+The blind A/B compares candidates this skill produced. An
+efficacy claim against an external standard needs the
+stronger form, run on a fixed task set:
+
+1. Same input artifact, same task prompt, same model for
+   every candidate. Only the skill under test varies.
+2. Score deterministically where possible: tells remaining
+   under the checker, and claims changed against the
+   source (numbers, attributions, hedges, rankings altered
+   or invented). A candidate that removes tells by
+   changing claims loses on fidelity before style counts.
+3. Human or independent judging, where used, is blind and
+   recorded before unblinding, because model judges agree
+   with human slop labels at near-zero kappa and cannot
+   grade their own field.
+4. Report tells-left and claims-changed side by side per
+   candidate. A single blended score hides the trade the
+   comparison exists to expose.
+5. Repeat runs report overlap: an evaluation whose
+   findings share nothing run to run is not converging and
+   its numbers are steering evidence only.

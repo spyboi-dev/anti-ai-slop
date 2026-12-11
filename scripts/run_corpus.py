@@ -60,7 +60,14 @@ def flagged(report):
     acad = report.get("academic", {})
     academic_hit = (acad.get("evidence_gap_count", 0) >= 2
                     and len(acad.get("significance_openers", [])) >= 1)
-    return (strong > 0 or distributional_hit or academic_hit
+    # Reference-shape detection: malformed identifiers are
+    # decidable offline, and flattened evidence (plural
+    # attribution on one citation) is the evidence-status
+    # tell. Two of either flags the fixture.
+    refs = report.get("references", {})
+    refs_hit = (refs.get("malformed_reference_count", 0) >= 2
+                or acad.get("flattened_evidence_count", 0) >= 2)
+    return (strong > 0 or distributional_hit or academic_hit or refs_hit
             or report["slop_density"]["band"] in ("heavy", "saturated"))
 
 

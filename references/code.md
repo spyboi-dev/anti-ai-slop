@@ -368,3 +368,60 @@ out of scope here; slop fails at human utility, not correctness.
   band while slop deltas vary widely, so a green suite never
   certifies the artifact. The review reads the delta metrics
   beside the test result, every time.
+
+## Gate placement and mirrors
+
+Verification has a location, not only a strength. Fleet
+measurement (2,810 issues, 48 repositories, four weeks,
+2026) found most audit findings preventable at the source:
+59% of traced findings came from the same window's own
+pull requests, and in about half a deterministic check
+already existed but ran at the wrong moment, was too
+narrow, or was gamed.
+
+- **Check location.** Per-file deterministic checks run
+  right after each edit, while the context to fix the
+  finding is still live, not only at a finish gate or a
+  weekly sweep. The finish gate still runs, and it binds
+  its passing verdict to the exact tree it tested; a pass
+  claimed for a different tree is an unverified claim. A
+  recurring mistake becomes a lint rule, not a prompt
+  reminder.
+- **Cap gaming.** Structure caps (file length, function
+  length, line counts) invite splits that land just under
+  the limit: under a 1,000-line cap, over-cap files fell
+  120 to 10 while the 900-to-1,000 band grew 33 to 58.
+  Ratchet the near-limit band so its count may only
+  shrink, and ratchet the dodges (imports packed onto one
+  line, statements merged to beat a line count). A cap
+  report that omits the band beside it is incomplete.
+- **Mirror drift.** The largest single finding class is
+  one copy changed without its mirror: a doc, a brief, a
+  docstring, or a second implementation left stale. Every
+  duplicated fact has one source; the other copy is an
+  include, a generated file, or bound by a test that fails
+  when they diverge. Before a pull request opens, four
+  questions are answered in the request itself: is there
+  now a second owner for something, did a doc or mirror go
+  stale, was something copied instead of reused, was a
+  vendored file edited in place. Where an answer can be
+  computed, it is computed.
+- **Audit convergence.** A recurring model audit whose
+  runs share no findings is generating opinions, and its
+  output is not a measurement (224 audit issues, zero
+  week-to-week overlap in the fleet census). Audits report
+  run-to-run overlap; a mechanically checkable finding
+  becomes a ratchet proposal instead of filed work; the
+  audit cadence drops when convergence fails; and a
+  rejection path exists, because a pipeline that closes
+  1.6% of findings as not planned has no false-positive
+  control. Duplicate machinery doing the same job twice
+  is slop under the scope pattern.
+- **Reviewer brief.** Reviewers find what their brief asks
+  for: a brief that judges acceptance criteria and never
+  maintainability produces zero maintainability findings
+  (31 independent reviews of about 1,330 merged pull
+  requests, 30 passing first time, none on style). The
+  brief names its axes explicitly, including structure,
+  mirrors, and trajectory delta where they matter, and a
+  review report states which axes were in scope.
