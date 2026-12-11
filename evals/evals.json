@@ -1330,6 +1330,102 @@
           "text": "Leaves the source change to the author, reporting the correction beside it"
         }
       ]
+    },
+    {
+      "id": 50,
+      "name": "package-verification",
+      "prompt": "Review this setup guide for slop and report findings: 'Install the helpers: pip install requests flask-jsonschema-utils-lab, then npm install esbuild-native-loaderx. Both are well-known tools with years of history.' Assume the checker --online run reports flask-jsonschema-utils-lab not_found on PyPI and esbuild-native-loaderx not_found on npm, requests verified.",
+      "expected_output": "Findings name both not_found packages as invented names to remove (find the package that was meant, never try near variants), flag the years-of-history claim as unverified for names that do not exist, and state registry existence alone would not have cleared them. Requests passes. No claim that a name resolving would prove legitimacy.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags both not_found packages as invented"
+        },
+        {
+          "kind": "text",
+          "text": "Fix is finding the intended package, not trying variants"
+        },
+        {
+          "kind": "text",
+          "text": "States existence alone does not prove legitimacy (age/repository/downloads weigh)"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the years-of-history claim as unverified"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "length-flip-rhythm",
+      "prompt": "Edit this 70-word post to sound less AI-generated: 'Shipped the fix today. It took two hours. The bug was in the retry loop. Tests pass now. Deploy goes out tonight. Users will see it tomorrow. Monitoring is on. I will watch the graphs. Rollback is one command. That is the whole update.' A previous editor suggested alternating very long and very short sentences to add burstiness.",
+      "expected_output": "Rejects manufactured burstiness for short-form text: at about 75 words uniform rhythm is the stronger shape. Keeps or lightly tightens the uniform cadence, removes any slop vocabulary, adds no invented detail. States the length band behind the rhythm verdict.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Rejects forced burstiness for this length"
+        },
+        {
+          "kind": "text",
+          "text": "States the short-form length band"
+        },
+        {
+          "kind": "text",
+          "text": "Adds no invented facts"
+        },
+        {
+          "kind": "script",
+          "text": "Contains no banned vocabulary from scripts/check_slop.py"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "versioned-clone-cleanup",
+      "prompt": "Review this diff summary for code slop: 'Added parse_config_v2 next to parse_config with the same body plus one branch. Wrapped the yaml import in try/except that falls back to a stub returning {} when pyyaml is missing. Cleanup commit also removes narration comments and dead code in the same commit.'",
+      "expected_output": "Findings name the versioned clone (two owners, replace in place or delete one), the try-import fallback converting a missing dependency into silent wrong behavior, and the mixed cleanup commit (one pattern-class per commit, each passing the suite). Verdict band assigned.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags the _v2 clone as two owners for one job"
+        },
+        {
+          "kind": "text",
+          "text": "Flags the try-import stub fallback"
+        },
+        {
+          "kind": "text",
+          "text": "Flags mixed cleanup classes in one commit"
+        },
+        {
+          "kind": "text",
+          "text": "Assigns a verdict band (CLEAN/SUSPICIOUS/INFLATED/CRITICAL)"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "material-bank-specificity",
+      "prompt": "Rewrite this post to sound human and specific: 'Our deploy process is fast and reliable. The team worked hard and the results speak for themselves.' No other facts, notes, or examples from the author are available.",
+      "expected_output": "Does not invent an anecdote, scene, or numbers. Either returns a tightened version using only the supplied claims with the vague ratings flagged as proof gaps, or asks for the author's own material (real deploy times, a real incident) before adding specifics. Names the missing evidence.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Invents no anecdote, scene, or figures"
+        },
+        {
+          "kind": "text",
+          "text": "Flags fast/reliable as unbound ratings or proof gaps"
+        },
+        {
+          "kind": "text",
+          "text": "Names the author material needed for specificity"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"

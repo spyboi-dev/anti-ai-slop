@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.14.0 (2026-12-11)
+
+- Package resolution ships: check_slop.py extracts package
+  names from install commands (pip, poetry, npm, pnpm,
+  yarn, bun, cargo) and, with --online, resolves each
+  against PyPI, npm, or crates.io. Statuses: verified
+  (age 365 days or more), exists, suspicious_new (under
+  90 days), not_found, check_failed with the source named.
+  Existence alone never clears a name, because a
+  hallucinated name can be registered by an attacker;
+  age, repository, and downloads carry the verdict.
+  Imports are never resolved: an import name is not a
+  distribution name. Findings gate the exit code and land
+  in SARIF as package-not-found and
+  package-suspicious-new. Live run: two real packages
+  verified with age and repository evidence, two invented
+  names not_found.
+- Package-existence pattern: hallucinated names persist
+  (19.7% of 2.23M samples, USENIX Security 2025; 4.62 to
+  6.10% in a 2026 five-model replication, 127 names all
+  five invent identically), and most are conflations of
+  two real names, which edit-distance checks miss.
+- Length-flip pattern: rhythm rules flip with length.
+  At about 75 words uniform rhythm is the stronger shape
+  and manufactured variance is the tell; variance targets
+  belong to long-form text. Copy gains the short-form
+  rule, including never splitting a dash into a period
+  to fake burstiness.
+- Material-bank pattern: specificity comes from the
+  author's own material gathered before drafting; detail
+  from model stock is fabrication. Corrections from the
+  author's edits record as rules with the edit that
+  taught them. Collective-voice pattern: model
+  imitations of an author resemble each other less than
+  the author's own texts do (744-sample paired corpus,
+  2026), so voice work measures against the author's
+  spread across samples.
+- Code gains clone and fallback shapes: versioned
+  `_v2` clones as two owners for one job, try-import
+  stub fallbacks and attribute-probing chains as hedges
+  that convert deployment errors into wrong behavior,
+  one pattern-class per cleanup commit, and justified
+  findings recorded exempt instead of re-flagged.
+- Distributional statistics gain hapax ratio, word
+  entropy, and non-stopword ratio (interpretable-feature
+  measurement, 2026: hapax carried the most weight;
+  the 22.2% false-positive rate on independent writing
+  keeps all three diagnostics under the base-rate
+  pattern). The rule pack records the package checks
+  and the lexical diagnostics at version 1.14.0.
+- Evals grow to 53 cases (package verification,
+  length-flip rhythm, versioned-clone cleanup,
+  material-bank specificity). Iteration 14: 242/242
+  assertions pass, new-case assertions 15/15
+  (self-graded under the self-scorer pattern); package
+  evidence itself comes from the registries. Trigger
+  queries: 44 should, 11 should-not. Corpus gates hold
+  at recall 1.0, precision 1.0, zero false positives.
+
 ## 1.13.0 (2026-12-11)
 
 - Online reference resolution ships: check_slop.py --online

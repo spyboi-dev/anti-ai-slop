@@ -439,3 +439,10 @@ narrow, or was gamed.
   brief names its axes explicitly, including structure,
   mirrors, and trajectory delta where they matter, and a
   review report states which axes were in scope.
+
+## Clone and fallback shapes
+
+- **Versioned clones.** A `_v2`, `_new`, `_impl`, or `enhanced_` copy living beside the original, with the body pasted and one branch changed, is two owners for one job. The fix replaces the original in place or deletes one copy; a clone that survives review becomes the mirror-drift class with a compiler. Leave it when: the copy is a staged migration with a deletion date and a test binding the pair.
+- **Try-import fallbacks.** An import wrapped in try/except that silently substitutes a stub, a vendored copy, or a no-op when the real dependency is missing converts a deployment error into wrong behavior. The fallback stands only when the substituted path is tested and the degradation is named in output. Attribute-probing chains (`getattr` ladders walking optional shapes) are the same hedge inside a function: probe the boundary once, parse, then use the value directly.
+- **One pattern-class per commit.** Cleanup lands one slop class at a time, each commit passing the full suite, so a regression names its class. A cleanup commit mixing narration comments, dead code, and abstraction removal cannot be bisected and cannot be reverted in part.
+- **Justified is exempt.** Severity grades a finding from absent through present-but-justified to architecture-breaking. A justified pattern (a broad except at a process boundary that logs and exits, a single-implementation interface at a plugin seam) is recorded as exempt with its reason and is not touched in later passes; re-flagging exempt findings every run is audit non-convergence.

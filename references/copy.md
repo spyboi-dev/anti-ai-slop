@@ -105,6 +105,8 @@ governs claims.
   closing move reused across a feed. Vary structure across posts;
   a personal template is still a template.
 
+- **Length-flip rhythm:** in short-form posts (about 75 words), uniform rhythm measures stronger and manufactured variance is the tell; variance targets belong to long-form text. Judge the rhythm against the length band, and never split a dash into a period to fake burstiness: a split dash stacks fragments.
+
 ## Gate
 
 Every claim traceable to shipped behavior or a named source. Every

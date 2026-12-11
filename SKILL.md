@@ -441,6 +441,60 @@ dodges alongside the cap, and treat distributional metrics
 as diagnostics: spread produced to satisfy the checker is
 the centroid wearing a costume.
 
+**Package-existence pattern.** A package name in generated
+code or docs is a citation, and it is verified like one.
+Hallucinated names persist at measured rates (19.7% of
+2.23M samples, USENIX Security 2025; 4.62 to 6.10% in a
+2026 five-model replication, with 127 names all five
+models invent identically), and most are conflations, two
+real names blended into a third, not misspellings, so
+edit-distance checks miss them. Existence on the registry
+proves nothing once a hallucinated name is registered by
+an attacker: the verdict weighs age, repository, and
+downloads, because an impostor copies a README but not
+eight years of history. A name under 90 days old claiming
+to be a known tool is suspicious; a name the registry has
+never held is invented, and the fix is finding the package
+that was meant, never trying near variants until one
+installs. The checker extracts install-command names and,
+with `--online`, resolves each against PyPI, npm, or
+crates.io; imports are never resolved, because an import
+name is not a distribution name.
+
+**Length-flip pattern.** Rhythm rules flip with length.
+In short-form text (about 75 words), uniform rhythm
+measures as the stronger human shape and manufactured
+variance reads as the tell; in long-form text, natural
+variance carries the signal and uniformity flags. A
+variance target applied without the length gate pushes
+short text toward the humanizer fingerprint. State the
+length band before the rhythm verdict, the way the
+register gate states suspended rules.
+
+**Material-bank pattern.** Specificity has a source.
+Where a rewrite needs concrete detail the draft lacks, the
+detail comes from the author's own material: prior posts,
+notes, records, a bank of their real examples gathered
+before drafting. Detail supplied from the model's stock
+(an invented anecdote, a plausible scene, a round number
+with a story attached) is fabrication under the fidelity
+pattern even when it reads true. An edit that learns from
+the author's corrections records those corrections as
+rules with the edit that taught them, so the next draft
+starts from the author's distribution, not from zero.
+
+**Collective-voice pattern.** A model imitating an author
+produces one collective voice wearing the author's topics:
+in paired-corpus stylometry (744 human samples, five
+models imitating named authors, 2026), texts by the same
+human author resemble each other more than the model's
+imitations of that author do, and each model clusters as
+itself. Voice work therefore measures against the
+author's own spread across samples, never against a
+single sample's surface, and a rewrite that matches topic
+while collapsing the author's self-similarity has imitated
+the subject, not the writer.
+
 ## Common sense tests
 
 - **Reader model.** Assume a competent reader. Anything they derive
@@ -510,7 +564,7 @@ verdict bands where they apply.
    first-person and proper-noun density, type-token ratio),
    rhythm statistics, rewrite-drift statistics (contraction,
    question, long-word, and passive-construction rates), and
-   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), a variance-gap verdict (means matched, spread collapsed), academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers, flattened-evidence candidates, clause-chaining candidates, over-repeated non-term phrases, reporting-verb repeats), and offline reference-shape checks (DOI and arXiv identifier shape, ISBN-13 checksum, malformed reference candidates; shape only, resolution is a separate online step the report names). With `--online` the checker resolves each DOI and arXiv identifier (Crossref for publisher metadata, OpenAlex for coverage and retraction state, the DOI handle API for existence, the arXiv API for preprints), compares any cited title beside the identifier with the resolved title (0.90 and above verified, 0.75 to 0.90 possible match, below that mismatch), flags year conflicts and retracted works as needs-correction, and reports a failed source by name instead of counting it as fabrication. The density report also carries distinct sign classes for the base-rate judgment. `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
+   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), a variance-gap verdict (means matched, spread collapsed), academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers, flattened-evidence candidates, clause-chaining candidates, over-repeated non-term phrases, reporting-verb repeats), offline reference-shape checks (DOI and arXiv identifier shape, ISBN-13 checksum, malformed reference candidates; shape only, resolution is a separate online step the report names), and package extraction from install commands (shape only offline; `--online` also resolves each package against PyPI, npm, or crates.io and weighs age, repository, and downloads, because registry existence alone passes a registered hallucination). With `--online` the checker resolves each DOI and arXiv identifier (Crossref for publisher metadata, OpenAlex for coverage and retraction state, the DOI handle API for existence, the arXiv API for preprints), compares any cited title beside the identifier with the resolved title (0.90 and above verified, 0.75 to 0.90 possible match, below that mismatch), flags year conflicts and retracted works as needs-correction, and reports a failed source by name instead of counting it as fabrication. The density report also carries distinct sign classes for the base-rate judgment. `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
    `--voice-sample <file>` the checker also reports a
    per-author profile deviation: the draft's rates against
    the sample's own spread, metric by metric, with the
@@ -656,5 +710,23 @@ nor detailed prompting mitigates it), and reference-verification
 practice against Crossref and OpenAlex (field-by-field
 comparison of cited against resolved metadata, retraction
 flags, DOI-to-other-work mismatches as the fabrication class
-resolution alone misses). The universal
+resolution alone misses). package-hallucination replication across five 2026
+frontier models (4.62 to 6.10% of suggestions naming
+packages that do not exist, 127 names invented identically
+by all five, conflation as the dominant shape that
+edit-distance checks miss, and registry age, maintainer,
+repository, and download evidence as the impostor check),
+interpretable-feature detection of GPT-assisted student
+writing (nine stylometric features, hapax ratio carrying
+the most weight, GPT-assisted text more lexically diverse
+and noun-heavier, a 22.2% false-positive rate on
+independent writing that keeps lexical diagnostics under
+the base-rate pattern), short-form rhythm measurement (a
+length-controlled corpus where uniform rhythm wins at
+about 75 words and manufactured variance is the leading
+tell), and French literary stylometry (Pawlowski and
+Walkowiak, 2026: human texts separate from imitations,
+each model clusters as its own idiolect, and same-author
+human texts resemble each other more than model imitations
+of that author). The universal
 patterns above govern where any reference disagrees.

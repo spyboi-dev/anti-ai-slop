@@ -55,6 +55,8 @@
     "Verify these citations actually resolve to the papers they name",
     "Check whether this DOI matches the title in my reference list",
     "Is one AI-sounding phrase enough to flag this student essay?",
-    "The agent's PR passes tests but added 2,000 lines, review it for bloat"
+    "The agent's PR passes tests but added 2,000 lines, review it for bloat",
+    "Check whether the packages in this setup guide are real",
+    "This short post sounds forced, fix the rhythm"
   ]
 }

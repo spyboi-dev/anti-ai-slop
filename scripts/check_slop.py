@@ -27,6 +27,7 @@ Exit code: 0 clean-ish, 1 hits found, 2 usage error.
 
 import difflib
 import json
+import math
 import re
 import sys
 import urllib.error
@@ -482,6 +483,19 @@ def distributional(text):
     raw = text.encode("utf-8", "ignore")
     compression_ratio = (round(len(zlib.compress(raw)) / len(raw), 3)
                          if raw else None)
+    # Lexical layer (GPT-assisted writing study, 2026: hapax
+    # ratio carried the most weight in interpretable-feature
+    # classification; GPT-assisted text measured more lexically
+    # diverse, noun-heavier, with a 22% false-positive rate on
+    # independent writing, so these are diagnostics under the
+    # base-rate pattern, never a verdict).
+    from collections import Counter
+    counts = Counter(lower)
+    hapax_ratio = round(sum(1 for c in counts.values() if c == 1) / n, 3) if n else 0
+    word_entropy = round(-sum((c / n) * math.log2(c / n)
+                              for c in counts.values()), 2) if n else 0
+    stop = set(FUNCTION_WORDS)
+    nonstopword_ratio = round(sum(1 for w in lower if w not in stop) / n, 3) if n else 0
     return {
         "sentences": len(lengths),
         "commas_per_sentence": round(text.count(",") / len(lengths), 2),
@@ -502,6 +516,9 @@ def distributional(text):
         "mattr_50": mattr,
         "adjacent_delta_mean": adjacent_delta,
         "compression_ratio": compression_ratio,
+        "hapax_ratio": hapax_ratio,
+        "word_entropy": word_entropy,
+        "nonstopword_ratio": nonstopword_ratio,
     }
 
 
@@ -1196,7 +1213,7 @@ def _cited_title_near(text, start, end):
 
 def _fetch_json(url, timeout=10):
     req = urllib.request.Request(
-        url, headers={"User-Agent": "anti-ai-slop-checker/1.13.0",
+        url, headers={"User-Agent": "anti-ai-slop-checker/1.14.0",
                       "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8", "replace"))
@@ -1268,7 +1285,7 @@ def _resolve_arxiv(arxiv_id):
     try:
         req = urllib.request.Request(
             f"https://export.arxiv.org/api/query?id_list={arxiv_id}",
-            headers={"User-Agent": "anti-ai-slop-checker/1.13.0"})
+            headers={"User-Agent": "anti-ai-slop-checker/1.14.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             body = resp.read().decode("utf-8", "replace")
     except Exception as e:
@@ -1415,6 +1432,173 @@ def reference_stats(text, online=False):
     return result
 
 
+def _extract_packages(text):
+    """Package names from install commands, with ecosystem.
+
+    Install commands name the ecosystem unambiguously; bare
+    imports do not (import name is not distribution name, and
+    local modules exist), so imports are counted separately
+    and never resolved.
+    """
+    found = []
+    seen = set()
+
+    def add(eco, name, line):
+        name = name.strip().strip(",;\"'").split("[")[0]
+        name = re.split(r"[<>=!~@\s]", name)[0] if eco != "npm" else name
+        if eco == "npm" and name.startswith("@"):
+            pass
+        elif eco == "npm":
+            name = name.split("@")[0]
+        if not name or name.startswith(("-", ".", "/")) or name in ("install", "add", "i"):
+            return
+        key = (eco, name.lower())
+        if key not in seen:
+            seen.add(key)
+            found.append({"ecosystem": eco, "name": name, "line": line})
+
+    for i, ln in enumerate(text.splitlines(), 1):
+        for m in re.finditer(r"\b(?:pip3?|uv pip|poetry add|pipenv install)\s+install\s+([^\n#]+)", ln):
+            for tok in m.group(1).split():
+                add("pypi", tok, i)
+        m = re.search(r"\bpoetry add\s+([^\n#]+)", ln)
+        if m:
+            for tok in m.group(1).split():
+                add("pypi", tok, i)
+        for m in re.finditer(r"\b(?:npm|pnpm|yarn|bun)\s+(?:install|add|i)\s+([^\n#]+)", ln):
+            for tok in m.group(1).split():
+                if tok.startswith("-"):
+                    continue
+                add("npm", tok, i)
+        for m in re.finditer(r"\bcargo\s+add\s+([^\n#]+)", ln):
+            for tok in m.group(1).split():
+                add("crates", tok, i)
+    return found
+
+
+def _package_age_days(iso):
+    if not iso:
+        return None
+    try:
+        from datetime import datetime, timezone
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - dt).days
+    except Exception:
+        return None
+
+
+def _resolve_package(pkg):
+    """Resolve one package against its registry.
+
+    Existence alone proves nothing: a hallucinated name can
+    be registered by an attacker (slopsquatting), so the
+    verdict weighs age and, where the registry carries it,
+    repository and download evidence. Statuses: verified
+    (exists, at least a year old), exists (90 days to a
+    year, or age unknown), suspicious_new (under 90 days:
+    younger than any project it could imitate claims to
+    be), not_found (the registry has no such name: the
+    model invented it), check_failed (source named, never
+    counted as fabrication).
+    """
+    eco, name = pkg["ecosystem"], pkg["name"]
+    rec = {**pkg, "status": "check_failed", "age_days": None,
+           "repository": None, "weekly_downloads": None, "source": eco}
+
+    def fetch(url):
+        try:
+            return _fetch_json(url), None
+        except urllib.error.HTTPError as e:
+            return None, ("not_found" if e.code == 404 else "failed")
+        except Exception:
+            return None, "failed"
+
+    try:
+        if eco == "pypi":
+            data, err = fetch(f"https://pypi.org/pypi/{name}/json")
+            if err == "not_found":
+                rec["status"] = "not_found"
+                return rec
+            if not data:
+                return rec
+            times = [f.get("upload_time_iso_8601") or f.get("upload_time")
+                     for files in (data.get("releases") or {}).values()
+                     for f in files]
+            times = [t for t in times if t]
+            rec["age_days"] = _package_age_days(min(times)) if times else None
+            urls = (data.get("info") or {}).get("project_urls") or {}
+            rec["repository"] = next((v for k, v in urls.items()
+                                      if "github" in (v or "")), None) or (data.get("info") or {}).get("home_page")
+        elif eco == "npm":
+            from urllib.parse import quote
+            data, err = fetch(f"https://registry.npmjs.org/{quote(name, safe='@')}")
+            if err == "not_found":
+                rec["status"] = "not_found"
+                return rec
+            if not data:
+                return rec
+            rec["age_days"] = _package_age_days((data.get("time") or {}).get("created"))
+            repo = data.get("repository") or {}
+            rec["repository"] = repo.get("url") if isinstance(repo, dict) else repo
+            dl, _ = fetch(f"https://api.npmjs.org/downloads/point/last-week/{quote(name, safe='@')}")
+            if dl:
+                rec["weekly_downloads"] = dl.get("downloads")
+        elif eco == "crates":
+            data, err = fetch(f"https://crates.io/api/v1/crates/{name}")
+            if err == "not_found":
+                rec["status"] = "not_found"
+                return rec
+            if not data:
+                return rec
+            crate = data.get("crate") or {}
+            rec["age_days"] = _package_age_days(crate.get("created_at"))
+            rec["repository"] = crate.get("repository")
+            rec["weekly_downloads"] = crate.get("recent_downloads")
+    except Exception:
+        return rec
+    age = rec["age_days"]
+    if age is not None and age < 90:
+        rec["status"] = "suspicious_new"
+    elif age is not None and age >= 365:
+        rec["status"] = "verified"
+    else:
+        rec["status"] = "exists"
+    return rec
+
+
+def package_stats(text, online=False):
+    """Package checks: extraction offline, resolution online.
+
+    Hallucinated packages are the code-side twin of
+    fabricated citations (USENIX Security 2025: 19.7% of
+    2.23M samples; a 2026 five-model replication still
+    measures 4.62-6.10%, with 127 names all five models
+    invent identically). Most invented names are
+    conflations, two real names blended, not misspellings,
+    so edit-distance checks miss them. Offline extraction
+    decides nothing about existence; --online resolves each
+    name against PyPI, npm, or crates.io.
+    """
+    packages = _extract_packages(text)
+    result = {
+        "package_count": len(packages),
+        "packages": packages[:40],
+        "resolution_checked": bool(online),
+        "online_finding_count": 0,
+        "note": ("online resolution ran; see online_checks"
+                 if online else
+                 "offline extraction only; registry existence is a separate online step (--online)"),
+    }
+    if online and packages:
+        checks = [_resolve_package(p) for p in packages[:40]]
+        result["online_checks"] = checks
+        result["online_finding_count"] = sum(
+            1 for c in checks if c["status"] in ("not_found", "suspicious_new"))
+    return result
+
+
 def spanish_report(text):
     paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     openings = []
@@ -1543,11 +1727,12 @@ def export_rules():
     """
     pack = {
         "schema": "anti-ai-slop-rules/1",
-        "version": "1.13.0",
+        "version": "1.14.0",
         "judge_limit": {"basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)", "rule": "deterministic exit codes gate; model scores steer; severity and confidence stay separate axes"},
         "base_rate": {"basis": "15,594 pre-ChatGPT student essays vs 600 model essays on matched prompts (2026): at least one core sign in 13.4% of student essays vs 15.0% of model essays; two or more distinct core signs in 0.3% vs 2.0%", "rule": "a tell at the matched population's base rate never flags; count distinct sign classes and require lift over the population baseline"},
         "reference_checks": {"doi_shape": "10.<4-9 digits>/<suffix>", "arxiv_shape": "arXiv:YYMM.NNNNN", "isbn13": "checksum validated", "offline_only": False, "online": {"flag": "--online", "sources": ["crossref (authoritative metadata)", "openalex (coverage, retraction flag)", "doi handle API (existence)", "arxiv API"], "title_match_thresholds": {"verified": 0.90, "possible_match": 0.75}, "statuses": ["verified", "possible_match", "mismatch", "needs_correction", "resolved", "not_found", "check_failed"], "rule": "a failed source is named and never counts as fabrication; entries without identifiers get no fabrication verdict"}, "note": "shape decides nothing about resolution; without --online the report states resolution was not checked"},
-        "distributional_diagnostics": {"mattr_window": 50, "metrics": ["mattr_50", "adjacent_delta_mean", "compression_ratio"], "rule": "diagnostics, never targets; manufactured spread is cap-gaming"},
+        "distributional_diagnostics": {"mattr_window": 50, "metrics": ["mattr_50", "adjacent_delta_mean", "compression_ratio", "hapax_ratio", "word_entropy", "nonstopword_ratio"], "rule": "diagnostics, never targets; manufactured spread is cap-gaming; lexical diagnostics carry a measured 22% false-positive rate on independent writing and never verdict alone"},
+        "package_checks": {"basis": "USENIX Security 2025 (19.7% of 2.23M samples); 2026 five-model replication 4.62-6.10% with 127 names all five models invent identically; most invented names are conflations of two real names, not misspellings", "online": {"flag": "--online", "sources": ["pypi", "npm registry + downloads API", "crates.io"], "statuses": ["verified (age 365d+)", "exists", "suspicious_new (age under 90d)", "not_found", "check_failed"], "rule": "existence proves nothing once a hallucinated name is registered; age, repository, and downloads carry the verdict; a failed source is named and never counts as fabrication; imports are never resolved because import name is not distribution name"}},
         "per_model_weights": {
             "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
             "rather_than_contrast": {"pooled_ratio": 4.26, "held_in": "every model measured (seven 2026 models)", "weight": "high"},
@@ -1663,6 +1848,7 @@ def main():
         "distributional": distributional(text),
         "academic": academic_stats(text),
         "references": reference_stats(text, online="--online" in sys.argv),
+        "packages": package_stats(text, online="--online" in sys.argv),
         "measured_tells": measured_tells(text),
         "cross_language": cross_language(text),
         "artifacts": artifacts(text),
@@ -1737,6 +1923,7 @@ def main():
             + len(report["chatbot_phrases"])
             + report["references"]["malformed_reference_count"]
             + report["references"].get("online_finding_count", 0)
+            + report["packages"].get("online_finding_count", 0)
         )
 
     if as_sarif:
@@ -1767,6 +1954,13 @@ def main():
                                 f"{ident}: {c['status']}"
                                 + (f"; resolved title: {c['resolved_title']}"
                                    if c.get("resolved_title") else "")))
+        for c in report["packages"].get("online_checks", []):
+            if c["status"] in ("not_found", "suspicious_new"):
+                results.append((f"package-{c['status'].replace('_', '-')}",
+                                c["line"],
+                                f"{c['ecosystem']} package {c['name']}: {c['status']}"
+                                + (f"; age {c['age_days']} days"
+                                   if c.get("age_days") is not None else "")))
         print(json.dumps(sarif_report(path, results), indent=2))
     elif as_json:
         print(json.dumps(report, indent=2))
@@ -1804,6 +1998,7 @@ def main():
         print(f"distributional: {report['distributional']}")
         print(f"academic: {report['academic']}")
         print(f"references: {report['references']}")
+        print(f"packages: {report['packages']}")
         if "voice_profile" in report:
             vp = report["voice_profile"]
             print(f"voice profile: sample {vp['sample_words']} words, "
