@@ -341,3 +341,16 @@ Baseline entries and suppression comments record accepted
 findings for legacy surfaces outside the current slice;
 they never count as fixes, and new findings outside the
 baseline still block.
+
+## Directionality
+
+Physical left/right properties hardcode one reading
+direction. Layout spacing, positioning, and alignment use
+logical properties (margin-inline-start, inset-inline-end,
+text-align: start) so the surface mirrors under `dir=rtl`
+without a second stylesheet. Directional icons (arrows,
+chevrons, progress) flip; media controls, clocks, and
+charts do not. A cluster of physical properties with no
+logical property anywhere is the finding; the checker
+counts both. One physical property with a stated reason
+(a chart axis, a media timeline) stands.

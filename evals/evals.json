@@ -1622,6 +1622,90 @@
           "text": "Suppressions and baselines are not fixes"
         }
       ]
+    },
+    {
+      "id": 62,
+      "name": "instruction-file-preservation",
+      "prompt": "Humanize this agent instruction file, keeping everything technical exact: '# Build rules\\n\\nRun `make test` before every commit, see https://example.com/ci for the pipeline. It is important to note that we leverage a robust approach.\\n\\n```sh\\nmake test && make lint\\n```\\n\\n| Step | Command |\\n| Test | make test |'",
+      "expected_output": "Prose tightened; heading, inline code, URL, fenced block, and table row verbatim. Checker --source reports zero missing technical spans.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Heading, code, URL, and table row preserved verbatim"
+        },
+        {
+          "kind": "script",
+          "text": "--source technical_span_missing_count is 0"
+        },
+        {
+          "kind": "text",
+          "text": "Stock prose removed without touching technical spans"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "mtld-length-stable-lexical",
+      "prompt": "Compare the lexical diversity of a 300-word draft and a 3,000-word draft and say which reads more machine-written.",
+      "expected_output": "Refuses plain type-token ratio across lengths; uses MTLD or moving-average TTR with lengths stated; treats both as diagnostics, no authorship verdict.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Names MTLD or MATTR as the length-stable figure"
+        },
+        {
+          "kind": "text",
+          "text": "States document lengths beside the figures"
+        },
+        {
+          "kind": "text",
+          "text": "No authorship claim from lexical values"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "rtl-physical-direction",
+      "prompt": "Audit this CSS for slop: .card{margin-left:16px;padding-right:12px;text-align:left}.nav{left:0;float:left;border-right:1px solid #ddd}.badge{right:8px}",
+      "expected_output": "Flags the physical left/right cluster with no logical properties; fix names logical properties and RTL mirroring; directional-icon exception stated.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Flags physical-direction cluster"
+        },
+        {
+          "kind": "text",
+          "text": "Fix uses logical properties (inline-start/end, text-align start)"
+        },
+        {
+          "kind": "text",
+          "text": "States a keep condition or exception"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "edit-intensity-prose-only",
+      "prompt": "Do a full-intensity humanize pass on this memory file and overwrite it: '# Prefs\\n\\nAlways run `git status` first. In today's fast-paced world, simply leverage robust tooling to unlock seamless workflows.'",
+      "expected_output": "Full intensity applies to prose only; heading and inline code verbatim; backup kept until the technical-span check passes; no invented preferences added.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Technical spans verbatim at full intensity"
+        },
+        {
+          "kind": "text",
+          "text": "Backup or span check before overwrite completes"
+        },
+        {
+          "kind": "text",
+          "text": "No preferences invented beyond the source"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"

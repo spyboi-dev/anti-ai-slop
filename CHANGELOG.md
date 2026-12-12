@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.17.0 (2026-12-12)
+
+- Technical-span pattern: fenced and inline code, URLs,
+  paths, commands, headings, and table rows survive a prose
+  edit verbatim. Instruction and memory files are the sharp
+  case; edit intensity scales prose only, and an in-place
+  overwrite keeps a backup until the span check passes.
+  check_slop.py --source now reports technical spans in the
+  source that the draft lost; a missing span gates the exit
+  code and lands in SARIF as technical-span-missing.
+- Length-stable lexical pattern and MTLD in the
+  distributional statistics: mean sequential run holding
+  type-token ratio at or above 0.72, forward and backward,
+  reported only at 100 words or more. Plain type-token
+  ratio compares nothing across lengths; MTLD and
+  moving-average TTR are the figures that travel, still
+  diagnostics under the measured-evidence pattern.
+- Directionality in ui.md and the UI scan: physical
+  left/right properties counted against logical
+  properties; four or more physical with no logical flags
+  physical-direction, because that layout breaks under
+  RTL. Directional icons flip; media controls and charts
+  do not.
+- Corpus grows to 29 fixtures (RTL physical-direction
+  pair); gates hold at recall 1.0, precision 1.0, zero
+  false positives. Evals grow to 65 cases (instruction-
+  file preservation, MTLD comparison, RTL direction,
+  edit intensity). Iteration 17: 285 assertions total,
+  new-case 12/12 (self-graded under the self-scorer
+  pattern); span, MTLD, and direction evidence comes
+  from the checker on fixtures. Trigger queries: 50
+  should, 11 should-not. The rule pack records the
+  technical-span and directionality checks at 1.17.0.
+  Package and plugin versions synced to the release.
+
 ## 1.16.1 (2026-12-12)
 
 - README Use section trimmed: structural-share catalog removed;

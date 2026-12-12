@@ -1,6 +1,6 @@
 {
   "schema": "anti-ai-slop-rules/1",
-  "version": "1.16.1",
+  "version": "1.17.0",
   "code_checks": {
     "mode": "python files or --code; AST cyclomatic complexity per function, nested functions scored separately",
     "findings": [
@@ -32,6 +32,24 @@
       "opening_identity_stated"
     ],
     "rule": "shares require absolute counts beside density; under 4 bullets or 6 sentences no signal; first-person and lexical-diversity gaps collapsed under a register-matched baseline, so baselines stay adversarial"
+  },
+  "technical_span_checks": {
+    "mode": "--source rewrite comparison",
+    "spans": [
+      "fenced code",
+      "inline code",
+      "urls",
+      "headings",
+      "table rows"
+    ],
+    "rule": "technical spans survive a prose edit verbatim; a missing span gates the exit code and lands in SARIF as technical-span-missing; edit intensity scales prose only"
+  },
+  "directionality_checks": {
+    "rule": "four or more physical left/right properties with no logical properties flags physical-direction; logical properties mirror under RTL",
+    "stats": [
+      "physical_direction_properties",
+      "logical_direction_properties"
+    ]
   },
   "judge_limit": {
     "basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)",
@@ -75,6 +93,7 @@
     "mattr_window": 50,
     "metrics": [
       "mattr_50",
+      "mtld",
       "adjacent_delta_mean",
       "compression_ratio",
       "hapax_ratio",

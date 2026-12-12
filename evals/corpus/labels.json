@@ -145,6 +145,16 @@
       "file": "clean-structural-01.txt",
       "label": "clean",
       "mode": "text"
+    },
+    {
+      "file": "slop-rtl-01.html",
+      "label": "slop",
+      "mode": "ui"
+    },
+    {
+      "file": "clean-rtl-01.html",
+      "label": "clean",
+      "mode": "ui"
     }
   ]
 }

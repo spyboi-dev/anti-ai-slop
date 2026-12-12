@@ -616,6 +616,30 @@ language from the product's own materials, states which
 default and which opposite were excluded, and holds at
 least one choice neither shape predicts.
 
+**Technical-span pattern.** Some spans are load-bearing, not
+prose: fenced and inline code, URLs, file paths, commands,
+headings, and table rows. A rewrite preserves them verbatim
+or it broke the artifact it was cleaning. Instruction and
+memory files are the sharp case, because their prose invites
+editing while their commands and structure execute. Edit
+intensity scales prose only, from vocabulary swaps to a full
+restructure; no intensity level licenses touching a technical
+span, and an in-place overwrite keeps a backup of the source
+until the span check passes. The checker verifies it:
+`--source` reports every technical span in the source that
+the draft lost, and a missing span gates the exit code.
+
+**Length-stable lexical pattern.** Plain type-token ratio
+falls as documents lengthen, so it compares nothing across
+lengths. The lexical figures that travel are windowed or
+sequential: moving-average TTR and MTLD, the mean run of
+words holding a type-token ratio at or above 0.72. Report
+those beside any lexical claim, state the document length
+they came from, and keep them diagnostics under the
+measured-evidence pattern: lexical diversity inverted
+between model generations, so a high value exonerates
+nothing and a low one convicts nothing.
+
 ## Common sense tests
 
 - **Reader model.** Assume a competent reader. Anything they derive
@@ -692,9 +716,11 @@ verdict bands where they apply.
    sample size stated. With `--source <file>` it reports the
    rewrite delta, numbers present in the draft but not the
    source, and the share of four-word sequences the draft
-   still shares with the source (the rebuild check). The
+   still shares with the source (the rebuild check), and
+   every technical span (code, URLs, headings, table rows)
+   the draft lost against the source. The
    distributional statistics include moving-average
-   type-token ratio, mean adjacent sentence-length delta,
+   type-token ratio, MTLD, mean adjacent sentence-length delta,
    and a compression ratio; all three are diagnostics under
    the cap-gaming pattern, never targets to manufacture.
    For Python files the checker runs a code scan instead:

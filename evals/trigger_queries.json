@@ -61,6 +61,8 @@
     "This Python file's main function keeps growing every round, review it for code slop",
     "The erosion ratio improved but the biggest function got worse, audit this metric claim",
     "Every bullet on this page is a label and a sentence, audit it",
-    "This page never says what the product actually is, fix the opening"
+    "This page never says what the product actually is, fix the opening",
+    "humanize my CLAUDE.md without breaking the commands in it",
+    "make this dashboard work in RTL and remove the template look"
   ]
 }

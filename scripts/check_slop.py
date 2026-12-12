@@ -495,6 +495,27 @@ def distributional(text):
     hapax_ratio = round(sum(1 for c in counts.values() if c == 1) / n, 3) if n else 0
     word_entropy = round(-sum((c / n) * math.log2(c / n)
                               for c in counts.values()), 2) if n else 0
+    # MTLD: mean length of sequential word strings holding
+    # type-token ratio at or above 0.72, forward and backward.
+    # Length-stable where plain TTR is not, so it is the
+    # lexical figure that compares across document lengths.
+    # Diagnostic only, under the same inversion caution.
+    def _mtld(seq):
+        factors = 0.0
+        types, tokens = set(), 0
+        for w in seq:
+            types.add(w); tokens += 1
+            if tokens >= 10 and len(types) / tokens <= 0.72:
+                factors += 1; types, tokens = set(), 0
+        if tokens:
+            ttr_tail = len(types) / tokens
+            factors += (1 - ttr_tail) / (1 - 0.72) if ttr_tail < 1 else 0
+        return round(len(seq) / factors, 1) if factors else None
+    mtld = None
+    if n >= 100:
+        fwd, bwd = _mtld(lower), _mtld(lower[::-1])
+        vals = [v for v in (fwd, bwd) if v]
+        mtld = round(sum(vals) / len(vals), 1) if vals else None
     stop = set(FUNCTION_WORDS)
     nonstopword_ratio = round(sum(1 for w in lower if w not in stop) / n, 3) if n else 0
     return {
@@ -515,6 +536,7 @@ def distributional(text):
         "passive_per_1000": per1000(passive),
         "type_token_ratio": ttr,
         "mattr_50": mattr,
+        "mtld": mtld,
         "adjacent_delta_mean": adjacent_delta,
         "compression_ratio": compression_ratio,
         "hapax_ratio": hapax_ratio,
@@ -725,6 +747,40 @@ def rewrite_delta(text, source_text):
     def fourgrams(t):
         toks = re.findall(r"[a-z']+", t.lower())
         return {" ".join(toks[i:i + 4]) for i in range(len(toks) - 3)}
+    # Technical spans are exempt from rewriting: fenced and
+    # inline code, URLs, headings, and table rows survive a
+    # prose edit verbatim or the edit broke the artifact it
+    # was cleaning. Instruction and memory files are the
+    # sharp case: their prose is editable, their commands,
+    # paths, and structure are load-bearing.
+    def technical_spans(t):
+        spans = []
+        spans += [("code_block", m.strip()) for m in
+                  re.findall(r"```[^\n]*\n(.*?)```", t, re.S)]
+        spans += [("inline_code", m) for m in
+                  re.findall(r"(?<!`)`([^`\n]+)`(?!`)", t)]
+        spans += [("url", m.rstrip(".,;")) for m in
+                  re.findall(r"https?://[^\s)\]]+", t)]
+        spans += [("heading", m.strip()) for m in
+                  re.findall(r"^#{1,6}\s+(.+)$", t, re.M)]
+        spans += [("table_row", m.strip()) for m in
+                  re.findall(r"^\|.*\|\s*$", t, re.M)
+                  if not re.fullmatch(r"[|:\- ]+", m.strip())]
+        seen, out = set(), []
+        for kind, span in spans:
+            if span and (kind, span) not in seen:
+                seen.add((kind, span)); out.append((kind, span))
+        return out
+    src_spans = technical_spans(source_text)
+    def span_present(kind, span):
+        if kind == "inline_code":
+            return f"`{span}`" in text
+        if kind == "heading":
+            return re.search(r"^#{1,6}\s+" + re.escape(span) + r"\s*$",
+                             text, re.M) is not None
+        return span in text
+    missing_spans = [{"kind": k, "span": s[:120]}
+                     for k, s in src_spans if not span_present(k, s)]
     draft_grams, source_grams = fourgrams(text), fourgrams(source_text)
     shared_share = (round(len(draft_grams & source_grams) / len(draft_grams), 3)
                     if draft_grams else None)
@@ -735,6 +791,9 @@ def rewrite_delta(text, source_text):
             "new_numbers": new_numbers[:20],
             "new_number_count": len(new_numbers),
             "shared_wording_share": shared_share,
+            "technical_spans_source": len(src_spans),
+            "technical_spans_missing": missing_spans[:20],
+            "technical_span_missing_count": len(missing_spans),
             "draft": d, "source": s}
 
 
@@ -1042,6 +1101,24 @@ def ui_scan(text, design_md_text=None):
             if not waived("div-modal", line):
                 findings.append({"rule": "div-modal", "line": line,
                                  "evidence": "div-built modal with no dialog element or role (check: native dialog)"})
+    # Directionality: physical left/right properties hardcode
+    # one reading direction. Logical properties (margin-inline-
+    # start, inset-inline-end, text-align: start) mirror with
+    # dir. A cluster of physical properties with no logical
+    # property anywhere is a layout that breaks under RTL.
+    physical = len(re.findall(
+        r"\b(?:margin|padding|border)-(?:left|right)\b|"
+        r"(?<![-\w])(?:left|right)\s*:|text-align\s*:\s*(?:left|right)\b|"
+        r"float\s*:\s*(?:left|right)\b", text))
+    logical = len(re.findall(
+        r"inline-(?:start|end)|block-(?:start|end)|"
+        r"text-align\s*:\s*(?:start|end)\b", text))
+    stats["physical_direction_properties"] = physical
+    stats["logical_direction_properties"] = logical
+    if physical >= 4 and logical == 0 and not waived("physical-direction", 0):
+        findings.append({"rule": "physical-direction", "line": 0,
+                         "evidence": f"{physical} physical left/right properties, "
+                                     "no logical properties (check: RTL mirroring)"})
     stale = [w for w in waivers if not w["used"]]
     return {"findings": findings, "stats": stats, "stale_waivers": stale,
             "contrast_pairs": pairs,
@@ -1894,13 +1971,15 @@ def export_rules():
     """
     pack = {
         "schema": "anti-ai-slop-rules/1",
-        "version": "1.16.1",
+        "version": "1.17.0",
         "code_checks": {"mode": "python files or --code; AST cyclomatic complexity per function, nested functions scored separately", "findings": [{"rule": "code-peak-complexity", "threshold": "peak function complexity 20 or more"}, {"rule": "code-entrypoint-accumulation", "threshold": "main holds the peak at 20 or more"}, {"rule": "code-complexity-cluster", "threshold": "three or more functions at 20 or more"}], "ratio_rule": "complexity-share ratios dilute when trivial helpers are added and jump at the threshold line; absolutes (peak, counts at 10 and 20, entrypoint) decide, the ratio rides beside them", "basis": "SlopCodeBench dissection 2026: erosion ratio fell 0.82 to 0.49 while peak complexity climbed 18 to 32 with no function split; iterative runs write 20-30% more code at 2x cost, concentrating complexity in the entrypoint"},
         "structural_checks": {"basis": "register-controlled measurement 2026, 10 generated landing pages vs 8 pre-LLM human texts: labeled bullets 53-100% of bullets vs 0-11%, exactly-three lists 6.3-15.9 vs 0-2.0 per 1000 words, longest-run flow 0.19-0.41 vs 0.49-0.73 pooled percentile; 18 documents, demonstration not validation", "metrics": ["labeled_bullet_share with denominator", "fragment_sentence_share", "mean_longest_run_words", "sentences_clearing_10w_run_share", "comma_couplet_headings", "imperative_headings", "opening_identity_stated"], "rule": "shares require absolute counts beside density; under 4 bullets or 6 sentences no signal; first-person and lexical-diversity gaps collapsed under a register-matched baseline, so baselines stay adversarial"},
+        "technical_span_checks": {"mode": "--source rewrite comparison", "spans": ["fenced code", "inline code", "urls", "headings", "table rows"], "rule": "technical spans survive a prose edit verbatim; a missing span gates the exit code and lands in SARIF as technical-span-missing; edit intensity scales prose only"},
+        "directionality_checks": {"rule": "four or more physical left/right properties with no logical properties flags physical-direction; logical properties mirror under RTL", "stats": ["physical_direction_properties", "logical_direction_properties"]},
         "judge_limit": {"basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)", "rule": "deterministic exit codes gate; model scores steer; severity and confidence stay separate axes"},
         "base_rate": {"basis": "15,594 pre-ChatGPT student essays vs 600 model essays on matched prompts (2026): at least one core sign in 13.4% of student essays vs 15.0% of model essays; two or more distinct core signs in 0.3% vs 2.0%", "rule": "a tell at the matched population's base rate never flags; count distinct sign classes and require lift over the population baseline"},
         "reference_checks": {"doi_shape": "10.<4-9 digits>/<suffix>", "arxiv_shape": "arXiv:YYMM.NNNNN", "isbn13": "checksum validated", "offline_only": False, "online": {"flag": "--online", "sources": ["crossref (authoritative metadata)", "openalex (coverage, retraction flag)", "doi handle API (existence)", "arxiv API"], "title_match_thresholds": {"verified": 0.90, "possible_match": 0.75}, "statuses": ["verified", "possible_match", "mismatch", "needs_correction", "resolved", "not_found", "check_failed"], "rule": "a failed source is named and never counts as fabrication; entries without identifiers get no fabrication verdict"}, "note": "shape decides nothing about resolution; without --online the report states resolution was not checked"},
-        "distributional_diagnostics": {"mattr_window": 50, "metrics": ["mattr_50", "adjacent_delta_mean", "compression_ratio", "hapax_ratio", "word_entropy", "nonstopword_ratio"], "rule": "diagnostics, never targets; manufactured spread is cap-gaming; lexical diagnostics carry a measured 22% false-positive rate on independent writing and never verdict alone"},
+        "distributional_diagnostics": {"mattr_window": 50, "metrics": ["mattr_50", "mtld", "adjacent_delta_mean", "compression_ratio", "hapax_ratio", "word_entropy", "nonstopword_ratio"], "rule": "diagnostics, never targets; manufactured spread is cap-gaming; lexical diagnostics carry a measured 22% false-positive rate on independent writing and never verdict alone"},
         "package_checks": {"basis": "USENIX Security 2025 (19.7% of 2.23M samples); 2026 five-model replication 4.62-6.10% with 127 names all five models invent identically; most invented names are conflations of two real names, not misspellings", "online": {"flag": "--online", "sources": ["pypi", "npm registry + downloads API", "crates.io"], "statuses": ["verified (age 365d+)", "exists", "suspicious_new (age under 90d)", "not_found", "check_failed"], "rule": "existence proves nothing once a hallucinated name is registered; age, repository, and downloads carry the verdict; a failed source is named and never counts as fabrication; imports are never resolved because import name is not distribution name", "install_behavior": "npm install-time scripts (preinstall/install/postinstall/prepare) and PyPI sdist-only latest releases are recorded per package; install code on a suspicious_new name is part of the finding, on an established name it is stated, not flagged"}},
         "per_model_weights": {
             "basis": "matched-human measurement 2026; pooled rates name the pool, per-model entries name the family. A pooled average can describe no actual model; weight findings by the family that produced the text where known.",
@@ -2107,6 +2186,8 @@ def main():
             + report["references"]["malformed_reference_count"]
             + report["references"].get("online_finding_count", 0)
             + report["packages"].get("online_finding_count", 0)
+            + report.get("rewrite_delta", {}).get(
+                "technical_span_missing_count", 0)
         )
 
     if as_sarif:
@@ -2137,6 +2218,11 @@ def main():
                                 f"{ident}: {c['status']}"
                                 + (f"; resolved title: {c['resolved_title']}"
                                    if c.get("resolved_title") else "")))
+        for c in report.get("rewrite_delta", {}).get(
+                "technical_spans_missing", []):
+            results.append(("technical-span-missing", 1,
+                            f"{c['kind']} span from source missing in draft: "
+                            f"{c['span']}"))
         for c in report["packages"].get("online_checks", []):
             if c["status"] in ("not_found", "suspicious_new"):
                 results.append((f"package-{c['status'].replace('_', '-')}",
@@ -2196,7 +2282,9 @@ def main():
                   f"axes toward formal centroid {rd['axes_moved_toward_formal_centroid']}, "
                   f"formalization drift {rd['formalization_drift']}, "
                   f"new numbers {rd['new_numbers']}, "
-                  f"shared wording share {rd['shared_wording_share']}")
+                  f"shared wording share {rd['shared_wording_share']}, "
+                  f"technical spans {rd['technical_spans_source']} in source, "
+                  f"{rd['technical_span_missing_count']} missing")
         print(f"degenerate: {report['degenerate']}")
         if report["fragmented_headers"]:
             print(f"fragmented headers: {report['fragmented_headers']}")
