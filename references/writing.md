@@ -912,6 +912,33 @@ the patterns below judge what the conventions carry.
   checker's shared-wording share is reported with the
   change list.
 
+## Structural shares
+
+- **Labeled-bullet wall.** Bullets built as a short label,
+  a stop, then one sentence of elaboration, repeated until
+  most of the list follows the mold. Plain items (file
+  names, flags, steps) are list content; the mold is the
+  finding. Measured share: 53 to 100% of bullets on
+  generated landing pages, 0 to 11% in pre-LLM human texts
+  (2026, 18 documents). Fix by writing the list the content
+  asks for: items where items suffice, prose where the
+  elaboration carries a claim. The checker reports the
+  share with its denominator; under four bullets the share
+  carries no signal.
+- **Fragment share.** Verbless sentences of four words or
+  fewer corroborate, they do not convict: deliberately
+  punchy human marketing out-fragments some generated
+  pages. Cluster evidence under the register gate.
+- **Longest run.** A document whose sentences never clear
+  ten words without a pause reads telegraphic however
+  clean its vocabulary. Join clauses that share a subject;
+  never pad a run with filler to move the statistic.
+- **Adversarial baseline.** Before trusting a metric,
+  ask which human register would break it. First person
+  and lexical diversity looked decisive against essays and
+  collapsed against selling READMEs. Report the baseline
+  set with every rate.
+
 ## Cross-language habits
 
 Four habits measured in all seven languages of the 2026

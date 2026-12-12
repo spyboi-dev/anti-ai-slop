@@ -325,3 +325,19 @@ flags each in source; the harness proves the painted
 result. A contrast failure reports the nearest passing
 foreground so the fix lands at the token layer in one
 step.
+
+## Anti-convergence and calibration
+
+Direction excludes the category default and its
+predictable opposite; the mirror of a template is still a
+template. Record both exclusions and the choice neither
+predicts. Detector calibration runs against frozen
+snapshots of strong shipped sites beside slop fixtures:
+copy rules fire on visible copy only, counting rules need
+count and density together, and decorative images,
+internal inputs, attributed quotes, and statistics
+eyebrows are not flagged as the things they are not.
+Baseline entries and suppression comments record accepted
+findings for legacy surfaces outside the current slice;
+they never count as fixes, and new findings outside the
+baseline still block.

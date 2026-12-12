@@ -523,6 +523,67 @@ def distributional(text):
     }
 
 
+def structural_stats(text):
+    """Structural shares: labeled bullets, fragments, runs,
+    heading rhetoric, opening identity.
+
+    Register-controlled measurement (2026, 10 generated
+    landing pages vs 8 pre-LLM human texts): labeled bullets
+    53-100% of bullets generated vs 0-11% human; exactly-
+    three lists separated with no overlap; longest-run flow
+    separated completely. Eighteen documents demonstrate,
+    not validate: shares report denominators, small counts
+    carry no signal, and nothing here verdicts alone.
+    """
+    bullets = re.findall(r"^\s*[-*]\s+(.+)$", text, re.M)
+    labeled = 0
+    for b in bullets:
+        m = re.match(r"(?:\*\*)?([A-Za-z][A-Za-z0-9 /&'-]{0,40}?)(?:\*\*)?[.:\u2014-]\s+\S", b)
+        if m and len(m.group(1).split()) <= 5 and len(b.split()) >= 6:
+            labeled += 1
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    lengths = [len(s.split()) for s in sentences]
+    fragments = sum(1 for x in lengths if x <= 4)
+    runs = []
+    for s in sentences:
+        parts = re.split(r"[,;:\u2014\u2013()\[\]]", s)
+        runs.append(max((len(p.split()) for p in parts), default=0))
+    headings = re.findall(r"^#{1,6}\s+(.+)$", text, re.M)
+    couplets = 0
+    imperatives = 0
+    verb_starts = {"keep", "build", "ship", "get", "make", "turn", "stop",
+                   "start", "meet", "see", "try", "join", "discover",
+                   "unlock", "introducing", "welcome"}
+    for h in headings:
+        if "," in h:
+            left, right = h.split(",", 1)
+            if 1 <= len(left.split()) <= 4 and 1 <= len(right.split()) <= 4:
+                couplets += 1
+        first = re.findall(r"[A-Za-z']+", h.lower())
+        if first and first[0] in verb_starts:
+            imperatives += 1
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text)
+             if p.strip() and not p.strip().startswith("#")]
+    opening = paras[0] if paras else ""
+    opening_sentences = re.split(r"(?<=[.!?])\s+", opening)[:2]
+    identity = any(re.search(r"\b(is|are)\s+(a|an|the)\b", s)
+                   for s in opening_sentences)
+    return {
+        "bullets": len(bullets),
+        "labeled_bullets": labeled,
+        "labeled_bullet_share": round(labeled / len(bullets), 2) if bullets else 0,
+        "fragment_sentence_share": round(fragments / len(lengths), 2) if lengths else 0,
+        "mean_longest_run_words": round(sum(runs) / len(runs), 1) if runs else 0,
+        "sentences_clearing_10w_run_share": round(
+            sum(1 for r in runs if r >= 10) / len(runs), 2) if runs else 0,
+        "headings": len(headings),
+        "comma_couplet_headings": couplets,
+        "imperative_headings": imperatives,
+        "opening_identity_stated": identity,
+        "note": "shares need denominators; under 4 bullets or 6 sentences, no signal",
+    }
+
+
 FUNCTION_WORDS = ["the", "of", "and", "a", "to", "in", "is", "it", "that",
                   "was", "for", "on", "are", "with", "as", "i", "his",
                   "they", "be", "at", "one", "have", "this", "from",
@@ -1833,8 +1894,9 @@ def export_rules():
     """
     pack = {
         "schema": "anti-ai-slop-rules/1",
-        "version": "1.15.0",
+        "version": "1.16.0",
         "code_checks": {"mode": "python files or --code; AST cyclomatic complexity per function, nested functions scored separately", "findings": [{"rule": "code-peak-complexity", "threshold": "peak function complexity 20 or more"}, {"rule": "code-entrypoint-accumulation", "threshold": "main holds the peak at 20 or more"}, {"rule": "code-complexity-cluster", "threshold": "three or more functions at 20 or more"}], "ratio_rule": "complexity-share ratios dilute when trivial helpers are added and jump at the threshold line; absolutes (peak, counts at 10 and 20, entrypoint) decide, the ratio rides beside them", "basis": "SlopCodeBench dissection 2026: erosion ratio fell 0.82 to 0.49 while peak complexity climbed 18 to 32 with no function split; iterative runs write 20-30% more code at 2x cost, concentrating complexity in the entrypoint"},
+        "structural_checks": {"basis": "register-controlled measurement 2026, 10 generated landing pages vs 8 pre-LLM human texts: labeled bullets 53-100% of bullets vs 0-11%, exactly-three lists 6.3-15.9 vs 0-2.0 per 1000 words, longest-run flow 0.19-0.41 vs 0.49-0.73 pooled percentile; 18 documents, demonstration not validation", "metrics": ["labeled_bullet_share with denominator", "fragment_sentence_share", "mean_longest_run_words", "sentences_clearing_10w_run_share", "comma_couplet_headings", "imperative_headings", "opening_identity_stated"], "rule": "shares require absolute counts beside density; under 4 bullets or 6 sentences no signal; first-person and lexical-diversity gaps collapsed under a register-matched baseline, so baselines stay adversarial"},
         "judge_limit": {"basis": "model judges agree with human slop labels at kappa 0.01-0.03, under-flag about fivefold, span extraction precision 0.14 recall 0.11 (Shaib et al., arXiv:2509.19163, rev. 2026-01-24)", "rule": "deterministic exit codes gate; model scores steer; severity and confidence stay separate axes"},
         "base_rate": {"basis": "15,594 pre-ChatGPT student essays vs 600 model essays on matched prompts (2026): at least one core sign in 13.4% of student essays vs 15.0% of model essays; two or more distinct core signs in 0.3% vs 2.0%", "rule": "a tell at the matched population's base rate never flags; count distinct sign classes and require lift over the population baseline"},
         "reference_checks": {"doi_shape": "10.<4-9 digits>/<suffix>", "arxiv_shape": "arXiv:YYMM.NNNNN", "isbn13": "checksum validated", "offline_only": False, "online": {"flag": "--online", "sources": ["crossref (authoritative metadata)", "openalex (coverage, retraction flag)", "doi handle API (existence)", "arxiv API"], "title_match_thresholds": {"verified": 0.90, "possible_match": 0.75}, "statuses": ["verified", "possible_match", "mismatch", "needs_correction", "resolved", "not_found", "check_failed"], "rule": "a failed source is named and never counts as fabrication; entries without identifiers get no fabrication verdict"}, "note": "shape decides nothing about resolution; without --online the report states resolution was not checked"},
@@ -1971,6 +2033,7 @@ def main():
         "packages": package_stats(text, online="--online" in sys.argv),
         "measured_tells": measured_tells(text),
         "cross_language": cross_language(text),
+        "structural": structural_stats(text),
         "artifacts": artifacts(text),
         "paragraphs": paragraphs(text),
         "degenerate": degenerate(text),
@@ -2116,6 +2179,7 @@ def main():
         print(f"\nparagraphs: {report['paragraphs']}")
         print(f"measured tells: {report['measured_tells']}")
         print(f"cross-language habits: {report['cross_language']}")
+        print(f"structural: {report['structural']}")
         print(f"cadence: {report['cadence']}")
         print(f"distributional: {report['distributional']}")
         print(f"academic: {report['academic']}")

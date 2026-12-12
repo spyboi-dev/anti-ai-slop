@@ -1,0 +1,21 @@
+{
+  "name": "anti-ai-slop",
+  "description": "Detect and remove AI-slop patterns across writing, code, UI, and marketing copy, with a deterministic checker, a fidelity fact gate, and a scoring gate.",
+  "version": "1.16.0",
+  "author": {
+    "name": "spyboi-dev",
+    "url": "https://github.com/spyboi-dev"
+  },
+  "homepage": "https://github.com/spyboi-dev/anti-ai-slop",
+  "repository": "https://github.com/spyboi-dev/anti-ai-slop",
+  "license": "MIT",
+  "keywords": [
+    "anti-ai-slop",
+    "humanize",
+    "writing",
+    "code-review",
+    "ui",
+    "copywriting"
+  ],
+  "skills": "."
+}

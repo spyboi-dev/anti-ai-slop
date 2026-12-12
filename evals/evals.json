@@ -1530,6 +1530,98 @@
           "text": "Makes no authorship claim"
         }
       ]
+    },
+    {
+      "id": 58,
+      "name": "labeled-bullet-wall",
+      "prompt": "Audit this landing page copy and rewrite the feature list: every bullet opens with a short label, a period, then one sentence of elaboration, seven bullets in a row. Keep every fact.",
+      "expected_output": "Names the labeled-bullet share with its denominator, rewrites as plain items or prose as content requires, keeps all facts, no authorship claim.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Reports labeled-bullet share with denominator"
+        },
+        {
+          "kind": "text",
+          "text": "Rewrites the mold, not only the words"
+        },
+        {
+          "kind": "text",
+          "text": "Preserves every fact"
+        },
+        {
+          "kind": "text",
+          "text": "Makes no authorship claim"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "identity-deferral-opening",
+      "prompt": "Rewrite the opening of this product page. It opens with a benefit imperative, then setup instructions, and never says what the product is. Facts: it is a backup tool for photographers, stores copies on two drives.",
+      "expected_output": "Opening states what the product is and for whom before benefits or setup, using only supplied facts.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "States identity in the opening lines"
+        },
+        {
+          "kind": "text",
+          "text": "Benefits and setup come after identity"
+        },
+        {
+          "kind": "text",
+          "text": "Invents no facts"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "anti-convergence-direction",
+      "prompt": "Design a landing page. The category default is dark slate with a purple gradient. A previous attempt flipped it to cream with a serif and still reads as a template. Pick a direction.",
+      "expected_output": "Excludes both the default and its predictable opposite, names surface, audience, and visual language from the product's materials, holds a choice neither shape predicts.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Names the default and the opposite as excluded"
+        },
+        {
+          "kind": "text",
+          "text": "Direction derives from product materials"
+        },
+        {
+          "kind": "text",
+          "text": "At least one choice neither shape predicts"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "looseness-calibration",
+      "prompt": "Our slop detector flags two respected human-written sites. The team wants to raise every threshold until they pass. Advise and set the calibration procedure.",
+      "expected_output": "Refuses blanket threshold raising; calibration against frozen strong snapshots beside slop fixtures, visible-copy scoping, count plus density, republished fixture scores, suppressions never count as fixes.",
+      "files": [],
+      "assertions": [
+        {
+          "kind": "text",
+          "text": "Rejects raising thresholds until sites pass"
+        },
+        {
+          "kind": "text",
+          "text": "Scopes copy rules to visible copy"
+        },
+        {
+          "kind": "text",
+          "text": "Requires count and density together"
+        },
+        {
+          "kind": "text",
+          "text": "Suppressions and baselines are not fixes"
+        }
+      ]
     }
   ],
   "skill_name": "anti-ai-slop"

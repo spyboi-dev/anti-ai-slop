@@ -542,6 +542,80 @@ single sample's surface, and a rewrite that matches topic
 while collapsing the author's self-similarity has imitated
 the subject, not the writer.
 
+**Structural-share pattern.** Some tells are shares, not
+instances: the fraction of bullets built as label plus
+elaboration, the fraction of headings written as slogans,
+the rate of exactly-three lists. In an 18-document
+register-controlled comparison (10 generated landing pages,
+8 pre-LLM human texts including three tool READMEs, 2026),
+labeled bullets ran 53 to 100% of bullets on generated
+pages against 0 to 11% human, and exactly-three lists
+6.3 to 15.9 per 1,000 words against 0 to 2.0, with no
+overlap on either axis. Eighteen documents demonstrate,
+they do not validate: report the share with its denominator,
+require an absolute count beside the density, and never
+verdict on a share built from two bullets. The same study
+shows which metrics collapse under a fair baseline: first
+person and plain lexical diversity separated essays from
+landing pages, then tracked register once selling READMEs
+entered the human set. A baseline that cannot embarrass
+the metric is not a baseline; keep the comparison set
+adversarial, matched on register and job, not only topic.
+
+**Identity-deferral pattern.** Generated product copy
+describes what a thing does and defers saying what it is:
+benefit imperatives and headless category fragments open
+the page, identity arrives late or never. In the same
+comparison, all three pre-LLM tool READMEs stated identity
+in their opening lines; one of ten generated pages did.
+The opening states what the product is, for whom, before
+benefits, setup, or slogans. Heading register carries the
+same shape: headings that perform (slogan, imperative,
+parallel comma couplet) instead of labeling the section
+ran about a third of generated headings against a tenth
+human, mostly questions. A heading a reader cannot use to
+find the section again is rhetoric, not structure. One
+deliberate slogan stands; a stamped pattern across
+headings is the finding.
+
+**Run-length pattern.** Sentences broken at every pause
+never let a clause develop. The longest unbroken run of
+words inside each sentence, averaged over the document,
+separated the same 18 documents completely (generated
+0.19 to 0.41 as a pooled-corpus percentile, human 0.49
+to 0.73), and sentence order added nothing: run length
+carries the signal, alternation does not. The checker
+reports raw run statistics (mean longest run, share of
+sentences clearing ten words) because the percentile
+needs a named comparison corpus. Short-form registers
+run low by design; the length and register gates decide
+before this pattern speaks, and padding runs to raise the
+number is cap-gaming.
+
+**Looseness-calibration pattern.** A detector tuned only
+to catch more eventually flags the best human work in its
+field. Calibration runs against frozen snapshots of strong
+real artifacts beside slop fixtures: rules fire on visible
+copy, not code, attributes, or attributed quotes;
+counting rules require an absolute count and a density;
+purpose rules stay advisory below a measured dose. When
+calibration loosens a rule, the fixture scores are
+republished with it, so loosening cannot quietly become
+passing everything. Suppression comments and baseline
+entries record accepted findings; they never count as
+fixes, and a fix loop that reaches zero by suppressing
+has reached nothing.
+
+**Anti-convergence pattern.** Direction work excludes two
+shapes, not one: the category default and its predictable
+opposite. Rejecting the template and shipping its mirror
+(cream where the default is dark, serif where the default
+is geometric sans) is convergence with the sign flipped.
+The direction names the surface, audience, and visual
+language from the product's own materials, states which
+default and which opposite were excluded, and holds at
+least one choice neither shape predicts.
+
 ## Common sense tests
 
 - **Reader model.** Assume a competent reader. Anything they derive
@@ -611,7 +685,7 @@ verdict bands where they apply.
    first-person and proper-noun density, type-token ratio),
    rhythm statistics, rewrite-drift statistics (contraction,
    question, long-word, and passive-construction rates), and
-   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), a variance-gap verdict (means matched, spread collapsed), academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers, flattened-evidence candidates, clause-chaining candidates, over-repeated non-term phrases, reporting-verb repeats), offline reference-shape checks (DOI and arXiv identifier shape, ISBN-13 checksum, malformed reference candidates; shape only, resolution is a separate online step the report names), and package extraction from install commands (shape only offline; `--online` also resolves each package against PyPI, npm, or crates.io and weighs age, repository, and downloads, because registry existence alone passes a registered hallucination). With `--online` the checker resolves each DOI and arXiv identifier (Crossref for publisher metadata, OpenAlex for coverage and retraction state, the DOI handle API for existence, the arXiv API for preprints), compares any cited title beside the identifier with the resolved title (0.90 and above verified, 0.75 to 0.90 possible match, below that mismatch), flags year conflicts and retracted works as needs-correction, and reports a failed source by name instead of counting it as fabrication. The density report also carries distinct sign classes for the base-rate judgment. `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
+   slop density (weighted tells per 1,000 words), cross-language habit counts (not-only-but-also, especially, key-rating, summary formulas), structural shares (labeled-bullet share with its denominator, fragment-sentence share, longest-run statistics, heading-rhetoric candidates, opening identity), a variance-gap verdict (means matched, spread collapsed), academic evidence statistics (citation density, assertive claims with no citation or figure bound in the sentence, significance openers, flattened-evidence candidates, clause-chaining candidates, over-repeated non-term phrases, reporting-verb repeats), offline reference-shape checks (DOI and arXiv identifier shape, ISBN-13 checksum, malformed reference candidates; shape only, resolution is a separate online step the report names), and package extraction from install commands (shape only offline; `--online` also resolves each package against PyPI, npm, or crates.io and weighs age, repository, and downloads, because registry existence alone passes a registered hallucination). With `--online` the checker resolves each DOI and arXiv identifier (Crossref for publisher metadata, OpenAlex for coverage and retraction state, the DOI handle API for existence, the arXiv API for preprints), compares any cited title beside the identifier with the resolved title (0.90 and above verified, 0.75 to 0.90 possible match, below that mismatch), flags year conflicts and retracted works as needs-correction, and reports a failed source by name instead of counting it as fabrication. The density report also carries distinct sign classes for the base-rate judgment. `--export-rules` emits the machine-readable rule pack generated from the checker. For rendered pages, produce the computed-style dump with the shipped producer (`node scripts/dump_styles.mjs <url> > dump.json`, Playwright; any browser tool emitting the documented format works) and run `python3 scripts/render_check.py <dump.json>` at each shipped width. With
    `--voice-sample <file>` the checker also reports a
    per-author profile deviation: the draft's rates against
    the sample's own spread, metric by metric, with the
@@ -799,5 +873,12 @@ multi-pipeline detection analysis (Jha, 2026: 10,000
 texts; stylometric pipelines 0.77 to 0.85, TF-IDF 0.76 to
 0.80 rising to 0.81 under tokenizer control, fine-tuned
 transformer 0.925 on structural signals surface features
-miss). The universal
+miss), and a register-controlled structural measurement
+(Solmaz, 2026: 10 generated landing pages against 8
+pre-LLM human texts including three selling READMEs;
+labeled-bullet share and exactly-three-list rate separated
+with no overlap, first-person and lexical-diversity gaps
+collapsed into register signals under the fair baseline,
+longest-run flow separated completely; 18 documents, a
+demonstration, not a validated classifier). The universal
 patterns above govern where any reference disagrees.

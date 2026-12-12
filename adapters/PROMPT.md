@@ -115,6 +115,19 @@ Universal patterns:
   keep one name; connectives are never bare-deleted;
   independent clauses are never chained with a comma and a
   conjunction in place of a named relation.
+- Structural shares: labeled-bullet share, heading rhetoric,
+  and longest-run length are shares with denominators, not
+  instances. Under four bullets a share carries no signal.
+  Baselines stay adversarial and register-matched; a metric
+  that only separates essays from landing pages measures
+  register.
+- Identity first: product copy states what the thing is and
+  for whom in the opening lines, before benefits or setup.
+- Calibration: detector rules are tuned against frozen strong
+  snapshots beside slop fixtures, fire on visible copy, and
+  require count plus density. Suppressions never count as
+  fixes. Direction excludes the category default and its
+  predictable opposite.
 - Chinese drafts: judge stock connectors, sequence scaffolding,
   contrast symmetry, nominalized verb forms, and modifier chains
   as clusters with keep conditions; preserve script and register.

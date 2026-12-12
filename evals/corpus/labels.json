@@ -135,6 +135,16 @@
       "file": "clean-code-01.py",
       "label": "clean",
       "mode": "code"
+    },
+    {
+      "file": "slop-structural-01.txt",
+      "label": "slop",
+      "mode": "text"
+    },
+    {
+      "file": "clean-structural-01.txt",
+      "label": "clean",
+      "mode": "text"
     }
   ]
 }

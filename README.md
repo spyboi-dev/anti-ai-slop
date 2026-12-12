@@ -10,6 +10,13 @@ npx skills add spyboi-dev/anti-ai-slop
 
 Manual install: clone this repo into your agent's skills directory.
 
+Claude Code plugin:
+
+```sh
+/plugin marketplace add spyboi-dev/anti-ai-slop
+/plugin install anti-ai-slop@anti-ai-slop
+```
+
 ## Use
 
 In an agent session:
@@ -34,7 +41,7 @@ offline; resolution, cited-title matching, and registry
 age and download evidence with `--online`), plus voice-profile and
 rewrite-delta reports when a sample or source is supplied. Python files
 get a complexity scan: peak function complexity, entrypoint load, and
-counts at each threshold. HTML and CSS files get the UI scan. `check_slop.py --export-rules` emits
+counts at each threshold. HTML and CSS files get the UI scan. Text also gets structural shares: labeled-bullet share, fragment share, longest-run and heading statistics, and an opening-identity check. `check_slop.py --export-rules` emits
 the rule pack as JSON for other tools, and
 `scripts/render_check.py` checks a browser's computed styles at
 each shipped width.

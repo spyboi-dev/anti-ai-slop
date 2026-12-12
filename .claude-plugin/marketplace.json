@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "anti-ai-slop",
+  "description": "Anti AI Slop: one skill across writing, code, UI, and marketing copy.",
+  "owner": {
+    "name": "spyboi-dev",
+    "url": "https://github.com/spyboi-dev"
+  },
+  "plugins": [
+    {
+      "name": "anti-ai-slop",
+      "description": "Detect and remove AI-slop patterns across writing, code, UI, and marketing copy, with a deterministic checker, a fidelity fact gate, and a scoring gate.",
+      "category": "productivity",
+      "source": "./"
+    }
+  ]
+}

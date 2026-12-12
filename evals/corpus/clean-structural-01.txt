@@ -1,0 +1,11 @@
+# logtrim
+
+logtrim is a command-line tool that deletes log files older than a set age. It runs from cron and prints what it removed.
+
+Options:
+
+- --age DAYS
+- --dry-run
+- --quiet
+
+The dry run lists matching files and deletes nothing, which is how most people test a new rule before letting cron run it overnight on a production host. Files still open by a process are skipped and reported at the end of the run.

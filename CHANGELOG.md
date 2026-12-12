@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.16.0 (2026-12-12)
+
+- Structural-share, identity-deferral, and run-length
+  patterns from a register-controlled measurement (2026:
+  10 generated landing pages against 8 pre-LLM human texts
+  including three selling READMEs). Labeled bullets ran
+  53 to 100% of bullets against 0 to 11% human;
+  exactly-three lists 6.3 to 15.9 per 1,000 words against
+  0 to 2.0; longest-run flow separated completely.
+  Eighteen documents demonstrate, not validate: shares
+  report denominators and require counts beside density.
+  First-person and lexical-diversity gaps collapsed under
+  the register-matched baseline, so baselines stay
+  adversarial. check_slop.py reports structural statistics:
+  labeled-bullet share, fragment share, mean longest run,
+  sentences clearing a ten-word run, comma-couplet and
+  imperative headings, opening identity.
+- Looseness-calibration and anti-convergence patterns:
+  calibration against frozen strong snapshots beside slop
+  fixtures, visible-copy scoping, count plus density,
+  suppressions and baselines never count as fixes;
+  direction excludes the category default and its
+  predictable opposite.
+- Claude Code plugin route: .claude-plugin/plugin.json
+  points at the root skill (skills: "."), marketplace.json
+  lists it, so no second copy of SKILL.md exists to drift.
+  README shows the two install commands.
+- Corpus grows to 27 fixtures (structural slop and clean
+  pair; the slop fixture carries clean vocabulary and
+  flags on labeled-bullet share alone). Gates hold at
+  recall 1.0, precision 1.0, zero false positives. Evals
+  grow to 61 cases (labeled-bullet wall, identity
+  deferral, anti-convergence, looseness calibration).
+  Iteration 16: 273 assertions total, new-case 14/14
+  (self-graded under the self-scorer pattern); structural
+  evidence comes from the checker on the corpus pair.
+  Trigger queries: 48 should, 11 should-not. The rule pack
+  records the structural checks at version 1.16.0.
+
 ## 1.15.0 (2026-12-12)
 
 - Code scan ships: check_slop.py runs Python files through

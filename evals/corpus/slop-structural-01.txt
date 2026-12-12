@@ -1,0 +1,16 @@
+# Local loop, remote box
+
+Keep your editor and your workflow. Ship faster, review sooner.
+
+## Typed clients, zero config
+
+- Fast sync. Changes move between machines in seconds, with conflict handling built in.
+- Safe storage. Every file is encrypted before it leaves the device, keys stay local.
+- Simple setup. One command installs the agent and pairs the first machine.
+- Clear logs. Each transfer writes a line you can grep later.
+- Small footprint. The agent idles under forty megabytes of memory.
+
+## Built for teams, priced for people
+
+- Shared folders. Teammates see the same tree without extra tooling.
+- Audit trail. Admins can export who changed what, and when.

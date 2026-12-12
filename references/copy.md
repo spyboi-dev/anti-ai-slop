@@ -107,6 +107,15 @@ governs claims.
 
 - **Length-flip rhythm:** in short-form posts (about 75 words), uniform rhythm measures stronger and manufactured variance is the tell; variance targets belong to long-form text. Judge the rhythm against the length band, and never split a dash into a period to fake burstiness: a split dash stacks fragments.
 
+- **Identity deferral:** the opening describes benefits
+  or setup and never states what the product is. State
+  identity first: what it is, for whom, in the opening
+  lines. A headless category fragment is not identity.
+- **Heading rhetoric:** headings written as slogans,
+  imperatives, or parallel comma couplets instead of
+  section labels, stamped across the page. One deliberate
+  slogan stands. The rest label what the section holds.
+
 ## Gate
 
 Every claim traceable to shipped behavior or a named source. Every

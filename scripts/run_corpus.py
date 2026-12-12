@@ -67,7 +67,12 @@ def flagged(report):
     refs = report.get("references", {})
     refs_hit = (refs.get("malformed_reference_count", 0) >= 2
                 or acad.get("flattened_evidence_count", 0) >= 2)
+    st = report.get("structural", {})
+    structural_hit = (st.get("bullets", 0) >= 4
+                      and st.get("labeled_bullets", 0) >= 3
+                      and st.get("labeled_bullet_share", 0) >= 0.3)
     return (strong > 0 or distributional_hit or academic_hit or refs_hit
+            or structural_hit
             or report["slop_density"]["band"] in ("heavy", "saturated"))
 
 
