@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.1 (2026-12-12)
+
+- README Use section trimmed: structural-share catalog removed;
+  the measurement-checks line already covers it.
+
 ## 1.16.0 (2026-12-12)
 
 - Structural-share, identity-deferral, and run-length

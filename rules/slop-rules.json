@@ -1,6 +1,6 @@
 {
   "schema": "anti-ai-slop-rules/1",
-  "version": "1.16.0",
+  "version": "1.16.1",
   "code_checks": {
     "mode": "python files or --code; AST cyclomatic complexity per function, nested functions scored separately",
     "findings": [
